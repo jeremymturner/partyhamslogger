@@ -1,15 +1,19 @@
 """Log-creation screen: pick the activity type and set up the station.
 
-The activity (contest) is a dropdown populated from the contest registry, so new
-contests appear here automatically. The exchange and any extra config fields
-(e.g. Field Day power) are generated from the selected contest — no radio here;
-that's a separate screen.
+The activity is one of **General Logging**, **POTA**, or **Contesting**. Picking
+Contesting reveals a searchable contest picker listing every registered contest
+of kind ``"contest"`` — Field Day plus the whole contest catalog (see
+:mod:`partyhams.contest.catalog`) — so new contests appear here automatically.
+The exchange and any extra config fields (e.g. Field Day power) are generated
+from the selected contest — no radio here; that's a separate screen.
 """
 
 from __future__ import annotations
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
+    QCompleter,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
@@ -24,11 +28,55 @@ from PySide6.QtWidgets import (
 
 from partyhams.contest import available
 from partyhams.contest import get as get_contest
+from partyhams.contest.base import ContestDefinition
 from partyhams.contest.calendar import nearest_contest_id
 from partyhams.contest.pota import is_valid_park
 from partyhams.contest.pota_api import verify_park
 from partyhams.core.models import utcnow
+from partyhams.ui import style
 from partyhams.ui.widgets import make_upper
+
+#: The activity choices: (label, kind). "general" and "pota" are single
+#: activities; "contest" opens the contest picker.
+ACTIVITIES: tuple[tuple[str, str], ...] = (
+    ("General Logging", "general"),
+    ("POTA", "pota"),
+    ("Contesting", "contest"),
+)
+#: The contest id behind each single-activity kind.
+_ACTIVITY_CONTEST = {"general": "general", "pota": "pota"}
+
+
+def contest_choices() -> list[tuple[str, str]]:
+    """``(id, name)`` of every contest offered under Contesting, sorted by name."""
+    return [(cid, name) for cid, name in available() if get_contest(cid).kind == "contest"]
+
+
+def describe_contest(contest: ContestDefinition) -> str:
+    """Rich-text blurb for the picked contest: rules summary, exchange, caveats."""
+    parts: list[str] = []
+    summary = getattr(contest, "summary", "")
+    if summary:
+        parts.append(_esc(summary))
+    hint = getattr(contest, "exchange_hint", "")
+    if hint:
+        parts.append(f"<b>They send:</b> {_esc(hint)}")
+    if getattr(contest, "sends_serial", False):
+        parts.append("Serial numbers are sent automatically (each station counts its own).")
+    if getattr(contest, "approximate", False):
+        note = getattr(contest, "approx_note", "")
+        parts.append("<i>Score is approximate" + (f": {_esc(note)}" if note else "") + "</i>")
+    url = getattr(contest, "rules_url", "")
+    if url:
+        # Colored from the live theme so the link stays readable on dark themes.
+        parts.append(
+            f'<a href="{_esc(url)}" style="color:{style.ACCENT}">Official rules</a>'
+        )
+    return "<br>".join(parts)
+
+
+def _esc(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def _split_parks(value: str) -> list[str]:
@@ -54,9 +102,26 @@ class LogDialog(QDialog):
         )
         self.setMinimumWidth(380)
 
+        self._activity = QComboBox()
+        for label, kind in ACTIVITIES:
+            self._activity.addItem(label, kind)
+        # Contest picker (Contesting only): type to filter ~100 contests.
         self._contest = QComboBox()
-        for contest_id, name in available():
+        self._contest.setEditable(True)
+        self._contest.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        for contest_id, name in contest_choices():
             self._contest.addItem(name, contest_id)
+        completer = QCompleter(self._contest.model(), self._contest)
+        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
+        self._contest.setCompleter(completer)
+        self._contest.lineEdit().setPlaceholderText("type to search contests")
+        self._contest.lineEdit().editingFinished.connect(self._snap_contest_text)
+        self._contest_info = QLabel("")
+        self._contest_info.setWordWrap(True)
+        self._contest_info.setOpenExternalLinks(True)
+        self._contest_info.setTextFormat(Qt.TextFormat.RichText)
         self._call = QLineEdit()
         self._call.setPlaceholderText("e.g. W7ABC")
         self._operator = QLineEdit()
@@ -67,18 +132,20 @@ class LogDialog(QDialog):
 
         outer = QVBoxLayout(self)
         top = QFormLayout()
-        top.addRow("Activity", self._contest)
+        self._top = top
+        top.addRow("Activity", self._activity)
+        top.addRow("Contest", self._contest)
+        top.addRow("", self._contest_info)
         top.addRow("Station call", self._call)
         top.addRow("Operator", self._operator)
         top.addRow("Activity name", self._network)
         outer.addLayout(top)
 
-        # Contest-specific fields (exchange + config) live in their own form so we
-        # can rebuild just this section when the activity changes.
-        self._dyn_widget = QWidget()
-        self._dyn = QFormLayout(self._dyn_widget)
-        self._dyn.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(self._dyn_widget)
+        # Contest-specific fields (exchange + config) are appended to the same form,
+        # so their labels and boxes line up with the rows above. Only the rows from
+        # _dyn_start on are rebuilt when the activity changes.
+        self._dyn = top
+        self._dyn_start = top.rowCount()
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
@@ -90,21 +157,62 @@ class LogDialog(QDialog):
         self._exchange_edits: dict[str, QLineEdit] = {}
         self._config_widgets: dict[str, QWidget] = {}
         self._park_status: QLabel | None = None
+        self._activity.currentIndexChanged.connect(lambda _i: self._on_activity_changed())
         self._contest.currentIndexChanged.connect(lambda _i: self._rebuild_contest_fields())
 
         if self._editing:
             self._load_existing(existing)
         else:
             self._select_default_contest()
-            self._rebuild_contest_fields()
+            self._on_activity_changed()
+
+    # ------------------------------------------------------------------ #
+    # activity / contest selection
+    # ------------------------------------------------------------------ #
+    def selected_contest_id(self) -> str | None:
+        """The contest id the dialog will create: the activity's own contest for
+        General/POTA, else the contest picked under Contesting."""
+        kind = self._activity.currentData()
+        if kind in _ACTIVITY_CONTEST:
+            return _ACTIVITY_CONTEST[kind]
+        return self._contest.currentData()
+
+    def select_contest(self, contest_id: str) -> bool:
+        """Point the activity (and, for contests, the picker) at ``contest_id``."""
+        try:
+            kind = get_contest(contest_id).kind
+        except KeyError:
+            return False
+        a = self._activity.findData(kind)
+        if a < 0:
+            return False
+        if kind == "contest":
+            c = self._contest.findData(contest_id)
+            if c < 0:
+                return False
+            self._contest.setCurrentIndex(c)
+        self._activity.setCurrentIndex(a)
+        return True
+
+    def _on_activity_changed(self) -> None:
+        contesting = self._activity.currentData() == "contest"
+        self._top.setRowVisible(self._contest, contesting)
+        self._top.setRowVisible(self._contest_info, contesting)
+        self._rebuild_contest_fields()
+        self.adjustSize()
+
+    def _snap_contest_text(self) -> None:
+        """Typed text that isn't a contest name reverts to the current pick."""
+        if self._contest.findText(self._contest.currentText()) < 0:
+            self._contest.setEditText(self._contest.itemText(self._contest.currentIndex()))
 
     def _load_existing(self, existing: dict) -> None:
         """Pre-fill the dialog from an open log and lock the fixed fields."""
-        idx = self._contest.findData(existing.get("contest_id"))
-        if idx >= 0:
-            self._contest.setCurrentIndex(idx)
-        self._contest.setEnabled(False)  # contest type is fixed once a log exists
-        self._contest.setToolTip("The activity is set when the log is created")
+        self.select_contest(existing.get("contest_id", ""))
+        # The activity and contest are fixed once a log exists.
+        for combo in (self._activity, self._contest):
+            combo.setEnabled(False)
+            combo.setToolTip("The activity is set when the log is created")
         self._call.setText(existing.get("my_call", ""))
         self._operator.setText(existing.get("operator", ""))
         self._network.setText(existing.get("network", ""))
@@ -151,15 +259,12 @@ class LogDialog(QDialog):
         registered contest, so behaviour is unchanged where the calendar is silent.
         """
         contest_id = nearest_contest_id(utcnow())
-        if contest_id is None:
-            return
-        idx = self._contest.findData(contest_id)
-        if idx >= 0:
-            self._contest.setCurrentIndex(idx)
+        if contest_id is not None:
+            self.select_contest(contest_id)
 
     def _rebuild_contest_fields(self) -> None:
-        while self._dyn.rowCount():
-            self._dyn.removeRow(0)
+        while self._dyn.rowCount() > self._dyn_start:
+            self._dyn.removeRow(self._dyn_start)
         self._exchange_edits = {}
         self._config_widgets = {}
         self._park_status = None
@@ -169,7 +274,12 @@ class LogDialog(QDialog):
         self._location_combo = None  # POTA: location code (selectable if ambiguous)
         self._park_names: dict[str, str] = {}  # POTA: park ref -> name (from Verify)
 
-        contest = get_contest(self._contest.currentData())
+        contest_id = self.selected_contest_id()
+        if contest_id is None:
+            self._contest_info.setText("")
+            return
+        contest = get_contest(contest_id)
+        self._contest_info.setText(describe_contest(contest))
         for fld in contest.exchange_fields():
             if not fld.sent:
                 continue  # received-only (e.g. a P2P park) — not part of our sent exchange
@@ -375,7 +485,7 @@ class LogDialog(QDialog):
         if self._location_combo is not None and self._location_combo.currentText().strip():
             extra["location"] = self._location_combo.currentText().strip().upper()
         return {
-            "contest_id": self._contest.currentData(),
+            "contest_id": self.selected_contest_id(),
             "my_call": call,
             "operator": self._operator.text().strip().upper() or call,
             "network": self._network.text().strip(),

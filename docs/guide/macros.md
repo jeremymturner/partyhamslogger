@@ -13,8 +13,9 @@ There is a bank per mode group and Run/S&P state:
 - **CW · Run**, **CW · S&P**
 - **Phone · Run**, **Phone · S&P**
 
-The active bank follows your current mode and the Run/S&P toggle (Tab on the
-main window), so F2 sends the right thing in each context.
+The active bank follows your current mode and whether you're in **Run** or
+**S&P** — the two buttons at the left of the F-key bar (the lit one is the mode
+you're in), or **Alt+U** to flip — so F2 sends the right thing in each context.
 
 ## Macro content
 
@@ -65,9 +66,53 @@ buttons and the **+** are hidden entirely.
 
 ## ESM (Enter Sends Messages)
 
-Toggle **Macros → ESM**. With ESM on, Enter advances through the natural
-calling sequence (your call, exchange, TU) instead of just moving between
-fields — fewer keystrokes during a run.
+Toggle **Macros → ESM**. With ESM on, Enter sends the next message in the
+QSO, the same way N1MM Logger+ does, and the F-key(s) Enter will send next are
+outlined on the F-key bar.
+
+**Run**
+
+| State | Enter sends | Then |
+| --- | --- | --- |
+| Call field empty | F1 (CQ) | |
+| Call typed, exchange not sent yet | F5 (his call) + F2 (exchange) | cursor moves to the exchange |
+| Exchange sent, but missing or invalid | F8 (Agn?) | cursor to the missing field |
+| Exchange sent and complete | F3 (TU) | QSO is logged |
+
+**Space instead of Enter.** After typing the call, Space moves to the exchange
+without sending anything, and counts as you handling the exchange yourself —
+for example by voice. Copy their exchange and Enter sends F3 and logs. (Pressing
+F2 yourself counts the same way.)
+
+If you correct the call after the exchange went out, the corrected call is sent
+ahead of the TU (e.g. `DL6ABC TU …`) so the other station knows you fixed it.
+A `?` in the call (e.g. `N0?W`) sends the partial call back and holds.
+
+Dupes are never blocked, in Run or S&P: they're worked and logged like any other
+call, and the entry window flags them with a red **DUPE** badge instead.
+
+**Search & Pounce**
+
+| State | Enter sends | Then |
+| --- | --- | --- |
+| Exchange not complete, cursor in the call field | F4 (my call) | cursor stays put; press again to repeat |
+| Exchange not complete, cursor in the exchange (after Space) | F8 (Agn?) | |
+| Exchange complete | F2 (exchange) | QSO is logged |
+| Exchange complete and F2 already sent | nothing more | QSO is logged |
+
+So a Run QSO is: type the call, Enter, Enter. An S&P QSO is: type the call,
+Enter (your call), Space, copy their exchange, Enter.
+
+### Without ESM: Ins / ; and '
+
+These work with ESM on or off, as in N1MM's "Semi-CT" and "Early N1MM" styles:
+
+- **Ins** or **;** — send his call + your exchange (F5 + F2) and move to the exchange.
+- **'** — send your TU (F3) and log the QSO.
+- **Alt+Enter** (⌥↩) — log without sending anything (they've moved on, or you
+  worked it by voice). **Ctrl+Alt+Enter** (⌘⌥↩) logs even if the exchange is
+  missing or invalid — e.g. a DX station that sent only a report.
+- **F6** is **QSO B4**, the standard N1MM reply to a station you've already worked.
 
 ## Auto-CQ
 

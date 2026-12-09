@@ -107,20 +107,47 @@ def test_bank_key():
 
 
 def test_esm_step_run():
-    assert esm_step(True, call_present=False, esm_sent=False, exch_complete=False).key == 1
+    # N1MM Run: CQ -> his call + exchange -> Agn? while incomplete -> TU + log.
+    assert esm_step(True, call_present=False, esm_sent=False, exch_complete=False).keys == (1,)
     s = esm_step(True, call_present=True, esm_sent=False, exch_complete=False)
-    assert s.key == 2 and s.set_sent and s.focus_exchange
-    assert esm_step(True, call_present=True, esm_sent=True, exch_complete=False).key == 2
+    assert s.keys == (5, 2) and s.key == 2 and s.set_sent and s.focus_exchange
+    agn = esm_step(True, call_present=True, esm_sent=True, exch_complete=False)
+    assert agn.keys == (8,) and not agn.log
     done = esm_step(True, call_present=True, esm_sent=True, exch_complete=True)
-    assert done.key == 3 and done.reset
+    assert done.keys == (3,) and done.log and done.reset and not done.corrected_call
+    # A valid exchange typed before anything was sent still sends call + exchange first.
+    early = esm_step(True, call_present=True, esm_sent=False, exch_complete=True)
+    assert early.keys == (5, 2) and not early.log
+
+
+def test_esm_step_run_corrected_call():
+    s = esm_step(True, call_present=True, esm_sent=True, exch_complete=True, call_changed=True)
+    assert s.keys == (3,) and s.corrected_call and s.log
 
 
 def test_esm_step_sp():
-    assert esm_step(False, call_present=False, esm_sent=False, exch_complete=False).key is None
+    # N1MM S&P: my call until the exchange is copied, then exchange + log.
+    assert esm_step(False, call_present=False, esm_sent=False, exch_complete=False).keys == (4,)
     s = esm_step(False, call_present=True, esm_sent=False, exch_complete=False)
-    assert s.key == 4 and s.set_sent and s.focus_exchange
-    final = esm_step(False, call_present=True, esm_sent=True, exch_complete=True)
-    assert final.key == 2 and final.log and final.reset
+    assert s.keys == (4,) and not s.focus_exchange  # cursor stays put
+    final = esm_step(False, call_present=True, esm_sent=False, exch_complete=True)
+    assert final.keys == (2,) and final.log and final.reset
+    # Exchange already sent with F2 by hand: Enter just logs.
+    log_only = esm_step(False, call_present=True, esm_sent=True, exch_complete=True)
+    assert log_only.keys == () and log_only.log
+
+
+def test_esm_step_sp_dupe_is_not_blocked():
+    s = esm_step(False, call_present=True, esm_sent=False, exch_complete=False, dupe=True)
+    assert s.keys == (4,)  # my call, as for any station
+    s = esm_step(False, call_present=True, esm_sent=False, exch_complete=True, dupe=True)
+    assert s.keys == (2,) and s.log
+
+
+def test_esm_step_run_dupe_is_worked():
+    # "Work dupes when running": a dupe runs like any other call.
+    s = esm_step(True, call_present=True, esm_sent=False, exch_complete=False, dupe=True)
+    assert s.keys == (5, 2)
 
 
 def test_esm_step_partial_call_run_holds():
@@ -154,7 +181,7 @@ def test_esm_step_partial_call_sp_unaffected():
     s = esm_step(
         False, call_present=True, esm_sent=False, exch_complete=False, call_uncertain=True
     )
-    assert not s.query and s.key == 4 and s.set_sent
+    assert not s.query and s.key == 4
 
 
 def test_esm_step_empty_call_still_cqs():
@@ -223,3 +250,15 @@ def test_cw_duration_seconds_scales_with_length_and_speed():
     # Always a positive, finite estimate (even for empty text / silly speeds).
     assert cw_duration_seconds("", 25) > 0
     assert cw_duration_seconds("X", 0) > 0  # wpm floored to 1, no ZeroDivision
+
+
+def test_esm_step_sp_agn_once_cursor_is_in_the_exchange():
+    # N1MM S&P walkthrough: Space into the exchange -> F8 (Agn?) is what Enter sends.
+    s = esm_step(False, call_present=True, esm_sent=False, exch_complete=False, in_exchange=True)
+    assert s.keys == (8,) and not s.log
+    # Still in the call field: keep sending my call.
+    s = esm_step(False, call_present=True, esm_sent=False, exch_complete=False)
+    assert s.keys == (4,)
+    # Exchange copied: F2 + log wherever the cursor is.
+    s = esm_step(False, call_present=True, esm_sent=False, exch_complete=True, in_exchange=True)
+    assert s.keys == (2,) and s.log

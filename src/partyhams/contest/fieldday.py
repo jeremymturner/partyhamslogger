@@ -99,7 +99,7 @@ class FieldDay(ContestDefinition):
             ("TU", "TU {MYCALL} FD {LOG}"),
             ("MyCall", "{MYCALL}"),
             ("HisCall", "{CALL}"),
-            ("Repeat", "{EXCH} {EXCH}"),
+            ("QSO B4", "QSO B4"),
             ("Sec?", "SEC?"),
             ("Agn?", "AGN?"),
             ("Cls?", "CL?"),

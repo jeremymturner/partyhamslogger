@@ -82,6 +82,7 @@ from partyhams.core.models import (
 from partyhams.export import park_adif_name, qso_to_adif, timestamped_adif_name
 from partyhams.qrz import QrzClient, format_record, greeting_name
 from partyhams.radio.base import Capability, RadioState
+from partyhams.radio.sim import SimRadio
 from partyhams.refdata import RefData
 from partyhams.ui import shortcuts as sc
 from partyhams.ui import style
@@ -92,6 +93,7 @@ from partyhams.ui.macros_dialog import MacrosDialog
 from partyhams.ui.network_panel import NetworkPanel
 from partyhams.ui.sections_window import SectionsWindow
 from partyhams.ui.shortcuts import ShortcutsDialog
+from partyhams.ui.sim_radio_window import SimRadioWindow
 from partyhams.ui.widgets import make_upper
 from partyhams.ui.wsjtx_panel import WsjtxPanel
 from partyhams.wsjtx.broadcast import LogBroadcaster
@@ -223,11 +225,14 @@ class MainWindow(QMainWindow):
         self._run = True  # Run vs Search & Pounce (picks the macro bank)
         self._esm = False  # ESM: Enter sends the next message
         self._esm_sent = False  # have we sent our exchange/call this QSO?
+        self._esm_sent_call = ""  # the call our exchange went to (corrected-call check)
         # Partial-call policy (Run ESM): when False (default), a "?" in the call
         # field makes Enter send the partial verbatim and hold; when True, ESM
         # advances anyway. Set from app state; persisted via on_change_esm_send_on_query.
         self._esm_send_on_query = False
         self.on_change_esm_send_on_query: Callable[[bool], None] | None = None
+        self.on_change_esm: Callable[[bool], None] | None = None  # persist ESM on/off
+        self._esm_action = None
         self._esm_send_on_query_action = None
         #: When set, the log table is filtered to this callsign (every QSO the
         #: network has logged with it) — driven by a dupe on the call field.
@@ -262,6 +267,7 @@ class MainWindow(QMainWindow):
         self.on_change_autoexport: Callable[[bool, int, bool], None] | None = None
         self._sections_window: SectionsWindow | None = None
         self._cluster_window: ClusterWindow | None = None
+        self._sim_window: SimRadioWindow | None = None
         # Reference data (super-check-partial, city.dat, LoTW/eQSL/QRZ user lists).
         # Imported via Tools menu; loaded from disk on launch (missing => empty).
         self._refdata = RefData()
@@ -885,13 +891,25 @@ class MainWindow(QMainWindow):
         hbox.setContentsMargins(2, 2, 2, 2)
         hbox.setSpacing(3)
 
-        self._runsp_btn = QPushButton()
-        self._runsp_btn.setObjectName("fkey")
-        self._runsp_btn.setMinimumHeight(46)
-        self._runsp_btn.setFixedWidth(64)
-        self._runsp_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self._runsp_btn.clicked.connect(lambda: self._set_run(not self._run))
-        hbox.addWidget(self._runsp_btn)
+        # Run / S&P selector, N1MM-style: two options with the current one lit, so
+        # it always reads as "the mode you're in", never as an action to take.
+        mode_box = QWidget()
+        mode_col = QVBoxLayout(mode_box)
+        mode_col.setContentsMargins(0, 0, 0, 0)
+        mode_col.setSpacing(2)
+        self._run_btn = QPushButton("Run")
+        self._sp_btn = QPushButton("S&&P")
+        for btn, run in ((self._run_btn, True), (self._sp_btn, False)):
+            btn.setCheckable(True)
+            btn.setFixedSize(64, 22)
+            btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            btn.clicked.connect(lambda _c=False, r=run: self._set_run(r))
+            mode_col.addWidget(btn)
+        self._run_btn.setToolTip("Run: you call CQ — Enter sends his call + your exchange")
+        self._sp_btn.setToolTip(
+            "Search & Pounce: you answer CQs — Enter sends your call, then your exchange"
+        )
+        hbox.addWidget(mode_box)
 
         self._fkey_buttons: list[QPushButton] = []
         for key in range(1, 13):
@@ -906,6 +924,7 @@ class MainWindow(QMainWindow):
 
     def _set_run(self, run: bool) -> None:
         if run == self._run:
+            self._style_mode_buttons()  # re-light it if its button was clicked again
             return
         self._run = run
         if not run:
@@ -915,9 +934,19 @@ class MainWindow(QMainWindow):
     def _set_esm(self, on: bool) -> None:
         self._esm = on
         self._esm_sent = False
+        self._esm_sent_call = ""
         self._esm_badge.setVisible(on)
+        if self.on_change_esm is not None:
+            self.on_change_esm(on)
         self._update_fkey_bar()
         self.statusBar().showMessage(f"ESM {'on' if on else 'off'}", 2000)
+
+    def set_esm(self, on: bool) -> None:
+        """Turn ESM on/off from saved state (keeps the menu checkmark in step)."""
+        if self._esm_action is not None and self._esm_action.isChecked() != bool(on):
+            self._esm_action.setChecked(bool(on))  # fires _set_esm
+        elif self._esm != bool(on):
+            self._set_esm(bool(on))
 
     def set_esm_send_on_query(self, on: bool) -> None:
         """Apply the persisted partial-call policy (no save callback fired)."""
@@ -959,22 +988,37 @@ class MainWindow(QMainWindow):
     def _current_bank(self) -> str:
         return bank_key(self._current_group(), self._run)
 
+    def _style_mode_buttons(self) -> None:
+        """Light the current mode (Run in amber, S&P in the accent); dim the other."""
+        for btn, active, color in (
+            (self._run_btn, self._run, style.AMBER),
+            (self._sp_btn, not self._run, style.ACCENT),
+        ):
+            btn.setChecked(active)
+            if active:
+                btn.setStyleSheet(
+                    f"QPushButton {{ background: {color}; color: {style.BG_DARK};"
+                    " font-weight: 800; border: none; border-radius: 4px; padding: 0; }"
+                )
+            else:
+                btn.setStyleSheet(
+                    f"QPushButton {{ background: {style.BG_INPUT}; color: {style.TEXT_DIM};"
+                    f" font-weight: 600; border: 1px solid {style.BORDER};"
+                    " border-radius: 4px; padding: 0; }"
+                    f"QPushButton:hover {{ color: {style.TEXT}; border-color: {color}; }}"
+                )
+
     def _update_fkey_bar(self) -> None:
         bank = self._current_bank()
-        self._runsp_btn.setText("RUN" if self._run else "S&&P")
-        # RUN stands out in amber; S&P uses the on-accent color for contrast.
-        runsp_color = style.AMBER if self._run else style.ON_ACCENT
-        self._runsp_btn.setStyleSheet(
-            f"QPushButton#fkey {{ color: {runsp_color}; font-weight: 700; }}"
-        )
-        next_key = self._esm_next_key()
+        self._style_mode_buttons()
+        next_keys = self._esm_next_keys()
         for key, btn in enumerate(self._fkey_buttons, start=1):
             macro = self._macros.get(bank, key)
             label = macro.label if macro else ""
             btn.setText(f"F{key}\n{label}" if label else f"F{key}")
             btn.setEnabled(bool(macro and macro.content.strip()))
             # Highlight the key Enter would send next under ESM.
-            if key == next_key:
+            if key in next_keys:
                 btn.setStyleSheet(f"QPushButton#fkey {{ border: 2px solid {style.MULT}; }}")
             else:
                 btn.setStyleSheet("")
@@ -1288,10 +1332,15 @@ class MainWindow(QMainWindow):
     def _macro_context(self) -> dict[str, str]:
         sent = self.session.config.sent_exchange
         call = self._call.text().strip().upper()
+        serial = self.session.next_serial() if self.session.contest.sends_serial else None
         ctx = {
             "MYCALL": self.session.config.my_call,
             "CALL": call,
-            "EXCH": " ".join(v for v in sent.values() if v),
+            "EXCH": " ".join(
+                self.session.contest.sent_exchange_tokens(self.session.config, serial)
+            ),
+            # Serial-number contests: the number this station sends next.
+            "SN": str(serial) if serial is not None else "",
             "OP": self.session.engine.operator,
             "RST": default_rst(self._current_mode()),
             # POTA only: the hunter's first name, so a greeting can be personal.
@@ -1318,21 +1367,27 @@ class MainWindow(QMainWindow):
         hunter = self.session.hunter(call)
         return hunter.name.upper() if hunter is not None else ""
 
-    def _fire_macro(self, key: int) -> None:
+    def _fire_macro(self, key: int, prefix: str = "") -> list[str]:
+        """Send F-``key`` from the active bank; returns the macro's actions (e.g.
+        ``["log"]``) so ESM knows whether it already logged. ``prefix`` is sent
+        ahead of the CW text (ESM's corrected call)."""
         if key == 1:
             self._set_run(True)  # CQ implies Run mode
+        if key == 2:
+            self._mark_exchange_sent()  # however F2 was sent, ESM moves past it
         group = self._current_group()
         macro = self._macros.get(self._current_bank(), key)
         if macro is None or not macro.content.strip():
-            return
+            return []
         if group == "DIGITAL":
             self.statusBar().showMessage("Digital macros not supported yet", 3000)
-            return
+            return []
         if group == "PHONE":
             self._play_wav(macro.content, tx_desc=(key, macro.label, Path(macro.content).name))
-            return
+            return []
         # CW / text
         text, actions = expand(macro.content, self._macro_context())
+        text = f"{prefix} {text}".strip() if prefix else text
         if text:
             self._send_cw(text, tx_desc=(key, macro.label, text))
         for action in actions:
@@ -1340,29 +1395,93 @@ class MainWindow(QMainWindow):
                 self._try_log()
             elif action == "wipe":
                 self._wipe_entry()
+        return actions
 
     # --- ESM (Enter sends messages) ---
     def _exchange_complete(self) -> bool:
         if not self._call.text().strip():
             return False
         parsed = {n: e.text().strip().upper() for n, e in self._exchange_edits.items()}
+        if self.session.contest.kind == "contest" and parsed and not any(parsed.values()):
+            # N1MM's ESM treats an empty exchange box as "Empty" — not copied yet —
+            # even when no field is strictly required (e.g. ARRL 160, where DX sends
+            # only a report). Otherwise typing a call would jump S&P straight to F2.
+            return False
         return not self.session.validate_exchange(parsed)
 
     def _esm_step(self) -> ESMStep:
         call_text = self._call.text()
-        return esm_step(
+        call = call_text.strip().upper()
+        dupe = bool(call) and self.session.is_dupe(
+            call, self._current_freq(), self._current_mode()
+        )
+        step = esm_step(
             self._run,
-            bool(call_text.strip()),
+            bool(call),
             self._esm_sent,
             self._exchange_complete(),
             call_uncertain="?" in call_text,
             send_on_query=self._esm_send_on_query,
+            call_changed=bool(self._esm_sent_call) and call != self._esm_sent_call,
+            dupe=dupe,
+            in_exchange=self._cursor_in_exchange(),
         )
+        if 5 in step.keys and self._f2_sends_call():
+            # An exchange macro that already starts with {CALL} (older or custom
+            # macros) would send the call twice: let F2 carry it alone.
+            step.keys = tuple(k for k in step.keys if k != 5)
+        return step
 
-    def _esm_next_key(self) -> int | None:
+    def _cursor_in_exchange(self) -> bool:
+        """Whether the cursor is past the call field (in the exchange/RST fields)."""
+        from PySide6.QtWidgets import QApplication
+
+        focus = QApplication.focusWidget()
+        return focus is not None and focus is not self._call and focus in self._entry_fields
+
+    def _mark_exchange_sent(self) -> None:
+        """Record that our exchange has gone out to the call now in the call field
+        (ESM's "after sending exchange" state, and the corrected-call reference)."""
+        call = self._call.text().strip().upper()
+        if call:
+            self._esm_sent = True
+            self._esm_sent_call = call
+
+    def _send_call_and_exchange(self) -> None:
+        """N1MM's Ins / ; key: send his call (F5) then the exchange (F2), and move to
+        the exchange field — the "Semi-CT" way to answer a caller, ESM or not."""
+        if not self._call.text().strip():
+            return
+        for key in self._call_exchange_keys():
+            self._fire_macro(key)
+        self._focus_first_empty_exchange()
+        self._update_fkey_bar()
+
+    def _log_without_sending(self, force: bool = False) -> None:
+        """Log the QSO and send nothing (they've moved on, or it was all by voice)."""
+        self._try_log(force=force)
+        if not self._call.text().strip():  # logged: the QSO is over
+            self._esm_sent = False
+            self._esm_sent_call = ""
+        self._update_fkey_bar()
+
+    def _send_tu_and_log(self) -> None:
+        """N1MM's ' key: send the end-of-QSO message (F3) and log."""
+        if "log" not in self._fire_macro(3):
+            self._try_log()
+        self._update_fkey_bar()
+
+    def _call_exchange_keys(self) -> tuple[int, ...]:
+        return (2,) if self._f2_sends_call() else (5, 2)
+
+    def _f2_sends_call(self) -> bool:
+        macro = self._macros.get(self._current_bank(), 2)
+        return macro is not None and "{CALL}" in macro.content.upper()
+
+    def _esm_next_keys(self) -> tuple[int, ...]:
         if not self._esm:
-            return None
-        return self._esm_step().key
+            return ()
+        return self._esm_step().keys
 
     def _on_enter(self) -> None:
         if self._esm:
@@ -1375,18 +1494,23 @@ class MainWindow(QMainWindow):
         if step.query:
             self._send_partial_call()
             return
-        if step.key is None:
+        if not step.keys and not step.log:
             self._call.setFocus()
             return
+        call = self._call.text().strip().upper()
         if step.set_sent:
-            self._esm_sent = True
-        self._fire_macro(step.key)
-        if step.log:
-            self._try_log()
+            self._mark_exchange_sent()
+        prefix = call if step.corrected_call else ""
+        actions: list[str] = []
+        for key in step.keys:
+            actions += self._fire_macro(key, prefix=prefix if key == step.keys[0] else "")
+        if step.log and "log" not in actions:
+            self._try_log()  # ESM logs even if the macro has no {LOG}
         if step.focus_exchange:
             self._focus_first_empty_exchange()
         if step.reset:
             self._esm_sent = False
+            self._esm_sent_call = ""
         self._update_fkey_bar()
 
     def _send_partial_call(self) -> None:
@@ -1415,8 +1539,21 @@ class MainWindow(QMainWindow):
         The key is consumed (no space is typed); installed on the entry fields in
         _build_entry_row. Free-text fields keep Space as a space — see
         :meth:`_space_advances`."""
+        if event.type() == QEvent.Type.FocusIn and obj in self._entry_fields and self._esm:
+            # S&P's Enter depends on which field you're in (F4 vs Agn?): re-highlight.
+            self._update_fkey_bar()
         if event.type() == QEvent.Type.KeyPress and obj in self._entry_fields:
             key = event.key()
+            mods = event.modifiers()
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and (
+                mods & Qt.KeyboardModifier.AltModifier
+            ):
+                # N1MM: Alt+Enter logs without sending anything; Ctrl+Alt+Enter
+                # (⌘⌥Enter on macOS) logs even if the exchange is missing/invalid.
+                self._log_without_sending(
+                    force=bool(mods & Qt.KeyboardModifier.ControlModifier)
+                )
+                return True
             shift = bool(event.modifiers() & Qt.KeyboardModifier.ShiftModifier)
             if key == Qt.Key.Key_Backtab or (key == Qt.Key.Key_Tab and shift):
                 self._advance_entry_field(obj, -1)
@@ -1426,6 +1563,15 @@ class MainWindow(QMainWindow):
             ):
                 self._advance_entry_field(obj, +1)
                 return True
+            # N1MM CT-style keys (not in the free-text comment): Ins or ; sends his
+            # call + exchange, ' sends TU and logs.
+            if obj is not self._comment:
+                if key in (Qt.Key.Key_Insert, Qt.Key.Key_Semicolon):
+                    self._send_call_and_exchange()
+                    return True
+                if key == Qt.Key.Key_Apostrophe:
+                    self._send_tu_and_log()
+                    return True
         # Up/Down nudge a CW speed (single-line edits don't use vertical arrows, so
         # nothing is shadowed). In the entry fields it's the macro speed; in the live
         # CW keyboard it's that field's own keyboard speed.
@@ -1454,6 +1600,12 @@ class MainWindow(QMainWindow):
     def _advance_entry_field(self, current: object, delta: int) -> None:
         """Move focus to the next/previous QSO entry field (no wrap). The target's
         text is selected so it can be overtyped."""
+        if current is self._call and delta > 0 and self._run:
+            # N1MM ESM: in Run, Space from the call field means you're working the
+            # QSO yourself (e.g. live voice) — Enter then goes to Agn?/TU + log
+            # rather than sending his call + exchange.
+            self._mark_exchange_sent()
+            self._update_fkey_bar()
         i = self._entry_fields.index(current) + delta
         if 0 <= i < len(self._entry_fields):
             target = self._entry_fields[i]
@@ -1687,6 +1839,11 @@ class MainWindow(QMainWindow):
         select_radio.setStatusTip(
             "Choose how to read the rig (Hamlib, FlexRadio, Icom CI-V/LAN) or stay manual"
         )
+        self._sim_action = radio_menu.addAction(
+            "Show Simulated Radio", self.show_sim_radio
+        )
+        self._sim_action.setStatusTip("Bring up the practice radio's VFO / TX panel")
+        self._sim_action.setVisible(False)
         self._build_cw_speed_menu(radio_menu)
         radio_menu.addAction("CW WPM Presets…", self._edit_cw_presets).setStatusTip(
             "Add, change, or remove the quick CW speed buttons — or turn them off entirely"
@@ -1697,10 +1854,16 @@ class MainWindow(QMainWindow):
         macros_menu = self.menuBar().addMenu("Macros")
         edit_macros = macros_menu.addAction("Edit Macros…", self._edit_macros)
         edit_macros.setShortcut(QKeySequence(sc.EDIT_MACROS))
+        run_action = macros_menu.addAction(
+            "Toggle Run / S&P", lambda: self._set_run(not self._run)
+        )
+        run_action.setShortcut(QKeySequence(sc.TOGGLE_RUN))
+        run_action.setStatusTip("Switch between Run (calling CQ) and Search & Pounce")
         esm_action = macros_menu.addAction("ESM — Enter sends messages")
         esm_action.setCheckable(True)
         esm_action.setShortcut(QKeySequence(sc.TOGGLE_ESM))
         esm_action.toggled.connect(self._set_esm)
+        self._esm_action = esm_action
         send_on_query = macros_menu.addAction("ESM — Send exchange on partial call (?)")
         send_on_query.setCheckable(True)
         send_on_query.setChecked(self._esm_send_on_query)
@@ -2137,6 +2300,8 @@ class MainWindow(QMainWindow):
         self._update_fkey_bar()
         self._update_radio_label()
         self._panel.restyle()
+        if self._sim_window is not None:
+            self._sim_window.restyle()
         self.refresh()  # rebuilds the score bar and CAT-aware indicators
 
     def _rebuild_recent_menu(self) -> None:
@@ -2286,8 +2451,38 @@ class MainWindow(QMainWindow):
                 self._apply_radio_state(poller.state)
         if self._cluster_window is not None:
             self._cluster_window.set_poller(poller)
+        self._sync_sim_window()
         self._refresh_indicators()
         self._update_radio_label()
+
+    def _sim_radio(self) -> SimRadio | None:
+        radio = self._poller.radio if self._poller is not None else None
+        return radio if isinstance(radio, SimRadio) else None
+
+    def _sync_sim_window(self) -> None:
+        """Show the practice radio's panel when it's the radio; drop it otherwise."""
+        sim = self._sim_radio()
+        self._sim_action.setVisible(sim is not None)
+        if sim is None:
+            if self._sim_window is not None:
+                self._sim_window.detach()
+                self._sim_window.close()
+                self._sim_window.deleteLater()
+                self._sim_window = None
+            return
+        self.show_sim_radio()
+
+    def show_sim_radio(self) -> None:
+        """Open (or raise) the Simulated Radio panel for the current sim radio."""
+        sim = self._sim_radio()
+        if sim is None:
+            return
+        if self._sim_window is None:
+            self._sim_window = SimRadioWindow(sim, self)
+        elif self._sim_window.radio is not sim:
+            self._sim_window.set_radio(sim)
+        self._sim_window.show()
+        self._sim_window.raise_()
 
     def _update_band_mode_boxes(self) -> None:
         """Show the manual Band/Mode pickers only when no radio supplies them.
@@ -2351,6 +2546,11 @@ class MainWindow(QMainWindow):
         parts.append(
             f"<span style='color:{dim}'>QSOs</span> <b style='color:{style.TEXT}'>{qsos}</b>"
         )
+        if self.session.contest.sends_serial:
+            parts.append(
+                f"<span style='color:{dim}'>Next #</span> "
+                f"<b style='color:{style.TEXT}'>{self.session.next_serial()}</b>"
+            )
         self._station_label.setText(" &nbsp;|&nbsp; ".join(parts))
 
     def _pota_context(self) -> str:
@@ -2391,6 +2591,17 @@ class MainWindow(QMainWindow):
         self._call.returnPressed.connect(self._on_enter)
         hbox.addWidget(QLabel("Call"))
         hbox.addWidget(self._call)
+        # DUPE badge, right where the eye is. Its slot is always reserved, so the
+        # entry row never shifts when it appears. Purely informational: dupes are
+        # never blocked, and nothing pops up or steals focus.
+        self._dupe_badge = QLabel("DUPE")
+        self._dupe_badge.setObjectName("dupeBadge")
+        self._dupe_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        policy = self._dupe_badge.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self._dupe_badge.setSizePolicy(policy)
+        self._dupe_badge.setVisible(False)
+        hbox.addWidget(self._dupe_badge)
 
         # Exchange fields, generated from the contest definition.
         self._exchange_edits: dict[str, QLineEdit] = {}
@@ -2645,6 +2856,7 @@ class MainWindow(QMainWindow):
         call = self._call.text().strip().upper()
         if not call:
             self._esm_sent = False  # new QSO starts unsent
+            self._esm_sent_call = ""
         freq, mode = self._current_freq(), self._current_mode()
         is_dupe = self.session.is_dupe(call, freq, mode) if call else False
 
@@ -2660,8 +2872,8 @@ class MainWindow(QMainWindow):
         new = self.session.new_mults(call, freq, mode, exchange) if call and not is_dupe else set()
         new_types = {mtype for mtype, _ in new}
 
-        # A duplicate callsign reds the call field.
-        self._call.setStyleSheet(f"border: 1px solid {style.DUPE};" if is_dupe else "")
+        # A duplicate callsign: a loud call field plus the DUPE badge beside it.
+        self._show_dupe(call, freq, mode, is_dupe)
         # Box each exchange field: red if its value is invalid, green if it carries a
         # new multiplier (e.g. a new section), nothing when valid and not new.
         for field in self.session.contest.exchange_fields():
@@ -2682,6 +2894,30 @@ class MainWindow(QMainWindow):
         self._update_bottom_bars()  # show the F-key bar only for CW/SSB modes
         # Let peers see what band/mode we're on (broadcast by the presence loop).
         self.session.set_local_status(freq, mode)
+
+    def _show_dupe(self, call: str, freq: int, mode: Mode, is_dupe: bool) -> None:
+        """Flag a dupe boldly but passively: red call field + DUPE badge whose
+        tooltip says when/where it was worked. Never blocks or interrupts."""
+        self._dupe_badge.setVisible(is_dupe)
+        if not is_dupe:
+            self._call.setStyleSheet("")
+            self._dupe_badge.setToolTip("")
+            return
+        self._call.setStyleSheet(
+            f"border: 2px solid {style.DUPE}; background-color: {style.DUPE_BG};"
+            f" color: {style.DUPE}; font-weight: 800;"
+        )
+        prior = self.session.dupe_of(call, freq, mode)
+        if prior is not None:
+            ago = _humanize_ago(utcnow() - prior.timestamp)
+            self._dupe_badge.setToolTip(
+                f"Worked {prior.call} {ago} — {prior.timestamp:%H%MZ} on "
+                f"{prior.band_label} {prior.mode_group.value}"
+                f"{f' by {prior.operator}' if prior.operator else ''}. "
+                "You can still work and log it."
+            )
+        else:
+            self._dupe_badge.setToolTip("Already worked in this slot. You can still log it.")
 
     def _update_call_hint(self, call: str) -> None:
         """Tooltip on the call field: SCP partial matches + known-user flags.
@@ -2744,7 +2980,9 @@ class MainWindow(QMainWindow):
                 return
         self._try_log()
 
-    def _try_log(self) -> None:
+    def _try_log(self, force: bool = False) -> None:
+        """Log the entry row. ``force`` (N1MM's Ctrl+Alt+Enter) logs even with a
+        missing or invalid exchange; a callsign is always required."""
         call = self._call.text().strip().upper()
         if not call:
             self._flash(self._call)
@@ -2753,7 +2991,7 @@ class MainWindow(QMainWindow):
             return
         parsed = {name: e.text().strip().upper() for name, e in self._exchange_edits.items()}
         errors = self.session.validate_exchange(parsed)
-        if errors:
+        if errors and not force:
             # Make the failure obvious: flash the first bad field and focus it.
             self._highlight_invalid(parsed)
             self.statusBar().showMessage("Not logged — " + " • ".join(errors), 5000)

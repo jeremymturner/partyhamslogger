@@ -143,16 +143,23 @@ def bank_key(mode_group: str, run: bool) -> str:
 class ESMStep:
     """What the Enter key should do next under ESM (Enter Sends Messages).
 
-    ``key`` is the F-key to fire (None = just focus the call field); the flags
-    drive the surrounding UI actions.
+    ``keys`` are the F-keys to fire, in order (empty = just focus the call field);
+    they are also the keys highlighted on the F-key bar. The flags drive the
+    surrounding UI actions.
     """
 
-    key: int | None
+    keys: tuple[int, ...] = ()
     set_sent: bool = False  # mark "we've sent our exchange/call" for this QSO
     reset: bool = False  # QSO finished -> clear the sent flag
-    log: bool = False  # log the QSO after firing the key
+    log: bool = False  # log the QSO after firing the keys
     focus_exchange: bool = False  # move to the first empty exchange field
     query: bool = False  # partial call ("?"): send the call verbatim, don't advance
+    corrected_call: bool = False  # call changed since the exchange went out: resend it
+
+    @property
+    def key(self) -> int | None:
+        """The main key of this step (the last one fired), or None."""
+        return self.keys[-1] if self.keys else None
 
 
 def esm_step(
@@ -162,11 +169,29 @@ def esm_step(
     exch_complete: bool,
     call_uncertain: bool = False,
     send_on_query: bool = False,
+    call_changed: bool = False,
+    dupe: bool = False,
+    in_exchange: bool = False,
 ) -> ESMStep:
-    """Map the current entry state to the next ESM action (N1MM-style).
+    """Map the current entry state to the next ESM action — N1MM Logger+'s ESM
+    chart ("ESM Mode Enter Key Actions"). Dupes are never blocked — in Run or S&P
+    they're worked like any other call (the entry window flags them instead).
+    ``dupe`` is accepted for callers but doesn't change the step.
 
-    Run:  CQ (F1) → send exchange (F2) → TU + log (F3).
-    S&P:  send my call (F4) → send exchange + log (F2).
+    ``esm_sent`` means our exchange has gone out this QSO: by ESM, by pressing F2
+    (or Ins/;) yourself, or — in Run — by pressing Space to take the QSO into the
+    exchange field yourself (e.g. you spoke the call and exchange live).
+
+    Run:
+      empty call → F1 CQ; exchange not sent yet → F5 his call + F2 exchange (cursor
+      to the exchange); sent but exchange missing/invalid → F8 Agn?; sent and
+      exchange good → F3 TU + log. If the call was corrected after the exchange
+      went out, F3 is preceded by the corrected call ("Send Corrected Call").
+    S&P:
+      exchange not copied yet → F4 my call while the cursor is in the call field
+      (it stays there), or F8 Agn? once you've moved into the exchange
+      (``in_exchange``); exchange good → F2 exchange + log, or just log if F2
+      already went out.
 
     ``call_uncertain`` is true when the call field holds a partial call (a typed
     ``?``, e.g. ``N0?W``). In Run, unless ``send_on_query`` is set, Enter sends the
@@ -175,23 +200,23 @@ def esm_step(
     """
     if run:
         if not call_present:
-            return ESMStep(1)  # CQ
+            return ESMStep((1,))  # CQ
         if call_uncertain and not send_on_query:
             # Partial call: send it (e.g. "N0?W") and hold — don't run the exchange.
-            return ESMStep(None, query=True)
+            return ESMStep(query=True)
         if not esm_sent:
-            return ESMStep(2, set_sent=True, focus_exchange=True)  # send exchange
+            return ESMStep((5, 2), set_sent=True, focus_exchange=True)  # call + exchange
         if not exch_complete:
-            return ESMStep(2)  # repeat exchange while we wait
-        return ESMStep(3, reset=True)  # TU (F3 logs via {LOG})
+            return ESMStep((8,), focus_exchange=True)  # Agn?
+        return ESMStep((3,), log=True, reset=True, corrected_call=call_changed)  # TU + log
     # Search & Pounce
-    if not call_present:
-        return ESMStep(None)
-    if not esm_sent:
-        return ESMStep(4, set_sent=True, focus_exchange=True)  # send my call
     if not exch_complete:
-        return ESMStep(4)  # resend my call
-    return ESMStep(2, log=True, reset=True)  # send exchange, then log
+        if in_exchange and call_present:
+            return ESMStep((8,))  # copying their exchange: Agn?
+        return ESMStep((4,))  # my call; cursor stays in the call field
+    if esm_sent:
+        return ESMStep(log=True, reset=True)  # exchange already sent: just log
+    return ESMStep((2,), log=True, reset=True)  # exchange, then log
 
 
 @dataclass

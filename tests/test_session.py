@@ -484,3 +484,22 @@ async def test_reload_from_disk(tmp_path):
     assert {q.call for q in s2.qsos()} == {"K1A", "K2B"}
     # And the dupe set is rebuilt from disk.
     assert s2.is_dupe("K1A", FREQ_20M, Mode.CW) is True
+
+
+def test_dupe_of_returns_the_earlier_qso():
+    from partyhams.app.session import build_session
+    from partyhams.core.models import Mode
+
+    s = build_session(
+        contest_id="arrl-field-day",
+        my_call="W7ABC",
+        sent_exchange={"class": "1E", "section": "OR"},
+        network=None,
+        db_path=":memory:",
+    )
+    q = s.record_qso(
+        call="K1ABC", freq_hz=14_025_000, mode=Mode.CW, exchange={"class": "2A", "section": "CT"}
+    )
+    assert s.dupe_of("k1abc", 14_030_000, Mode.CW).uuid == q.uuid
+    assert s.dupe_of("K1ABC", 7_025_000, Mode.CW) is None  # other band: not a dupe
+    assert s.dupe_of("", 14_030_000, Mode.CW) is None

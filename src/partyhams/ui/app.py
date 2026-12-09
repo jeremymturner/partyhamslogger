@@ -40,6 +40,7 @@ from partyhams.radio.icom_civ import IcomCIV
 from partyhams.radio.icom_kinds import SERIAL_KINDS, TCP_LAN_KINDS, UDP_LAN_KINDS
 from partyhams.radio.icom_net import IcomNet
 from partyhams.radio.icom_tcp import IcomTCP
+from partyhams.radio.sim import SimRadio
 from partyhams.ui.log_dialog import LogDialog
 from partyhams.ui.main_window import MainWindow
 from partyhams.ui.open_log_dialog import OpenLogDialog
@@ -121,6 +122,8 @@ def _poller_from_radio(radio: dict | None) -> RadioPoller | None:
         return None
     kind = radio.get("kind", "none")
     conn = radio.get("conn", "").strip()
+    if kind == "sim":  # a pretend rig: no connection, driven from its own panel
+        return RadioPoller(SimRadio())
     if kind in SERIAL_KINDS:  # conn is a serial port path
         baud = radio.get("baud")  # None / 0 = auto-detect the rig's CI-V speed
         return RadioPoller(
@@ -308,6 +311,8 @@ def run() -> int:
             window.set_cw_speed_mode(state.cw_speed_mode)
             window.on_change_cw_wpm_presets = _change_cw_wpm_presets
             window.set_cw_wpm_presets(state.cw_wpm_presets, state.cw_presets_enabled)
+            window.set_esm(state.esm_enabled)  # before the callback: no re-save
+            window.on_change_esm = _change_esm
             window.on_change_esm_send_on_query = _change_esm_send_on_query
             window.set_esm_send_on_query(state.esm_send_on_query)
             window.show()
@@ -454,6 +459,10 @@ def run() -> int:
     def _change_cw_wpm_presets(presets: list[int], enabled: bool) -> None:
         state.cw_wpm_presets = presets
         state.cw_presets_enabled = enabled
+        save_state(state)
+
+    def _change_esm(on: bool) -> None:
+        state.esm_enabled = on
         save_state(state)
 
     def _change_esm_send_on_query(on: bool) -> None:

@@ -150,6 +150,7 @@ class RadioDialog(QDialog):
 
         self._radio = QComboBox()
         self._radio.addItem("None — manual band/mode", "none")
+        self._radio.addItem("Simulated radio — practice, no hardware", "sim")
         self._radio.addItem("Hamlib (rigctld)", "hamlib")
         self._radio.addItem("FlexRadio (native)", "flex")
         self._radio.addItem("Icom IC-705 (CI-V serial)", "icom705")
@@ -277,7 +278,7 @@ class RadioDialog(QDialog):
         is_flex = kind == "flex"
         has_lan_port = is_udp_lan or is_tcp_civ_lan
         ip_based = is_flex or has_lan_port or kind == "hamlib"
-        self._conn.setEnabled(kind != "none")
+        self._conn.setEnabled(kind not in ("none", "sim"))
         self._form.setRowVisible(self._flex_row, is_flex)
         self._form.setRowVisible(self._port_row, is_serial)
         self._form.setRowVisible(self._baud, is_serial)
@@ -296,6 +297,8 @@ class RadioDialog(QDialog):
             self._conn.setPlaceholderText("radio IP or hostname")
         elif is_udp_lan:
             self._conn.setPlaceholderText("radio IP or hostname (Network function must be On)")
+        elif kind == "sim":
+            self._conn.setPlaceholderText("nothing to connect — a pretend rig with its own panel")
         else:
             self._conn.setPlaceholderText("")
         if is_flex and self._flex_combo.count() <= 1:

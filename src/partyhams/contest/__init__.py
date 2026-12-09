@@ -5,7 +5,9 @@ Adding a new contest means writing one of these — no changes to the logging co
 Modules self-register via :func:`~partyhams.contest.registry.register`.
 """
 
-# Importing the module registers it.
+# Importing the module registers it. The catalog registers every data-defined
+# contest in contest/data/catalog.json (ported from not1mm).
+from partyhams.contest import catalog as _catalog  # noqa: F401
 from partyhams.contest import fieldday as _fieldday  # noqa: F401
 from partyhams.contest import general as _general  # noqa: F401
 from partyhams.contest import pota as _pota  # noqa: F401

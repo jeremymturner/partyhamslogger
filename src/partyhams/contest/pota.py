@@ -58,6 +58,7 @@ def is_valid_park(value: str) -> bool:
 @register
 class Pota(ContestDefinition):
     id = "pota"
+    kind = "pota"
     name = "Parks on the Air"
     cabrillo_name = "POTA"
     exchanges_rst = True  # POTA exchanges a signal report

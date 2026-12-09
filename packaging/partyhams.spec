@@ -47,6 +47,12 @@ if os.path.isfile(_wsjtx):
 # packaged app, which has no OS trust store. certifi.where() resolves to this at
 # runtime — see partyhams/core/certs.py.
 datas += collect_data_files("certifi")
+# Data-defined contests (contest/data/catalog.json) and the DXCC country file
+# (core/data/cty.dat) are read at runtime via Path(__file__).parent.
+datas += [
+    (os.path.join(SRC, "partyhams", "contest", "data"), os.path.join("partyhams", "contest", "data")),
+    (os.path.join(SRC, "partyhams", "core", "data"), os.path.join("partyhams", "core", "data")),
+]
 hiddenimports = (
     collect_submodules("partyhams.radio")
     + collect_submodules("partyhams.contest")

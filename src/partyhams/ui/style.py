@@ -12,6 +12,7 @@ re-colors the whole app live.
 
 from __future__ import annotations
 
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -123,7 +124,36 @@ DEFAULT_LIGHT = _DAYLIGHT.name
 # via `style.ACCENT` etc. Initialised to the default dark theme.
 BG = BG_PANEL = BG_INPUT = BG_DARK = BORDER = ""
 TEXT = TEXT_DIM = ACCENT = ACCENT_HI = AMBER = PEER = DUPE = MULT = MULT_BG = ON_ACCENT = ""
+DUPE_BG = ""  # a translucent wash of DUPE, for flagging a dupe call field
+
+
+def tint(color: str, alpha: float) -> str:
+    """``#rrggbb`` -> a QSS ``rgba(...)`` of that color at ``alpha`` opacity."""
+    c = color.lstrip("#")
+    r, g, b = (int(c[i : i + 2], 16) for i in (0, 2, 4))
+    return f"rgba({r}, {g}, {b}, {alpha})"
 _active: Palette = _MIDNIGHT
+
+
+_ARROW_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6">'
+    '<path d="M1 1l4 4 4-4" fill="none" stroke="{color}" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+
+
+def arrow_icon_path(color: str) -> str:
+    """A small down-chevron SVG in ``color`` for combo boxes, as a QSS url path.
+
+    QSS can't recolor an image, so each theme color gets its own tiny file in
+    the temp dir (written once). Forward slashes keep the url valid on Windows.
+    """
+    folder = Path(tempfile.gettempdir()) / "partyhams-ui"
+    path = folder / f"arrow-{color.lstrip('#').lower()}.svg"
+    if not path.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(_ARROW_SVG.format(color=color), encoding="utf-8")
+    return path.as_posix()
 
 
 def build_qss(p: Palette) -> str:
@@ -147,6 +177,15 @@ QLabel#esmBadge {{
     font-weight: 700;
 }}
 
+QLabel#dupeBadge {{
+    background-color: {p.dupe};
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 4px 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}}
+
 QLabel#scoreBar {{
     background-color: {p.bg_dark};
     color: {p.text};
@@ -167,7 +206,9 @@ QLineEdit:focus, QComboBox:focus {{
     border: 1px solid {p.accent};
     background-color: {p.input_focus};
 }}
-QComboBox::drop-down {{ border: none; width: 18px; }}
+QComboBox::drop-down {{ border: none; width: 22px; }}
+QComboBox::down-arrow {{ image: url("{arrow_icon_path(p.text_dim)}"); width: 10px; height: 6px; }}
+QComboBox::down-arrow:on {{ image: url("{arrow_icon_path(p.accent)}"); }}
 QComboBox QAbstractItemView {{
     background-color: {p.bg_input};
     color: {p.text};
@@ -298,7 +339,7 @@ def default_theme_name(app: QApplication) -> str:
 def apply_theme(app: QApplication, name: str | None = None) -> str:
     """Apply a theme by name (or the system-matching default). Returns its name."""
     global _active, BG, BG_PANEL, BG_INPUT, BG_DARK, BORDER, ON_ACCENT
-    global TEXT, TEXT_DIM, ACCENT, ACCENT_HI, AMBER, PEER, DUPE, MULT, MULT_BG
+    global TEXT, TEXT_DIM, ACCENT, ACCENT_HI, AMBER, PEER, DUPE, MULT, MULT_BG, DUPE_BG
     palette = THEMES.get(name or "") or THEMES[default_theme_name(app)]
     _active = palette
     BG, BG_PANEL, BG_INPUT, BG_DARK, BORDER = (
@@ -307,6 +348,7 @@ def apply_theme(app: QApplication, name: str | None = None) -> str:
     TEXT, TEXT_DIM = palette.text, palette.text_dim
     ACCENT, ACCENT_HI, AMBER = palette.accent, palette.accent_hi, palette.amber
     PEER, DUPE, MULT, MULT_BG = palette.peer, palette.dupe, palette.mult, palette.mult_bg
+    DUPE_BG = tint(palette.dupe, 0.18)
     ON_ACCENT = palette.on_accent
     app.setStyle("Fusion")
     _apply_app_font(app)  # keep the user's font across theme switches
@@ -328,4 +370,5 @@ BG, BG_PANEL, BG_INPUT, BG_DARK, BORDER = (
 TEXT, TEXT_DIM = _MIDNIGHT.text, _MIDNIGHT.text_dim
 ACCENT, ACCENT_HI, AMBER = _MIDNIGHT.accent, _MIDNIGHT.accent_hi, _MIDNIGHT.amber
 PEER, DUPE, MULT, MULT_BG = _MIDNIGHT.peer, _MIDNIGHT.dupe, _MIDNIGHT.mult, _MIDNIGHT.mult_bg
+DUPE_BG = tint(_MIDNIGHT.dupe, 0.18)
 ON_ACCENT = _MIDNIGHT.on_accent

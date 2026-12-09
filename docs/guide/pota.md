@@ -30,7 +30,7 @@ the two flagship activities. You pick the activity in the
 
 ## Limitations
 
-- Only the built-in activity definitions are selectable; others aren't supported.
+- Other contests are picked under **Activity → Contesting** in the New Log dialog.
 - POTA park-reference validation against the live API needs internet access; the
   format check (`US-1234`) works offline.
 - Field Day power multiplier and class are fixed at log creation.

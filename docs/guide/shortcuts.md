@@ -28,8 +28,13 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | --- | --- |
 | `F1`–`F12` | Send the F-key macro for the current Run / S&P bank |
 | `Enter` | Log the QSO / advance to the next field (ESM: send the next message) |
+| `Alt+Enter` (`⌥↩`) | Log the QSO without sending anything |
+| `Ctrl+Alt+Enter` (`⌘⌥↩`) | Log even if the exchange is missing or invalid |
+| `Ins` or `;` | Send his call + exchange (F5 + F2) and move to the exchange |
+| `'` | Send TU (F3) and log |
 | `Esc` | Emergency stop transmitting |
-| `Tab` | Toggle Run / Search & Pounce |
+| `Alt+U` (`⌥U`) | Toggle Run / Search & Pounce |
+| `Space` / `Tab` | Move between the call and exchange fields |
 
 ## Limitations
 

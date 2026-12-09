@@ -11,6 +11,7 @@ automatically (CAT), and the manual combos become read-only mirrors.
 | Choice | Notes |
 | --- | --- |
 | **None — manual** | No CAT; pick band/mode yourself. Always works. |
+| **Simulated radio** | A pretend rig for practice and trying out the logger — no hardware, never transmits. It opens a small **Simulated Radio** panel showing the VFO and a **TX** lamp (lit while a CW macro is "sending", for as long as it would really take at the keyer speed). Tune with the band buttons, scroll wheel or ↑/↓ on the VFO, or type a frequency; pick the mode and keyer speed there too. Reopen it from **Radio → Show Simulated Radio**. |
 | **Hamlib (rigctld)** | Connect to a running `rigctld` (host:port, default 127.0.0.1:4532). Supports a huge range of rigs. |
 | **FlexRadio (native)** | Native SmartSDR TCP protocol; can auto-discover on the LAN. |
 | **Icom IC-705 / IC-7610 (CI-V serial)** | Direct CI-V over a serial port. |
