@@ -44,6 +44,7 @@ class General(ContestDefinition):
     id = "general"
     name = "General"
     cabrillo_name = ""  # not a contest — nothing to submit
+    kind = "general"
     exchanges_rst = True  # a signal report is the whole exchange
     mult_label = "Mults"
 

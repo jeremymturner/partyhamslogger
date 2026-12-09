@@ -102,6 +102,16 @@ class ContestDefinition(ABC):
     mult_label: str = "Mults"
     #: Total possible multipliers, for a "worked / total" display (None = unknown).
     mult_total: int | None = None
+    #: Which activity this belongs to in the new-log dialog: ``"general"``,
+    #: ``"pota"``, or ``"contest"`` (Field Day and every catalog contest).
+    kind: str = "contest"
+    #: Whether this station sends an auto-incrementing serial number each QSO.
+    sends_serial: bool = False
+
+    def bind(self, config: ContestConfig) -> None:  # noqa: B027 - optional hook
+        """Called once the station config is known (log created or reopened, or
+        its config edited). Contests whose scoring depends on *our* station —
+        e.g. our country, for DX contests — capture what they need here."""
 
     # --- F-key macros ---
     def default_macros(self) -> dict[str, list[Macro]]:
@@ -118,7 +128,7 @@ class ContestDefinition(ABC):
             ("TU", "TU {MYCALL} {LOG}"),
             ("MyCall", "{MYCALL}"),
             ("HisCall", "{CALL}"),
-            ("Repeat", "{EXCH} {EXCH}"),
+            ("QSO B4", "QSO B4"),
             ("", ""),
             ("Agn?", "AGN?"),
             ("Nr?", "NR?"),
@@ -135,6 +145,11 @@ class ContestDefinition(ABC):
             "PHONE.RUN": _macros(phone),
             "PHONE.SP": _macros(phone),
         }
+
+    def sent_exchange_tokens(self, config: ContestConfig, serial: int | None) -> list[str]:
+        """What this station sends after the RST, in order (for the ``{EXCH}``
+        macro). Default: the fixed sent-exchange values."""
+        return [str(v) for v in config.sent_exchange.values() if v]
 
     # --- setup / exchange ---
     def config_fields(self) -> list[ConfigField]:
@@ -189,6 +204,15 @@ class ContestDefinition(ABC):
         the right field. Default: none.
         """
         return set()
+
+    def status_items(self, summary: ScoreSummary) -> list[tuple[str, str]]:
+        """``(label, value)`` pairs for the main window's bottom-bar totals
+        (N1MM's QSOs / multipliers / score panes). Contests may add or swap items."""
+        return [
+            ("QSOs", f"{summary.qso_count:,}"),
+            (self.mult_label, f"{summary.mult_count:,}"),
+            ("Score", f"{summary.total:,}"),
+        ]
 
     def score(self, qsos: Iterable[QSO], config: ContestConfig) -> ScoreSummary:
         """Aggregate a full log into a :class:`ScoreSummary`.

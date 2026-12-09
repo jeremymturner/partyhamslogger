@@ -146,3 +146,10 @@ def test_field_day_config_fields():
     assert [f.name for f in fields] == ["power"]
     assert fields[0].choices is not None
     assert ("Low — ≤150 W (×2)", "low_150w") in fields[0].choices
+
+
+def test_esm_enabled_round_trip(tmp_path):
+    path = tmp_path / "state.json"
+    assert load_state(path).esm_enabled is False  # default off, as before
+    save_state(AppState(esm_enabled=True), path)
+    assert load_state(path).esm_enabled is True

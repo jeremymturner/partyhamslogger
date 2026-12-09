@@ -57,7 +57,13 @@ Keep new non-UI code import-clean of Qt.
   Modules **self-register** via `@register` and must be imported in
   `contest/__init__.py` to take effect; the UI lists them via `available()` and builds
   one with `get(id)`. Field Day dupe rule = `(call, band, mode_group)` where
-  `mode_group_for()` collapses modes into CW/PHONE/DIGITAL. `sections.py` holds the
+  `mode_group_for()` collapses modes into CW/PHONE/DIGITAL. **Most contests are data,
+  not modules:** `catalog.py` registers one `CatalogContest` per entry in
+  `contest/data/catalog.json` (~90, ported from not1mm; vocabulary in
+  `docs/CONTEST_CATALOG.md`). Contests needing our own station (country, grid) get it
+  via `ContestDefinition.bind(config)`, which `session._assemble`/`update_config` call.
+  `kind` ("general"/"pota"/"contest") groups them under the New Log dialog's Activity.
+  DXCC/zone lookups use `core/cty.py` + the bundled AD1C `core/data/cty.dat`. `sections.py` holds the
   ARRL/RAC section data (+ the schematic map layout); `calendar.py` picks the default
   contest by date.
 

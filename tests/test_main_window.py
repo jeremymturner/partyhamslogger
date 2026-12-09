@@ -716,8 +716,8 @@ def test_esm_partial_call_ignored_in_sp():
 
     w._on_enter()
 
-    # S&P sends my call (F4) and advances; the partial-call hold is Run-only.
-    assert w._esm_sent is True
+    # S&P sends my call (F4); the partial-call hold is Run-only.
+    assert sent == ["W7ABC"]
     assert w._call.selectedText() != "?"
 
 
@@ -1057,16 +1057,31 @@ def test_log_dialog_excludes_received_only_exchange_fields_for_pota():
 
     QApplication.instance() or QApplication([])
     dlg = LogDialog()
-    idx = dlg._contest.findData("pota")
-    assert idx >= 0
-    dlg._contest.setCurrentIndex(idx)  # triggers _rebuild_contest_fields
+    assert dlg.select_contest("pota")  # Activity -> POTA; rebuilds the fields
 
     # The received-only P2P park must NOT be collected as a sent-exchange field
     # (that produced the bogus "My Their park" row); the activator's own park is
     # the dedicated multi-park widget, not an exchange/plain-config field.
     assert "park" not in dlg._exchange_edits
     assert dlg._park_list is not None
-    assert dlg.settings()["sent_exchange"] == {}  # POTA sends only RST
+    assert dlg.settings()["sent_exchange"] == {"state": ""}  # RST + our state
+
+
+def test_log_dialog_pota_state_prefills_from_location():
+    from PySide6.QtWidgets import QApplication
+
+    from partyhams.ui.log_dialog import LogDialog
+
+    QApplication.instance() or QApplication([])
+    dlg = LogDialog()
+    assert dlg.select_contest("pota")
+    dlg._location_combo.setCurrentText("US-MI")
+    assert dlg._exchange_edits["state"].text() == "MI"
+    dlg._location_combo.setCurrentText("US-OH")  # still our prefill -> follows
+    assert dlg._exchange_edits["state"].text() == "OH"
+    dlg._exchange_edits["state"].setText("IN")  # operator's own entry wins
+    dlg._location_combo.setCurrentText("US-WA")
+    assert dlg._exchange_edits["state"].text() == "IN"
 
 
 def test_log_dialog_multi_park_collected_comma_separated():
@@ -1076,7 +1091,7 @@ def test_log_dialog_multi_park_collected_comma_separated():
 
     QApplication.instance() or QApplication([])
     dlg = LogDialog()
-    dlg._contest.setCurrentIndex(dlg._contest.findData("pota"))
+    assert dlg.select_contest("pota")
 
     # Add two parks independently; a bad ref is rejected.
     dlg._park_edit.setText("US-1234")
@@ -1106,9 +1121,7 @@ def test_log_dialog_keeps_sent_exchange_fields_for_field_day():
 
     QApplication.instance() or QApplication([])
     dlg = LogDialog()
-    idx = dlg._contest.findData("arrl-field-day")
-    assert idx >= 0
-    dlg._contest.setCurrentIndex(idx)
+    assert dlg.select_contest("arrl-field-day")  # Contesting -> Field Day
     # Field Day's class/section are symmetric -> still collected as sent exchange.
     assert set(dlg._exchange_edits) == {"class", "section"}
 
@@ -1131,7 +1144,7 @@ def _pota_dialog_with_fake_lookup():
 
     QApplication.instance() or QApplication([])
     dlg = LogDialog()
-    dlg._contest.setCurrentIndex(dlg._contest.findData("pota"))
+    assert dlg.select_contest("pota")
     dlg._verify_fn = lambda ref: _FAKE_PARKS.get(ref)
     return dlg
 
@@ -1244,7 +1257,8 @@ def test_log_dialog_edit_mode_prefills_and_locks():
     assert dlg._call.text() == "W7ABC"
     assert dlg._operator.text() == "N0AW"
     assert dlg._network.text() == "fd-net"
-    assert not dlg._contest.isEnabled()  # contest type fixed once a log exists
+    assert not dlg._activity.isEnabled()  # activity fixed once a log exists
+    assert not dlg._contest.isEnabled()
     assert not dlg._network.isEnabled()  # sync network fixed at creation
 
     # POTA fields pre-filled.
@@ -1475,3 +1489,384 @@ def test_cw_presets_dialog_settings_normalize_and_toggle():
     assert not dlg._list.isEnabled()
     assert not dlg._add_btn.isEnabled()
     assert dlg.settings()[1] is False
+
+
+# --- new-log dialog: Activity = General Logging / POTA / Contesting ---------- #
+def test_log_dialog_activity_choices_and_contest_picker():
+    from PySide6.QtWidgets import QApplication
+
+    from partyhams.contest.catalog import catalog_ids
+    from partyhams.ui.log_dialog import LogDialog
+
+    QApplication.instance() or QApplication([])
+    dlg = LogDialog()
+    labels = [dlg._activity.itemText(i) for i in range(dlg._activity.count())]
+    assert labels == ["General Logging", "POTA", "Contesting"]
+
+    # The picker lists Field Day + every catalog contest, never General/POTA.
+    picker = {dlg._contest.itemData(i) for i in range(dlg._contest.count())}
+    assert "arrl-field-day" in picker
+    assert set(catalog_ids()) <= picker
+    assert not {"general", "pota"} & picker
+
+    dlg._activity.setCurrentIndex(dlg._activity.findData("general"))
+    assert dlg.selected_contest_id() == "general"
+    assert dlg._contest.isHidden()
+
+    assert dlg.select_contest("cq-ww-cw")
+    assert dlg._activity.currentData() == "contest"
+    assert not dlg._contest.isHidden()
+    assert dlg.selected_contest_id() == "cq-ww-cw"
+    assert set(dlg._exchange_edits) == {"zone"}  # "My CQ Zone" is asked once
+    assert "zone" in dlg._contest_info.text().lower()
+    dlg._call.setText("w1aw")
+    dlg._exchange_edits["zone"].setText("5")
+    s = dlg.settings()
+    assert (s["contest_id"], s["sent_exchange"]) == ("cq-ww-cw", {"zone": "5"})
+
+
+def test_log_dialog_flags_approximate_contests():
+    from PySide6.QtWidgets import QApplication
+
+    from partyhams.ui.log_dialog import LogDialog
+
+    QApplication.instance() or QApplication([])
+    dlg = LogDialog()
+    assert dlg.select_contest("stew-perry-topband")
+    assert "approximate" in dlg._contest_info.text().lower()
+
+
+def test_log_dialog_edit_mode_reselects_catalog_contest():
+    from PySide6.QtWidgets import QApplication
+
+    from partyhams.ui.log_dialog import LogDialog
+
+    QApplication.instance() or QApplication([])
+    dlg = LogDialog(existing={"contest_id": "naqp-cw", "my_call": "W1AW",
+                              "sent_exchange": {"name": "HAM", "spc": "CT"}})
+    assert dlg.selected_contest_id() == "naqp-cw"
+    assert dlg._exchange_edits["spc"].text() == "CT"
+    assert not dlg._activity.isEnabled() and not dlg._contest.isEnabled()
+
+
+# --- ESM matches N1MM's Enter Sends Message flow ------------------------------
+
+
+def _esm_window():
+    from partyhams.app.macros import MacroSet
+
+    w = _window()
+    w._macros = MacroSet.from_defaults(w.session.contest)  # ignore any saved macros
+    _set_mode(w, Mode.CW)
+    sent: list[str] = []
+    w._send_cw = lambda text, *a, **k: sent.append(text)
+    w._set_esm(True)
+    return w, sent
+
+
+def _fill_exchange(w, **values):
+    for name, value in values.items():
+        w._exchange_edits[name].setText(value)
+
+
+def test_esm_run_flow_cq_call_exchange_agn_tu():
+    w, sent = _esm_window()
+    assert w._esm_next_keys() == (1,)
+    w._on_enter()  # empty call -> CQ
+    assert sent[-1].startswith("CQ")
+    w._call.setText("K1ABC")
+    assert w._esm_next_keys() == (5, 2)  # both outlined
+    w._on_enter()  # his call + exchange
+    assert sent[-2:] == ["K1ABC", "1E OR"]
+    w._on_enter()  # nothing copied yet -> Agn?
+    assert sent[-1] == "AGN?" and len(w.session.qsos()) == 0
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    w._on_enter()  # TU + log
+    assert sent[-1].startswith("TU W7ABC") and len(w.session.qsos()) == 1
+    assert w._call.text() == "" and not w._esm_sent
+
+
+def test_esm_run_corrected_call_is_sent_before_tu():
+    w, sent = _esm_window()
+    w._call.setText("K1ABD")
+    w._on_enter()
+    w._call.setText("K1ABC")  # fix the call after the exchange went out
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    w._on_enter()
+    assert sent[-1].startswith("K1ABC TU")
+    assert len(w.session.qsos()) == 1
+
+
+def test_esm_sp_flow_my_call_until_exchange_then_exchange_and_log():
+    w, sent = _esm_window()
+    w._set_run(False)
+    assert w._esm_next_keys() == (4,)
+    w._on_enter()  # empty call -> my call
+    assert sent[-1] == "W7ABC"
+    w._call.setText("K1ABC")
+    w._on_enter()  # still my call; nothing logged
+    assert sent[-1] == "W7ABC" and len(w.session.qsos()) == 0
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    assert w._esm_next_keys() == (2,)
+    w._on_enter()  # exchange + log
+    assert sent[-1] == "1E OR"
+    assert len(w.session.qsos()) == 1
+
+
+def test_esm_skips_f5_when_exchange_macro_already_sends_call():
+    from partyhams.app.macros import Macro
+
+    w, sent = _esm_window()
+    bank = w._macros.groups[w._current_bank()]
+    bank[:] = [Macro(2, "Exch", "{CALL} 5NN {EXCH}") if m.key == 2 else m for m in bank]
+    w._call.setText("K1ABC")
+    assert w._esm_next_keys() == (2,)
+    w._on_enter()
+    assert sent[-1] == "K1ABC 5NN 1E OR" and "K1ABC" not in sent[:-1]
+
+
+def test_esm_run_space_means_operator_handles_exchange():
+    # N1MM's live-voice flow: type the call, Space (nothing sent), copy, Enter = TU + log.
+    w, sent = _esm_window()
+    w._call.setText("K1ABC")
+    w._advance_entry_field(w._call, +1, by_space=True)  # what Space does in the call field
+    assert sent == [] and w._esm_next_keys() == (8,)  # nothing copied yet -> Agn?
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    assert w._esm_next_keys() == (3,)
+    w._on_enter()
+    assert sent[-1].startswith("TU W7ABC") and len(w.session.qsos()) == 1
+
+
+def test_esm_sp_after_manual_f2_enter_only_logs():
+    w, sent = _esm_window()
+    w._set_run(False)
+    w._call.setText("K1ABC")
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    w._fire_macro(2)  # operator pressed F2 themselves
+    n = len(sent)
+    w._on_enter()
+    assert len(sent) == n and len(w.session.qsos()) == 1
+
+
+def _key(w, widget, qt_key, text=""):
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    event = QKeyEvent(QEvent.Type.KeyPress, qt_key, Qt.KeyboardModifier.NoModifier, text)
+    return w.eventFilter(widget, event)
+
+
+def test_semicolon_and_insert_send_call_and_exchange_then_apostrophe_logs():
+    from PySide6.QtCore import Qt
+
+    w, sent = _esm_window()
+    w._set_esm(False)  # these keys work without ESM too
+    w._call.setText("K1ABC")
+    assert _key(w, w._call, Qt.Key.Key_Semicolon, ";")
+    assert sent == ["K1ABC", "1E OR"] and w._call.text() == "K1ABC"  # no ";" typed
+    assert _key(w, w._call, Qt.Key.Key_Insert)
+    assert sent[-2:] == ["K1ABC", "1E OR"]
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    assert _key(w, w._exchange_edits["section"], Qt.Key.Key_Apostrophe, "'")
+    assert sent[-1].startswith("TU W7ABC") and len(w.session.qsos()) == 1
+
+
+def test_set_esm_from_saved_state_checks_menu_and_reports_changes():
+    w = _window()
+    saved: list[bool] = []
+    w.set_esm(True)  # restoring from state: no callback wired yet
+    assert w._esm and w._esm_action.isChecked() and saved == []
+    w.on_change_esm = saved.append
+    w._esm_action.setChecked(False)  # the user toggles it from the menu
+    assert not w._esm and saved == [False]
+
+
+def test_esm_sp_space_into_exchange_switches_enter_to_agn():
+    from PySide6.QtWidgets import QApplication
+
+    w, sent = _esm_window()
+    w.show()
+    w._set_run(False)
+    w._call.setFocus()
+    w._call.setText("K1ABC")
+    w._on_enter()
+    assert sent[-1] == "W7ABC" and w._esm_next_keys() == (4,)
+    w._advance_entry_field(w._call, +1)  # Space
+    QApplication.processEvents()
+    assert w._esm_next_keys() == (8,)
+    w._on_enter()
+    assert sent[-1] == "AGN?" and len(w.session.qsos()) == 0
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    w._on_enter()
+    assert sent[-1] == "1E OR" and len(w.session.qsos()) == 1
+
+
+def test_esm_sp_optional_exchange_stays_on_my_call_while_typing():
+    # ARRL 160: Section is optional (DX sends only a report), but an empty exchange
+    # box is still "not copied" to ESM — typing a call must not jump to F2.
+    from partyhams.app.macros import MacroSet
+    from partyhams.ui.main_window import MainWindow
+
+    _window()  # ensure a QApplication
+    s = build_session(
+        contest_id="arrl-160m",
+        my_call="W0CPH",
+        sent_exchange={"section": "CO"},
+        network=None,
+        db_path=":memory:",
+    )
+    w = MainWindow(s)
+    w._macros = MacroSet.from_defaults(s.contest)
+    _set_mode(w, Mode.CW)
+    sent: list[str] = []
+    w._send_cw = lambda text, *a, **k: sent.append(text)
+    w._set_esm(True)
+    w._set_run(False)
+    w._call.setText("K1ABC")
+    assert w._esm_next_keys() == (4,)
+    w._on_enter()
+    assert sent == ["W0CPH"] and not s.qsos()
+    w._exchange_edits["section"].setText("CT")
+    assert w._esm_next_keys() == (2,)
+    w._on_enter()
+    assert sent[-1] == "TU 5NN CO" and len(s.qsos()) == 1
+
+
+def test_alt_enter_logs_without_sending_and_ctrl_alt_enter_forces():
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    def press(w, mods):
+        ev = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Return, mods)
+        return w.eventFilter(w._call, ev)
+
+    w, sent = _esm_window()
+    w._call.setText("K1ABC")
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    assert press(w, Qt.KeyboardModifier.AltModifier)
+    assert sent == [] and len(w.session.qsos()) == 1 and not w._esm_sent
+
+    # Missing exchange: Alt+Enter refuses, Ctrl+Alt+Enter logs anyway.
+    w._call.setText("K2XYZ")
+    press(w, Qt.KeyboardModifier.AltModifier)
+    assert len(w.session.qsos()) == 1
+    press(w, Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.ControlModifier)
+    assert sent == [] and len(w.session.qsos()) == 2
+
+
+def test_default_f6_is_qso_b4():
+    from partyhams.app.macros import MacroSet
+
+    w, _ = _esm_window()
+    assert MacroSet.from_defaults(w.session.contest).get("CW.RUN", 6).content == "QSO B4"
+
+
+def test_run_sp_selector_lights_the_current_mode_and_switches():
+    w = _window()
+    assert w._run and w._run_btn.isChecked() and not w._sp_btn.isChecked()
+    w._sp_btn.click()
+    assert not w._run and w._sp_btn.isChecked() and not w._run_btn.isChecked()
+    w._sp_btn.click()  # clicking the lit one keeps the mode
+    assert not w._run and w._sp_btn.isChecked()
+    w._run_btn.click()
+    assert w._run and w._run_btn.isChecked()
+
+
+def test_dupe_is_flagged_boldly_but_still_logs_in_run_and_sp():
+    w, sent = _esm_window()
+    w._call.setText("K1ABC")
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    w._try_log()
+    assert len(w.session.qsos()) == 1
+
+    # Same call again on the same band/mode: flagged, not blocked.
+    w._call.setText("K1ABC")
+    assert not w._dupe_badge.isHidden()
+    assert "Worked K1ABC" in w._dupe_badge.toolTip()
+    assert "2px solid" in w._call.styleSheet()
+    w._set_run(False)
+    w._on_enter()  # S&P: still sends my call — dupes aren't skipped
+    assert sent[-1] == "W7ABC"
+    _fill_exchange(w, **{"class": "2A", "section": "CT"})
+    w._on_enter()  # and still logs
+    assert len(w.session.qsos()) == 2
+
+    # A new call clears the flag; the badge keeps its slot (no layout jump).
+    w._call.setText("K2XYZ")
+    assert w._dupe_badge.isHidden() and w._call.styleSheet() == ""
+    assert w._dupe_badge.sizePolicy().retainSizeWhenHidden()
+
+
+def test_status_bar_shows_qsos_mults_and_score():
+    """N1MM-style bottom-bar totals: QSOs, the contest's mults, and the score."""
+    w = _window()
+    assert w._score_status.text().count(">0<") == 3  # empty log: 0 / 0 / 0
+    w.session.record_qso(
+        call="K1ABC", freq_hz=14_025_000, mode=Mode.CW, exchange={"class": "2A", "section": "CT"}
+    )
+    summary = w.session.score()
+    text = w._score_status.text()
+    assert "QSOs" in text and "Sections" in text and "Score" in text
+    assert f">{summary.qso_count}<" in text
+    assert f">{summary.mult_count}<" in text
+    assert f">{summary.total:,}<" in text
+
+
+def test_esm_run_tab_only_moves_the_cursor():
+    # N1MM's ESM gives Tab no special meaning: unlike Space, it doesn't mean "I'm
+    # working this one myself", so Enter still sends his call + exchange.
+    from PySide6.QtCore import Qt
+
+    w, sent = _esm_window()
+    w._call.setText("K1ABC")
+    assert _key(w, w._call, Qt.Key.Key_Tab)
+    assert not w._esm_sent and w._esm_next_keys() == (5, 2)
+    w._on_enter()
+    assert sent == ["K1ABC", "1E OR"]
+
+
+def _pota_esm_window():
+    from partyhams.app.macros import MacroSet
+    from partyhams.ui.main_window import MainWindow
+
+    _window()  # ensure a QApplication
+    s = build_session(
+        contest_id="pota",
+        my_call="WW8L",
+        sent_exchange={"state": "MI"},
+        network=None,
+        db_path=":memory:",
+    )
+    w = MainWindow(s)
+    w._macros = MacroSet.from_defaults(s.contest)
+    _set_mode(w, Mode.CW)
+    sent: list[str] = []
+    w._send_cw = lambda text, *a, **k: sent.append(text)
+    w._set_esm(True)
+    return w, sent
+
+
+def test_esm_pota_sp_sends_my_call_before_exchange_and_log():
+    # POTA's exchange is all optional, but S&P must still call (F4) first; only
+    # then does Enter send the exchange and log, even with nothing copied.
+    w, sent = _pota_esm_window()
+    w._set_run(False)
+    w._call.setText("K1ABC")
+    assert w._esm_next_keys() == (4,)
+    w._on_enter()
+    assert sent == ["WW8L"] and not w.session.qsos()
+    assert w._esm_next_keys() == (2,)
+    w._on_enter()
+    assert sent[-1] == "MI" and len(w.session.qsos()) == 1
+    w._call.setText("N0AAA")  # a new call starts over at F4
+    assert w._esm_next_keys() == (4,)
+
+
+def test_esm_pota_run_logs_with_empty_optional_exchange():
+    w, sent = _pota_esm_window()
+    w._call.setText("K1ABC")
+    w._on_enter()  # his call + exchange
+    assert sent[-2:] == ["K1ABC", "MI"]
+    assert w._esm_next_keys() == (3,)  # nothing required to copy -> TU + log
+    w._on_enter()
+    assert len(w.session.qsos()) == 1

@@ -30,6 +30,7 @@ EXPORT_CABRILLO = "Ctrl+Shift+E"
 SELECT_RADIO = "Ctrl+R"
 EDIT_MACROS = "Ctrl+M"
 TOGGLE_ESM = "Ctrl+Shift+M"
+TOGGLE_RUN = "Alt+U"  # N1MM's Run / S&P toggle
 SECTIONS = "Ctrl+Shift+S"
 TOGGLE_NETWORK = "Ctrl+Shift+N"
 SHORTCUTS = "Ctrl+/"
@@ -44,6 +45,7 @@ COMMANDS: list[tuple[str, str]] = [
     (SELECT_RADIO, "Select radio…"),
     (EDIT_MACROS, "Edit macros…"),
     (TOGGLE_ESM, "Toggle ESM (Enter sends messages)"),
+    (TOGGLE_RUN, "Toggle Run / Search & Pounce"),
     (SECTIONS, "Sections worked window"),
     (TOGGLE_NETWORK, "Toggle network panel"),
     (SHORTCUTS, "Keyboard shortcuts (this window)"),
@@ -53,6 +55,10 @@ COMMANDS: list[tuple[str, str]] = [
 OPERATING: list[tuple[str, str]] = [
     ("F1 – F12", "Send the F-key macro for the current Run / S&P bank"),
     ("Enter", "Log the QSO / advance to the next field (ESM: send the next message)"),
+    ("Alt+Enter", "Log the QSO without sending anything"),
+    ("Ctrl+Alt+Enter", "Log even if the exchange is missing or invalid"),
+    ("Ins or ;", "Send his call + exchange (F5 + F2)"),
+    ("'", "Send TU (F3) and log"),
     ("↑ / ↓", "Raise / lower the CW keyer speed (WPM)"),
     ("Esc", "Emergency stop transmitting"),
 ]

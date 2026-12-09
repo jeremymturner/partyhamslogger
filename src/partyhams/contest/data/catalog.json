@@ -1,0 +1,8523 @@
+{
+ "_about": "Contest catalog for PartyHams Logger. Entries were ported from the contest plugins of not1mm by Michael Bridak K6GTE (https://github.com/mbridak/not1mm, GPL-3.0) into the rule vocabulary documented in docs/CONTEST_CATALOG.md.",
+ "contests": [
+  {
+   "id": "10-10-fall-cw",
+   "name": "10-10 Fall CW",
+   "cabrillo": "10-10",
+   "source": "10_10_fall_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "10m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    },
+    {
+     "name": "member",
+     "label": "10-10 #",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    }
+   ],
+   "hint": "Name + 10-10# + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "member",
+        "values": [
+         "0",
+         "00",
+         "000",
+         "0000"
+        ]
+       }
+      },
+      "points": 1
+     }
+    ],
+    "default": 2
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.ten-ten.org/qso-party-rules",
+   "summary": "10 m only, each station once. Exchange is RST plus name, 10-10 member number (0 if not a member) and state/province/country. Members are worth 2 points, non-members 1; no multipliers.",
+   "approximate": false
+  },
+  {
+   "id": "10-10-spring-cw",
+   "name": "10-10 Spring CW",
+   "cabrillo": "10-10",
+   "source": "10_10_spring_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "10m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    },
+    {
+     "name": "member",
+     "label": "10-10 #",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    }
+   ],
+   "hint": "Name + 10-10# + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "member",
+        "values": [
+         "0",
+         "00",
+         "000",
+         "0000"
+        ]
+       }
+      },
+      "points": 1
+     }
+    ],
+    "default": 2
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.ten-ten.org/qso-party-rules",
+   "summary": "10 m only, each station once. Exchange is RST plus name, 10-10 member number (0 if not a member) and state/province/country. Members are worth 2 points, non-members 1; no multipliers.",
+   "approximate": false
+  },
+  {
+   "id": "10-10-summer-phone",
+   "name": "10-10 Summer Phone",
+   "cabrillo": "10-10-SUMMER-PHONE",
+   "source": "10_10_summer_phone.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "10m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    },
+    {
+     "name": "member",
+     "label": "10-10 #",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    }
+   ],
+   "hint": "Name + 10-10# + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "member",
+        "values": [
+         "0",
+         "00",
+         "000",
+         "0000"
+        ]
+       }
+      },
+      "points": 1
+     }
+    ],
+    "default": 2
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.ten-ten.org/qso-party-rules",
+   "summary": "10 m only, each station once. Exchange is RST plus name, 10-10 member number (0 if not a member) and state/province/country. Members are worth 2 points, non-members 1; no multipliers.",
+   "approximate": false
+  },
+  {
+   "id": "10-10-winter-phone",
+   "name": "10-10 Winter Phone",
+   "cabrillo": "10-10-WINTER-PHONE",
+   "source": "10_10_winter_phone.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "10m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    },
+    {
+     "name": "member",
+     "label": "10-10 #",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    }
+   ],
+   "hint": "Name + 10-10# + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "member",
+        "values": [
+         "0",
+         "00",
+         "000",
+         "0000"
+        ]
+       }
+      },
+      "points": 1
+     }
+    ],
+    "default": 2
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.ten-ten.org/qso-party-rules",
+   "summary": "10 m only, each station once. Exchange is RST plus name, 10-10 member number (0 if not a member) and state/province/country. Members are worth 2 points, non-members 1; no multipliers.",
+   "approximate": false
+  },
+  {
+   "id": "aadx-cw",
+   "name": "AADX CW",
+   "cabrillo": "AADX-CW",
+   "source": "aadx_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "age",
+     "label": "Age",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    }
+   ],
+   "hint": "age (or 01)",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_continent": "AS",
+       "their_continent": "AS"
+      },
+      "points": {
+       "by_band": {
+        "160m": 3,
+        "80m": 2,
+        "10m": 2,
+        "default": 1
+       }
+      }
+     },
+     {
+      "when": {
+       "my_continent": "AS"
+      },
+      "points": {
+       "by_band": {
+        "160m": 9,
+        "80m": 6,
+        "10m": 6,
+        "default": 3
+       }
+      }
+     },
+     {
+      "when": {
+       "their_continent": "AS"
+      },
+      "points": {
+       "by_band": {
+        "160m": 3,
+        "80m": 2,
+        "10m": 2,
+        "default": 1
+       }
+      }
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_continent": "AS",
+      "same_country": false
+     }
+    },
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Asian prefixes",
+     "when": {
+      "not": {
+       "my_continent": "AS"
+      },
+      "their_continent": "AS"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.jarl.org/English/4_Library/A-4-3_Contests/aadx_eng.html",
+   "summary": "All Asian DX: exchange is RS(T) plus operator age. Asian stations work everyone (more points outside Asia, weighted up on 160/80/10 m) and count DXCC entities per band; non-Asian stations work only Asia and count Asian WPX prefixes per band.",
+   "approximate": false
+  },
+  {
+   "id": "aadx-ssb",
+   "name": "AADX SSB",
+   "cabrillo": "AADX-SSB",
+   "source": "aadx_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "age",
+     "label": "Age",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    }
+   ],
+   "hint": "age (or 01)",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_continent": "AS",
+       "their_continent": "AS"
+      },
+      "points": {
+       "by_band": {
+        "160m": 3,
+        "80m": 2,
+        "10m": 2,
+        "default": 1
+       }
+      }
+     },
+     {
+      "when": {
+       "my_continent": "AS"
+      },
+      "points": {
+       "by_band": {
+        "160m": 9,
+        "80m": 6,
+        "10m": 6,
+        "default": 3
+       }
+      }
+     },
+     {
+      "when": {
+       "their_continent": "AS"
+      },
+      "points": {
+       "by_band": {
+        "160m": 3,
+        "80m": 2,
+        "10m": 2,
+        "default": 1
+       }
+      }
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_continent": "AS",
+      "same_country": false
+     }
+    },
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Asian prefixes",
+     "when": {
+      "not": {
+       "my_continent": "AS"
+      },
+      "their_continent": "AS"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.jarl.org/English/4_Library/A-4-3_Contests/aadx_eng.html",
+   "summary": "All Asian DX: exchange is RS(T) plus operator age. Asian stations work everyone (more points outside Asia, weighted up on 160/80/10 m) and count DXCC entities per band; non-Asian stations work only Asia and count Asian WPX prefixes per band.",
+   "approximate": false
+  },
+  {
+   "id": "agcw-qrp",
+   "name": "AGCW QRP",
+   "cabrillo": "AGCW-QRP",
+   "source": "agcw_qrp.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "#",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "power",
+     "label": "Pwr Class",
+     "sent": true,
+     "required": true,
+     "pattern": "^(?i:VLP|QRP|MP|QRO)$"
+    },
+    {
+     "name": "member",
+     "label": "Mbr # / NM",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "# pwr_class MemberNr",
+   "points": {
+    "fixed": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "member",
+     "per": "band",
+     "label": "AGCW members",
+     "when": {
+      "field_numeric": "member"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.agcw.de/contest/qrp/qrp-c-engl/",
+   "summary": "CW low-power contest. Exchange is RST, serial, power class (VLP/QRP/MP/QRO) and AGCW member number or NM. QSO points range 0-3 depending on both stations' power classes; each AGCW member worked is a multiplier per band.",
+   "approximate": true,
+   "approx_note": "Points depend on our own power class vs. theirs (QRO-QRO 0, QRP/VLP pairs 3); modelled as a flat 2 points per QSO."
+  },
+  {
+   "id": "ari-40-80",
+   "name": "ARI 40 80",
+   "cabrillo": "40-80",
+   "source": "ari_40_80.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Auto Code",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]{1,4}$"
+    }
+   ],
+   "hint": "Automobile Code",
+   "points": {
+    "by_mode": {
+     "CW": 3,
+     "DIGITAL": 2,
+     "PHONE": 1
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band_mode",
+     "label": "Codes"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.ari.it/en/contest-hf/contest-4080.html",
+   "summary": "Italian 40/80 m contest. Exchange is RST plus province/automobile code. CW is worth 3 points, RTTY 2, SSB 1; each distinct code counts as a multiplier per band and mode.",
+   "approximate": false
+  },
+  {
+   "id": "ari-dx",
+   "name": "ARI International DX",
+   "cabrillo": "ARI-DX",
+   "source": "ari_dx.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}|[0-9]+)$"
+    }
+   ],
+   "hint": "Prov or '#'",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "I",
+        "IS",
+        "IT9"
+       ],
+       "their_country": [
+        "I",
+        "IS",
+        "IT9"
+       ]
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "their_country": [
+        "I",
+        "IS",
+        "IT9"
+       ]
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": 3
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "Provinces",
+     "when": {
+      "not": {
+       "field_numeric": "prov"
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "not": {
+       "their_country": [
+        "I",
+        "IS",
+        "IT9"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.ari.it/",
+   "summary": "Italian stations send RS(T) + province, everyone else RS(T) + serial (we send a fixed province if Italian, otherwise our serial). Italian stations are worth 10 points, other continents 3, same continent 1, own country 0; mults are Italian provinces and non-Italian DXCC entities per band.",
+   "approximate": false
+  },
+  {
+   "id": "arrl-10m",
+   "name": "ARRL 10-Meter",
+   "cabrillo": "ARRL-10",
+   "source": "arrl_10m.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "spc",
+     "label": "St/Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z0-9]{1,3}|[0-9]+)$"
+    }
+   ],
+   "hint": "State/Province",
+   "points": {
+    "by_mode": {
+     "CW": 4,
+     "PHONE": 2
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "mode",
+     "label": "States/Provs",
+     "when": {
+      "not": {
+       "field_numeric": "spc"
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "mode",
+     "label": "DXCC",
+     "when": {
+      "field_numeric": "spc"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "http://www.arrl.org/10-meter",
+   "summary": "W/VE send RST + state/province, XE send state, DX send a serial (we send a fixed state/province or our serial). CW QSOs are 4 points, phone 2; mults are states, provinces, XE states and DXCC entities, each once per mode.",
+   "approximate": true,
+   "approx_note": "Maritime-mobile ITU-region multipliers are not modelled; DX mults are inferred from a numeric (serial) exchange."
+  },
+  {
+   "id": "arrl-160m",
+   "name": "ARRL 160-Meter",
+   "cabrillo": "ARRL-160",
+   "source": "arrl_160m.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "section",
+     "label": "Section",
+     "sent": true,
+     "required": false,
+     "pattern": "^[A-Za-z]{2,3}$"
+    }
+   ],
+   "hint": "ST/Prov or DX report only",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "K",
+        "KL",
+        "KH0",
+        "KH1",
+        "KH2",
+        "KH3",
+        "KH4",
+        "KH5",
+        "KH6",
+        "KH7",
+        "KH8",
+        "KH9",
+        "KP1",
+        "KP2",
+        "KP3",
+        "KP4",
+        "KP5",
+        "VE"
+       ],
+       "their_country": [
+        "K",
+        "KL",
+        "KH0",
+        "KH1",
+        "KH2",
+        "KH3",
+        "KH4",
+        "KH5",
+        "KH6",
+        "KH7",
+        "KH8",
+        "KH9",
+        "KP1",
+        "KP2",
+        "KP3",
+        "KP4",
+        "KP5",
+        "VE"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "any": [
+        {
+         "my_country": [
+          "K",
+          "KL",
+          "KH0",
+          "KH1",
+          "KH2",
+          "KH3",
+          "KH4",
+          "KH5",
+          "KH6",
+          "KH7",
+          "KH8",
+          "KH9",
+          "KP1",
+          "KP2",
+          "KP3",
+          "KP4",
+          "KP5",
+          "VE"
+         ]
+        },
+        {
+         "their_country": [
+          "K",
+          "KL",
+          "KH0",
+          "KH1",
+          "KH2",
+          "KH3",
+          "KH4",
+          "KH5",
+          "KH6",
+          "KH7",
+          "KH8",
+          "KH9",
+          "KP1",
+          "KP2",
+          "KP3",
+          "KP4",
+          "KP5",
+          "VE"
+         ]
+        }
+       ]
+      },
+      "points": 5
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "section",
+     "per": "contest",
+     "label": "Sections",
+     "when": {
+      "field_present": "section"
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "K",
+       "KL",
+       "KH0",
+       "KH1",
+       "KH2",
+       "KH3",
+       "KH4",
+       "KH5",
+       "KH6",
+       "KH7",
+       "KH8",
+       "KH9",
+       "KP1",
+       "KP2",
+       "KP3",
+       "KP4",
+       "KP5",
+       "VE"
+      ],
+      "not": {
+       "their_country": [
+        "K",
+        "KL",
+        "KH0",
+        "KH1",
+        "KH2",
+        "KH3",
+        "KH4",
+        "KH5",
+        "KH6",
+        "KH7",
+        "KH8",
+        "KH9",
+        "KP1",
+        "KP2",
+        "KP3",
+        "KP4",
+        "KP5",
+        "VE"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://contests.arrl.org/ContestRules/160M-Rules.pdf",
+   "summary": "160 m CW, each station once. W/VE send RST + ARRL/RAC section, DX send RST only. W/VE-to-W/VE QSOs are 2 points and DX contacts 5 (DX may work only W/VE); mults are sections, plus DXCC entities for W/VE entrants.",
+   "approximate": false
+  },
+  {
+   "id": "arrl-dx-cw",
+   "name": "ARRL DX CW",
+   "cabrillo": "ARRL-DX-CW",
+   "source": "arrl_dx_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "spc",
+     "label": "St/Prov/Pwr",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "State/Province",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "K",
+        "VE"
+       ],
+       "not": {
+        "their_country": [
+         "K",
+         "VE"
+        ]
+       }
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "not": {
+        "my_country": [
+         "K",
+         "VE"
+        ]
+       },
+       "their_country": [
+        "K",
+        "VE"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "K",
+       "VE"
+      ],
+      "not": {
+       "their_country": [
+        "K",
+        "VE"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "States/Provs",
+     "when": {
+      "not": {
+       "my_country": [
+        "K",
+        "VE"
+       ]
+      },
+      "their_country": [
+       "K",
+       "VE"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "summary": "W/VE work DX only and vice versa. W/VE send RST + state/province, DX send RST + power. Each valid QSO is 3 points; W/VE count DXCC entities per band, DX count states/provinces per band.",
+   "approximate": false
+  },
+  {
+   "id": "arrl-dx-ssb",
+   "name": "ARRL DX SSB",
+   "cabrillo": "ARRL-DX-SSB",
+   "source": "arrl_dx_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "spc",
+     "label": "St/Prov/Pwr",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "State/Province",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "K",
+        "VE"
+       ],
+       "not": {
+        "their_country": [
+         "K",
+         "VE"
+        ]
+       }
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "not": {
+        "my_country": [
+         "K",
+         "VE"
+        ]
+       },
+       "their_country": [
+        "K",
+        "VE"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "K",
+       "VE"
+      ],
+      "not": {
+       "their_country": [
+        "K",
+        "VE"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "States/Provs",
+     "when": {
+      "not": {
+       "my_country": [
+        "K",
+        "VE"
+       ]
+      },
+      "their_country": [
+       "K",
+       "VE"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "summary": "W/VE work DX only and vice versa. W/VE send RST + state/province, DX send RST + power. Each valid QSO is 3 points; W/VE count DXCC entities per band, DX count states/provinces per band.",
+   "approximate": false
+  },
+  {
+   "id": "arrl-rtty-ru",
+   "name": "ARRL RTTY Roundup",
+   "cabrillo": "ARRL-RTTY",
+   "source": "arrl_rtty_ru.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "spc",
+     "label": "St/Prov/#",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "State/Province or #",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "contest",
+     "label": "States/Provs",
+     "when": {
+      "not": {
+       "field_numeric": "spc"
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "DXCC",
+     "when": {
+      "field_numeric": "spc"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.arrl.org/rtty-roundup",
+   "summary": "W/VE send RST + state/province, others RST + serial (we send a fixed state/province or our serial). One point per QSO; mults are states, provinces and DXCC entities (stations sending a serial), each once.",
+   "approximate": false
+  },
+  {
+   "id": "arrl-ss-cw",
+   "name": "ARRL Sweepstakes CW",
+   "cabrillo": "ARRL-SS-CW",
+   "source": "arrl_ss_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "once",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "#",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "prec",
+     "label": "Prec",
+     "sent": true,
+     "required": true,
+     "pattern": "^[QABUMSqabums]$"
+    },
+    {
+     "name": "check",
+     "label": "Check",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{2}$"
+    },
+    {
+     "name": "section",
+     "label": "Section",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]{2,3}$"
+    }
+   ],
+   "hint": "Prec Call Check Section",
+   "points": {
+    "fixed": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "section",
+     "per": "contest",
+     "label": "Sections"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://contests.arrl.org/ContestRules/SS-Rules.pdf",
+   "summary": "W/VE only, each station once. Exchange is serial, precedence, callsign, check (year licensed) and ARRL/RAC section. Two points per QSO; each section counts once as a multiplier.",
+   "approximate": false,
+   "cq": "SS",
+   "macros": {
+    "CW.RUN": {
+     "2": [
+      "Exch",
+      "{SN} {PREC} {MYCALL} {CHECK} {SECTION}"
+     ]
+    },
+    "CW.SP": {
+     "2": [
+      "Exch",
+      "TU {SN} {PREC} {MYCALL} {CHECK} {SECTION}"
+     ]
+    }
+   }
+  },
+  {
+   "id": "arrl-ss-phone",
+   "name": "ARRL Sweepstakes Phone",
+   "cabrillo": "ARRL-SS-SSB",
+   "source": "arrl_ss_phone.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "once",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "#",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "prec",
+     "label": "Prec",
+     "sent": true,
+     "required": true,
+     "pattern": "^[QABUMSqabums]$"
+    },
+    {
+     "name": "check",
+     "label": "Check",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{2}$"
+    },
+    {
+     "name": "section",
+     "label": "Section",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]{2,3}$"
+    }
+   ],
+   "hint": "Prec Call Check Section",
+   "points": {
+    "fixed": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "section",
+     "per": "contest",
+     "label": "Sections"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://contests.arrl.org/ContestRules/SS-Rules.pdf",
+   "summary": "W/VE only, each station once. Exchange is serial, precedence, callsign, check (year licensed) and ARRL/RAC section. Two points per QSO; each section counts once as a multiplier.",
+   "approximate": false,
+   "cq": "SS"
+  },
+  {
+   "id": "arrl-vhf-jan",
+   "name": "ARRL VHF Jan",
+   "cabrillo": "ARRL-VHF",
+   "source": "arrl_vhf_jan.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "6m",
+    "2m",
+    "1.25m",
+    "70cm"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}$"
+    }
+   ],
+   "hint": "4-character grid square",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "K",
+           "KL",
+           "KH0",
+           "KH1",
+           "KH2",
+           "KH3",
+           "KH4",
+           "KH5",
+           "KH6",
+           "KH7",
+           "KH8",
+           "KH9",
+           "KP1",
+           "KP2",
+           "KP3",
+           "KP4",
+           "KP5",
+           "VE",
+           "CY0",
+           "CY9"
+          ]
+         },
+         {
+          "their_country": [
+           "K",
+           "KL",
+           "KH0",
+           "KH1",
+           "KH2",
+           "KH3",
+           "KH4",
+           "KH5",
+           "KH6",
+           "KH7",
+           "KH8",
+           "KH9",
+           "KP1",
+           "KP2",
+           "KP3",
+           "KP4",
+           "KP5",
+           "VE",
+           "CY0",
+           "CY9"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "6m": 1,
+      "2m": 1,
+      "1.25m": 2,
+      "70cm": 2,
+      "default": 1
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Grids",
+     "when": {
+      "any": [
+       {
+        "my_country": [
+         "K",
+         "KL",
+         "KH0",
+         "KH1",
+         "KH2",
+         "KH3",
+         "KH4",
+         "KH5",
+         "KH6",
+         "KH7",
+         "KH8",
+         "KH9",
+         "KP1",
+         "KP2",
+         "KP3",
+         "KP4",
+         "KP5",
+         "VE",
+         "CY0",
+         "CY9"
+        ]
+       },
+       {
+        "their_country": [
+         "K",
+         "KL",
+         "KH0",
+         "KH1",
+         "KH2",
+         "KH3",
+         "KH4",
+         "KH5",
+         "KH6",
+         "KH7",
+         "KH8",
+         "KH9",
+         "KP1",
+         "KP2",
+         "KP3",
+         "KP4",
+         "KP5",
+         "VE",
+         "CY0",
+         "CY9"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "http://www.arrl.org/january-vhf",
+   "summary": "Exchange is a 4-character grid square, any mode, each station once per band; stations outside W/VE may only work W/VE. Points per QSO by band (January: 1 point on 6 m/2 m, 2 on 222/432 MHz (4 on 902/1296, 8 on 2.3 GHz+)); mults are grid squares per band.",
+   "approximate": true,
+   "approx_note": "Bands above 70 cm (902 MHz and up) are not modelled, and rover rules (grids activated count as mults) are omitted."
+  },
+  {
+   "id": "arrl-vhf-jun",
+   "name": "ARRL VHF Jun",
+   "cabrillo": "ARRL-VHF",
+   "source": "arrl_vhf_jun.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "6m",
+    "2m",
+    "1.25m",
+    "70cm"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}$"
+    }
+   ],
+   "hint": "4-character grid square",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "K",
+           "KL",
+           "KH0",
+           "KH1",
+           "KH2",
+           "KH3",
+           "KH4",
+           "KH5",
+           "KH6",
+           "KH7",
+           "KH8",
+           "KH9",
+           "KP1",
+           "KP2",
+           "KP3",
+           "KP4",
+           "KP5",
+           "VE",
+           "CY0",
+           "CY9"
+          ]
+         },
+         {
+          "their_country": [
+           "K",
+           "KL",
+           "KH0",
+           "KH1",
+           "KH2",
+           "KH3",
+           "KH4",
+           "KH5",
+           "KH6",
+           "KH7",
+           "KH8",
+           "KH9",
+           "KP1",
+           "KP2",
+           "KP3",
+           "KP4",
+           "KP5",
+           "VE",
+           "CY0",
+           "CY9"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "6m": 1,
+      "2m": 1,
+      "1.25m": 2,
+      "70cm": 2,
+      "default": 1
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Grids",
+     "when": {
+      "any": [
+       {
+        "my_country": [
+         "K",
+         "KL",
+         "KH0",
+         "KH1",
+         "KH2",
+         "KH3",
+         "KH4",
+         "KH5",
+         "KH6",
+         "KH7",
+         "KH8",
+         "KH9",
+         "KP1",
+         "KP2",
+         "KP3",
+         "KP4",
+         "KP5",
+         "VE",
+         "CY0",
+         "CY9"
+        ]
+       },
+       {
+        "their_country": [
+         "K",
+         "KL",
+         "KH0",
+         "KH1",
+         "KH2",
+         "KH3",
+         "KH4",
+         "KH5",
+         "KH6",
+         "KH7",
+         "KH8",
+         "KH9",
+         "KP1",
+         "KP2",
+         "KP3",
+         "KP4",
+         "KP5",
+         "VE",
+         "CY0",
+         "CY9"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://contests.arrl.org/ContestRules/JanJunSep-VHF-Rules.pdf",
+   "summary": "Exchange is a 4-character grid square, any mode, each station once per band; stations outside W/VE may only work W/VE. Points per QSO by band (June: 1 point on 6 m/2 m, 2 on 222/432 MHz (3 on 902/1296, 4 on 2.3 GHz+)); mults are grid squares per band.",
+   "approximate": true,
+   "approx_note": "Bands above 70 cm (902 MHz and up) are not modelled, and rover rules (grids activated count as mults) are omitted."
+  },
+  {
+   "id": "arrl-vhf-sep",
+   "name": "ARRL VHF Sep",
+   "cabrillo": "ARRL-VHF",
+   "source": "arrl_vhf_sep.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "6m",
+    "2m",
+    "1.25m",
+    "70cm"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}$"
+    }
+   ],
+   "hint": "4-character grid square",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "K",
+           "KL",
+           "KH0",
+           "KH1",
+           "KH2",
+           "KH3",
+           "KH4",
+           "KH5",
+           "KH6",
+           "KH7",
+           "KH8",
+           "KH9",
+           "KP1",
+           "KP2",
+           "KP3",
+           "KP4",
+           "KP5",
+           "VE",
+           "CY0",
+           "CY9"
+          ]
+         },
+         {
+          "their_country": [
+           "K",
+           "KL",
+           "KH0",
+           "KH1",
+           "KH2",
+           "KH3",
+           "KH4",
+           "KH5",
+           "KH6",
+           "KH7",
+           "KH8",
+           "KH9",
+           "KP1",
+           "KP2",
+           "KP3",
+           "KP4",
+           "KP5",
+           "VE",
+           "CY0",
+           "CY9"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "6m": 1,
+      "2m": 1,
+      "1.25m": 2,
+      "70cm": 2,
+      "default": 1
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Grids",
+     "when": {
+      "any": [
+       {
+        "my_country": [
+         "K",
+         "KL",
+         "KH0",
+         "KH1",
+         "KH2",
+         "KH3",
+         "KH4",
+         "KH5",
+         "KH6",
+         "KH7",
+         "KH8",
+         "KH9",
+         "KP1",
+         "KP2",
+         "KP3",
+         "KP4",
+         "KP5",
+         "VE",
+         "CY0",
+         "CY9"
+        ]
+       },
+       {
+        "their_country": [
+         "K",
+         "KL",
+         "KH0",
+         "KH1",
+         "KH2",
+         "KH3",
+         "KH4",
+         "KH5",
+         "KH6",
+         "KH7",
+         "KH8",
+         "KH9",
+         "KP1",
+         "KP2",
+         "KP3",
+         "KP4",
+         "KP5",
+         "VE",
+         "CY0",
+         "CY9"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://contests.arrl.org/ContestRules/JanJunSep-VHF-Rules.pdf",
+   "summary": "Exchange is a 4-character grid square, any mode, each station once per band; stations outside W/VE may only work W/VE. Points per QSO by band (September: 1 point on 6 m/2 m, 2 on 222/432 MHz (3 on 902/1296, 4 on 2.3 GHz+)); mults are grid squares per band.",
+   "approximate": true,
+   "approx_note": "Bands above 70 cm (902 MHz and up) are not modelled, and rover rules (grids activated count as mults) are omitted."
+  },
+  {
+   "id": "ca-qso-party",
+   "name": "California QSO Party",
+   "cabrillo": "CQP",
+   "source": "ca_qso_party.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "#",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "qth",
+     "label": "County/St/Prov",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z/]{2,9}$"
+    }
+   ],
+   "hint": "# State/Prov or CA County.",
+   "points": {
+    "fixed": 3
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "qth",
+     "per": "contest",
+     "label": "Counties/States",
+     "when": {
+      "not": {
+       "field_in": {
+        "field": "qth",
+        "values": [
+         "DX"
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.cqp.org/Rules.html",
+   "summary": "Exchange is serial plus a 4-letter CA county (CA stations) or state/province/DX (others). Every QSO is 3 points; CA stations count US states and Canadian provinces, everyone else counts the 58 CA counties, capped at 58 mults.",
+   "approximate": true,
+   "approx_note": "Mult set and scoring depend on whether we are in CA (sent-exchange dependent): any non-DX QTH counts once, all CA counties are not collapsed into one CA mult for CA entrants, non-CA-to-non-CA QSOs still score, and the 58-mult cap is not applied.",
+   "cq": "CQP"
+  },
+  {
+   "id": "canada-day",
+   "name": "Canada Day",
+   "cabrillo": "RAC",
+   "source": "canada_day.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m",
+    "6m",
+    "2m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}|[0-9]+)$"
+    }
+   ],
+   "hint": "Province/Territory",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "their_country": [
+        "VE"
+       ]
+      },
+      "points": 10
+     }
+    ],
+    "default": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band_mode",
+     "label": "Provs/Terrs",
+     "when": {
+      "not": {
+       "field_numeric": "prov"
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "summary": "RAC Canada Day: Canadians send RST + province/territory, others RST + serial (we send a fixed province or our serial). Canadian stations are 10 points, others 2 (RAC official stations 20); mults are provinces/territories per band and mode.",
+   "approximate": true,
+   "approx_note": "The 20-point bonus for RAC official stations (VE1RAC etc.) is not modelled; they score 10 like other Canadians."
+  },
+  {
+   "id": "cq-160-cw",
+   "name": "CQ 160 CW",
+   "cabrillo": "CQ-160-CW",
+   "source": "cq_160_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "qth",
+     "label": "St/Prov/Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]{1,3}$"
+    }
+   ],
+   "hint": "ST/Prov or DX CQ Zone",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 5
+     }
+    ],
+    "default": 10
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "qth",
+     "per": "contest",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "DXCC",
+     "when": {
+      "not": {
+       "their_country": [
+        "K",
+        "VE"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "summary": "160 m only, each station once. W/VE send RS(T) + state/province, DX send RS(T) + CQ zone. Own country 2 points, same continent 5, other continents 10; mults are US states, VE provinces and DXCC entities, each once.",
+   "approximate": true,
+   "approx_note": "Maritime-mobile stations (flat 5 points, no mult) are scored and counted like any other station."
+  },
+  {
+   "id": "cq-160-ssb",
+   "name": "CQ 160 SSB",
+   "cabrillo": "CQ-160-SSB",
+   "source": "cq_160_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "qth",
+     "label": "St/Prov/Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]{1,3}$"
+    }
+   ],
+   "hint": "ST/Prov or DX CQ Zone",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 5
+     }
+    ],
+    "default": 10
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "qth",
+     "per": "contest",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "DXCC",
+     "when": {
+      "not": {
+       "their_country": [
+        "K",
+        "VE"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.cq160.com/rules/",
+   "summary": "160 m only, each station once. W/VE send RS(T) + state/province, DX send RS(T) + CQ zone. Own country 2 points, same continent 5, other continents 10; mults are US states, VE provinces and DXCC entities, each once.",
+   "approximate": true,
+   "approx_note": "Maritime-mobile stations (flat 5 points, no mult) are scored and counted like any other station."
+  },
+  {
+   "id": "cq-wpx-cw",
+   "name": "CQ WPX CW",
+   "cabrillo": "CQ-WPX-CW",
+   "source": "cq_wpx_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "#",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": {
+       "by_band": {
+        "20m": 3,
+        "15m": 3,
+        "10m": 3,
+        "default": 6
+       }
+      }
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_continent": "NA"
+      },
+      "points": {
+       "by_band": {
+        "20m": 2,
+        "15m": 2,
+        "10m": 2,
+        "default": 4
+       }
+      }
+     }
+    ],
+    "default": {
+     "by_band": {
+      "20m": 1,
+      "15m": 1,
+      "10m": 1,
+      "default": 2
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "contest",
+     "label": "Prefixes"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.cqwpx.com/rules.htm",
+   "summary": "Exchange is RST plus serial number. Other-continent QSOs are 3 points on 20-10 m and 6 on 160-40 m; same-continent different-country QSOs are 1/2 (2/4 for North Americans); own country 1. Each WPX prefix counts once as a multiplier.",
+   "approximate": false
+  },
+  {
+   "id": "cq-wpx-rtty",
+   "name": "CQ WPX RTTY",
+   "cabrillo": "CQ-WPX-RTTY",
+   "source": "cq_wpx_rtty.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": {
+       "by_band": {
+        "20m": 3,
+        "15m": 3,
+        "10m": 3,
+        "default": 6
+       }
+      }
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": {
+       "by_band": {
+        "20m": 1,
+        "15m": 1,
+        "10m": 1,
+        "default": 2
+       }
+      }
+     }
+    ],
+    "default": {
+     "by_band": {
+      "20m": 2,
+      "15m": 2,
+      "10m": 2,
+      "default": 4
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "contest",
+     "label": "Prefixes"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://cqwpxrtty.com/rules.htm",
+   "summary": "Exchange: RST + serial number. Points on 20/15/10m are 1 same country, 2 same continent, 3 other continent, doubled on 80/40m. Each WPX prefix counts once as a multiplier.",
+   "approximate": false
+  },
+  {
+   "id": "cq-wpx-ssb",
+   "name": "CQ WPX SSB",
+   "cabrillo": "CQ-WPX-SSB",
+   "source": "cq_wpx_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": {
+       "by_band": {
+        "20m": 3,
+        "15m": 3,
+        "10m": 3,
+        "default": 6
+       }
+      }
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_continent": "NA"
+      },
+      "points": {
+       "by_band": {
+        "20m": 2,
+        "15m": 2,
+        "10m": 2,
+        "default": 4
+       }
+      }
+     }
+    ],
+    "default": {
+     "by_band": {
+      "20m": 1,
+      "15m": 1,
+      "10m": 1,
+      "default": 2
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "contest",
+     "label": "Prefixes"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.cqwpx.com/rules.htm",
+   "summary": "Exchange: RST + serial number. Points: 3 for other continent (6 on 40m and below), 1 same country, same continent 1 (2 low bands) or 2 (4 low bands) for North Americans. Each WPX prefix counts once.",
+   "approximate": false
+  },
+  {
+   "id": "cq-ww-cw",
+   "name": "CQ WW CW",
+   "cabrillo": "CQ-WW-CW",
+   "source": "cq_ww_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "zone",
+     "label": "CQ Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    }
+   ],
+   "hint": "CQ Zone No.",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_continent": "NA"
+      },
+      "points": 2
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "zone",
+     "transform": "numeric",
+     "per": "band",
+     "label": "Zones"
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.cqww.com/rules/",
+   "summary": "Exchange: RST + CQ zone. Points: 3 for a different continent, 1 for another country on the same continent (2 between different North American countries), 0 for own country. Mults: CQ zones and DXCC/WAE countries, each once per band.",
+   "approximate": false
+  },
+  {
+   "id": "cq-ww-rtty",
+   "name": "CQ WW RTTY",
+   "cabrillo": "CQ-WW-RTTY",
+   "source": "cq_ww_rtty.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "zone",
+     "label": "CQ Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    },
+    {
+     "name": "state",
+     "label": "State/Prov",
+     "sent": true,
+     "required": false,
+     "pattern": "^[A-Za-z]{2,3}$"
+    }
+   ],
+   "hint": "CQ Zone + (state/VE area)",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 2
+     }
+    ],
+    "default": 3
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "zone",
+     "transform": "numeric",
+     "per": "band",
+     "label": "Zones"
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    },
+    {
+     "kind": "field",
+     "field": "state",
+     "per": "band",
+     "label": "States/VE",
+     "when": {
+      "field_present": "state",
+      "not": {
+       "field_in": {
+        "field": "state",
+        "values": [
+         "DX",
+         "AK",
+         "HI"
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://cqwwrtty.com/",
+   "summary": "Exchange: RST + CQ zone, plus state or VE call area from 48-state US and Canadian stations (others send DX in that slot). Points: 1 own country, 2 same continent, 3 other continent. Mults: zones, DXCC/WAE countries, and US states/VE areas (not AK/HI), each per band.",
+   "approximate": false
+  },
+  {
+   "id": "cq-ww-ssb",
+   "name": "CQ WW SSB",
+   "cabrillo": "CQ-WW-SSB",
+   "source": "cq_ww_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "zone",
+     "label": "CQ Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    }
+   ],
+   "hint": "CQ Zone No.",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_continent": "NA"
+      },
+      "points": 2
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "zone",
+     "transform": "numeric",
+     "per": "band",
+     "label": "Zones"
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.cqww.com/rules/",
+   "summary": "Exchange: RS + CQ zone. Points: 3 for a different continent, 1 for another country on the same continent (2 between different North American countries), 0 for own country. Mults: CQ zones and DXCC/WAE countries, each once per band.",
+   "approximate": false
+  },
+  {
+   "id": "cq-ww-vhf",
+   "name": "CQ WW VHF",
+   "cabrillo": "CQ-VHF-SSBCW",
+   "source": "cq_ww_vhf.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "6m",
+    "2m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$"
+    }
+   ],
+   "hint": "4-character grid square",
+   "points": {
+    "by_band": {
+     "6m": 1,
+     "2m": 2,
+     "default": 1
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Grids"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://cqww-vhf.com/rules/",
+   "summary": "Exchange: 4-character grid locator, no signal report. Points: 1 per 6m QSO, 2 per 2m QSO. Mults: distinct grids per band.",
+   "approximate": true,
+   "approx_note": "Rover rule (stations and grids count anew from each grid visited) not modelled; the digital weekend uses Cabrillo name CQ-VHF-DIGI."
+  },
+  {
+   "id": "cqws",
+   "name": "CQ World Scout",
+   "cabrillo": "CQWS",
+   "source": "cqws.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "type",
+     "label": "Station Type",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]{2,3}$"
+    }
+   ],
+   "hint": "Station Type",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "type",
+        "values": [
+         "WS"
+        ]
+       }
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "field_in": {
+        "field": "type",
+        "values": [
+         "FD",
+         "YL",
+         "QRP"
+        ]
+       }
+      },
+      "points": 7
+     },
+     {
+      "when": {
+       "field_in": {
+        "field": "type",
+        "values": [
+         "PT",
+         "BP",
+         "RE",
+         "GE",
+         "DB"
+        ]
+       }
+      },
+      "points": 5
+     },
+     {
+      "when": {
+       "field_in": {
+        "field": "type",
+        "values": [
+         "CL",
+         "HQ",
+         "RA",
+         "DX"
+        ]
+       }
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "field_in": {
+        "field": "type",
+        "values": [
+         "AC",
+         "AL",
+         "AP",
+         "AM",
+         "BA",
+         "CE",
+         "DF",
+         "ES",
+         "GO",
+         "MA",
+         "MT",
+         "MS",
+         "MG",
+         "PA",
+         "PB",
+         "PR",
+         "PE",
+         "PI",
+         "RJ",
+         "RS",
+         "RO",
+         "RN",
+         "RR",
+         "SC",
+         "SP",
+         "SE",
+         "TO"
+        ]
+       }
+      },
+      "points": 1
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "type",
+     "per": "band",
+     "label": "UF/Type"
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_one_plus_mults",
+   "rules_url": "https://www.escoteiros.org.br/wp-content/uploads/2026/02/Boletim_CQWS_2026_ingles.pdf",
+   "summary": "Exchange: RST + station type or Brazilian state (UF). Points by type: directing stations 10, FD/YL/QRP 7, PT/BP/RE/GE/DB 5, CL/HQ/RA/DX 3, Brazilian UF 1. Mults: distinct exchange values per band plus DXCC countries once per contest.",
+   "approximate": true,
+   "approx_note": "Bands are not stated in the plugin (HF contest bands assumed); like the plugin, every distinct exchange value per band counts as a UF mult."
+  },
+  {
+   "id": "cwo",
+   "name": "CWops - Open",
+   "cabrillo": "CW-OPEN",
+   "source": "cwo.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    }
+   ],
+   "hint": "# Name",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "call",
+     "per": "contest",
+     "label": "Calls"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://cwops.org/cwops-tests/",
+   "summary": "Exchange: serial number + operator name. Each QSO is 1 point; the multiplier is each unique callsign worked, counted once per contest."
+  },
+  {
+   "id": "cwt",
+   "name": "CWT",
+   "cabrillo": "CW-OPS",
+   "source": "cwt.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]+$"
+    },
+    {
+     "name": "member",
+     "label": "Nr/State",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "Name + Member No./'CWA'",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "call",
+     "per": "contest",
+     "label": "Calls"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://cwops.org/cwops-tests/",
+   "summary": "Exchange: name plus CWops member number (members) or state/province/country (non-members). Each QSO is 1 point; the multiplier is each unique callsign worked once per contest.",
+   "cq": "CWT"
+  },
+  {
+   "id": "darc-schwaben",
+   "name": "DARC Schwaben",
+   "cabrillo": "Schwaben Contest",
+   "source": "darc_schwaben.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "2m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "dok",
+     "label": "DOK/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    },
+    {
+     "name": "grid",
+     "label": "Locator",
+     "sent": true,
+     "required": false,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$"
+    }
+   ],
+   "hint": "DOK/NM or # (+Locator for VHF)",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "dok",
+        "values": [
+         "YLT",
+         "SQ"
+        ]
+       }
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "field_in": {
+        "field": "dok",
+        "values": [
+         "Z30"
+        ]
+       }
+      },
+      "points": 5
+     }
+    ],
+    "default": 1
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.darc.de/der-club/referate/conteste/allgemeine-contestregeln-darc-referat-conteste/",
+   "summary": "Exchange: RST + DOK (serial number if no DOK), plus locator on VHF/UHF. Points: 1 per QSO, 5 for district T or Z30 stations, 10 for T/Z30 club or training stations and the special DOKs YLT/SQ. Score is the sum of QSO points; no multipliers.",
+   "approximate": true,
+   "approx_note": "5 points for any DOK starting with T and 10 for T/Z30 club (DA0/DL0...) or training (DN) calls need prefix matching the vocabulary lacks; only Z30, YLT and SQ are scored specially."
+  },
+  {
+   "id": "darc-vhf",
+   "name": "DARC VHF",
+   "cabrillo": "DARC VHF",
+   "source": "darc_vhf.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "2m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "grid",
+     "label": "Locator",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}[A-Xa-x]{2}$"
+    }
+   ],
+   "hint": "# + 6char grid",
+   "points": {
+    "distance": {
+     "per_km": 1,
+     "base": 0,
+     "my_grid_field": "grid"
+    }
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.darc.de/der-club/referate/conteste/ukw/tnukwcontest001/tnukwcontest007000/",
+   "summary": "Exchange: RST + serial number + 6-character locator. Each QSO scores 1 point per km between the stations (minimum 1). Score is the sum of points; no multipliers.",
+   "approximate": true,
+   "approx_note": "Microwave bands (23cm and up) not modelled; minimum of 1 point per QSO not expressible; official log format is EDI."
+  },
+  {
+   "id": "darc-xmas",
+   "name": "DARC XMAS",
+   "cabrillo": "XMAS",
+   "source": "darc_xmas.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "dok",
+     "label": "DOK/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "DOK/NM or #",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "dok",
+     "per": "band_mode",
+     "label": "DOKs",
+     "when": {
+      "their_country": [
+       "DL"
+      ],
+      "not": {
+       "any": [
+        {
+         "field_numeric": "dok"
+        },
+        {
+         "field_in": {
+          "field": "dok",
+          "values": [
+           "NM"
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "kind": "wpx_prefix",
+     "per": "band_mode",
+     "label": "Prefixes"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.darc.de/der-club/referate/conteste/weihnachtswettbewerb/regeln/",
+   "summary": "Exchange: RST + DOK (German non-members send NM, stations outside DL send a serial). Each QSO is 1 point. Mults: DOKs and WPX prefixes, each once per band and mode.",
+   "approximate": false
+  },
+  {
+   "id": "ea-majestad-cw",
+   "name": "His Maj. King of Spain Contest, CW",
+   "cabrillo": "EA-MAJESTAD-CW",
+   "source": "ea_majestad_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "Province or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ],
+       "their_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "EADX100"
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "Provinces",
+     "when": {
+      "field_in": {
+       "field": "prov",
+       "values": [
+        "AV",
+        "BU",
+        "C",
+        "LE",
+        "LO",
+        "LU",
+        "O",
+        "OU",
+        "P",
+        "PO",
+        "S",
+        "SA",
+        "SG",
+        "SO",
+        "VA",
+        "ZA",
+        "BI",
+        "HU",
+        "NA",
+        "SS",
+        "TE",
+        "VI",
+        "Z",
+        "B",
+        "GI",
+        "L",
+        "T",
+        "BA",
+        "CC",
+        "CR",
+        "CU",
+        "GU",
+        "M",
+        "TO",
+        "A",
+        "AB",
+        "CS",
+        "MU",
+        "V",
+        "IB",
+        "AL",
+        "CA",
+        "CO",
+        "GR",
+        "H",
+        "J",
+        "MA",
+        "SE",
+        "GC",
+        "TF",
+        "CE",
+        "ML"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "EF0F",
+     "when": {
+      "field_in": {
+       "field": "prov",
+       "values": [
+        "SMR"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://concursos.ure.es/en/s-m-el-rey-de-espana-cw/bases/",
+   "summary": "Exchange: RST + province from Spanish stations, serial number from everyone else (we send our province if in EA, otherwise a serial). Points: EA-EA 2, EA-DX 1, DX-EA 3, DX-DX 1. Mults per band: EADX100 entities, Spanish provinces, and the King's station EF0F.",
+   "approximate": true,
+   "approx_note": "EF0F mult is detected by its SMR exchange rather than by callsign; DXCC list stands in for EADX100 entities."
+  },
+  {
+   "id": "ea-majestad-ssb",
+   "name": "His Maj. King of Spain Contest, SSB",
+   "cabrillo": "EA-MAJESTAD-SSB",
+   "source": "ea_majestad_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "Province or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ],
+       "their_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "EADX100"
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "Provinces",
+     "when": {
+      "field_in": {
+       "field": "prov",
+       "values": [
+        "AV",
+        "BU",
+        "C",
+        "LE",
+        "LO",
+        "LU",
+        "O",
+        "OU",
+        "P",
+        "PO",
+        "S",
+        "SA",
+        "SG",
+        "SO",
+        "VA",
+        "ZA",
+        "BI",
+        "HU",
+        "NA",
+        "SS",
+        "TE",
+        "VI",
+        "Z",
+        "B",
+        "GI",
+        "L",
+        "T",
+        "BA",
+        "CC",
+        "CR",
+        "CU",
+        "GU",
+        "M",
+        "TO",
+        "A",
+        "AB",
+        "CS",
+        "MU",
+        "V",
+        "IB",
+        "AL",
+        "CA",
+        "CO",
+        "GR",
+        "H",
+        "J",
+        "MA",
+        "SE",
+        "GC",
+        "TF",
+        "CE",
+        "ML"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "EF0F",
+     "when": {
+      "field_in": {
+       "field": "prov",
+       "values": [
+        "SMR"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://concursos.ure.es/en/s-m-el-rey-de-espana-ssb/bases/",
+   "summary": "Exchange: RST + province from Spanish stations, serial number from everyone else (we send our province if in EA, otherwise a serial). Points: EA-EA 2, EA-DX 1, DX-EA 3, DX-DX 1. Mults per band: EADX100 entities, Spanish provinces, and the King's station EF0F.",
+   "approximate": true,
+   "approx_note": "EF0F mult is detected by its SMR exchange rather than by callsign; DXCC list stands in for EADX100 entities."
+  },
+  {
+   "id": "ea-rtty",
+   "name": "EA RTTY",
+   "cabrillo": "EARTTY",
+   "source": "ea_rtty.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "Province or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ],
+       "their_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "EA",
+        "EA6",
+        "EA8",
+        "EA9"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "EADX100"
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "Provinces",
+     "when": {
+      "field_in": {
+       "field": "prov",
+       "values": [
+        "AV",
+        "BU",
+        "C",
+        "LE",
+        "LO",
+        "LU",
+        "O",
+        "OU",
+        "P",
+        "PO",
+        "S",
+        "SA",
+        "SG",
+        "SO",
+        "VA",
+        "ZA",
+        "BI",
+        "HU",
+        "NA",
+        "SS",
+        "TE",
+        "VI",
+        "Z",
+        "B",
+        "GI",
+        "L",
+        "T",
+        "BA",
+        "CC",
+        "CR",
+        "CU",
+        "GU",
+        "M",
+        "TO",
+        "A",
+        "AB",
+        "CS",
+        "MU",
+        "V",
+        "IB",
+        "AL",
+        "CA",
+        "CO",
+        "GR",
+        "H",
+        "J",
+        "MA",
+        "SE",
+        "GC",
+        "TF",
+        "CE",
+        "ML"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band",
+     "label": "EA4URE",
+     "when": {
+      "field_in": {
+       "field": "prov",
+       "values": [
+        "HQ"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://concursos.ure.es/en/eartty/bases/",
+   "summary": "Exchange: RST + province from Spanish stations, serial number from others (we send province if in EA, else a serial). Points: EA-EA 2, EA-DX 1, DX-EA 3, DX-DX 1. Mults per band: EADX100 entities, Spanish provinces, EA4URE, and US/VE/JA/VK call areas.",
+   "approximate": true,
+   "approx_note": "US/VE/JA/VK call-area mults are not modelled; EA4URE mult is detected by its HQ exchange rather than callsign."
+  },
+  {
+   "id": "es-field-day",
+   "name": "ES Field Day",
+   "cabrillo": "ES-FIELD-DAY",
+   "source": "es_field_day.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 0.5,
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "region",
+     "label": "Region",
+     "sent": true,
+     "required": false,
+     "pattern": "^[A-Za-z]{2}$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "region",
+     "per": "band_mode",
+     "label": "Regions",
+     "when": {
+      "their_country": [
+       "ES"
+      ],
+      "field_in": {
+       "field": "region",
+       "values": [
+        "HM",
+        "HR",
+        "IV",
+        "JG",
+        "JR",
+        "LN",
+        "LV",
+        "PL",
+        "PU",
+        "RP",
+        "SR",
+        "TA",
+        "TL",
+        "VC",
+        "VO",
+        "VP"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://erau.ee/images/LL/ES-Open_rules.pdf",
+   "summary": "Exchange: RST + serial number, with Estonian stations adding their two-letter county code. Points: 1 per QSO, 3 for /P and 5 for /QRP stations. Mults: Estonian counties per band and mode; stations may be reworked each 30-minute period.",
+   "approximate": true,
+   "approx_note": "Extra points for /P (3) and /QRP (5) calls need callsign-suffix matching and are scored as 1; bands not stated in the plugin (80/40m assumed).",
+   "cq": "FD"
+  },
+  {
+   "id": "es-ll-kv",
+   "name": "ES LL KV",
+   "cabrillo": "ES-LL-KV",
+   "source": "es_ll_kv.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 0.25,
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "by_mode": {
+     "CW": 2,
+     "PHONE": 1
+    }
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://erau.ee/images/LL/ES-Open_rules.pdf",
+   "summary": "Exchange: RST + serial number. Points: 2 per CW QSO, 1 per phone QSO; score is the sum of QSO points with no multipliers. Stations may be reworked each 15-minute period.",
+   "approximate": true,
+   "approx_note": "Bands not stated in the plugin (80/40m assumed)."
+  },
+  {
+   "id": "es-manual-key",
+   "name": "ES Manual Key",
+   "cabrillo": "ES-MANUAL-KEY",
+   "source": "es_manual_key.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 0.25,
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "nr",
+     "label": "Sen+Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "band_mode",
+     "label": "ES areas",
+     "when": {
+      "their_country": [
+       "ES"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://erau.ee/images/LL/ES-Open_rules.pdf",
+   "summary": "CW-only straight-key contest. Exchange: RST + a number made of the operator's seniority (years licensed, 2 digits) followed by a serial. QSO points derive from the other station's seniority, three times your own seniority is added, and the total is multiplied by Estonian call areas per band and mode.",
+   "approximate": true,
+   "approx_note": "Seniority-based QSO points and the own-seniority bonus cannot be expressed (scored as 1 per QSO); own ES prefix not excluded from mults; bands assumed 80/40m."
+  },
+  {
+   "id": "es-open",
+   "name": "ES Open",
+   "cabrillo": "ES-OPEN-HF",
+   "source": "es_open.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 1,
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "ES"
+          ]
+         },
+         {
+          "their_country": [
+           "ES"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_mode": {
+      "CW": 2,
+      "PHONE": 1
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "band_mode",
+     "label": "ES areas",
+     "when": {
+      "their_country": [
+       "ES"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://erau.ee/images/LL/ES-Open_rules.pdf",
+   "summary": "Exchange: RST + serial number. Points: 2 per CW and 1 per phone QSO; non-Estonian stations score only for Estonian contacts. Mults: Estonian call areas (ES0-ES9 prefixes) per band and mode; stations may be reworked each hour.",
+   "approximate": true,
+   "approx_note": "Plugin excludes one's own ES prefix from the call-area mults, which is not modelled; bands not stated in the plugin (80/40m assumed)."
+  },
+  {
+   "id": "eudx",
+   "name": "EUDXC",
+   "cabrillo": "EUDXC",
+   "source": "eudx.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "region",
+     "label": "ITU/EU Region",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}[0-9]{2}|[0-9]{1,2})$"
+    }
+   ],
+   "hint": "ITU or EU Union Region",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "field_present": "region",
+       "not": {
+        "field_numeric": "region"
+       }
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 3
+     }
+    ],
+    "default": 5
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "region",
+     "per": "band",
+     "label": "EU Regions",
+     "when": {
+      "field_present": "region",
+      "not": {
+       "field_numeric": "region"
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.eudx-contest.com/rules/",
+   "summary": "Exchange: RS(T) + 4-character EU region code from EU stations, or ITU zone from everyone else. Points: 2 own country, 10 any EU station, 3 same continent, 5 other continent. Mults: EU regions and DXCC countries, each once per band.",
+   "approximate": false
+  },
+  {
+   "id": "euhfc",
+   "name": "EUHFC",
+   "cabrillo": "EUHFC",
+   "source": "euhfc.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "year",
+     "label": "Lic Year",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{2}$"
+    }
+   ],
+   "hint": "Lic. Year (2 digits)",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "their_continent": "EU"
+      },
+      "points": 1
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "year",
+     "per": "band",
+     "label": "Years"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://euhf.s5cc.eu/",
+   "summary": "Exchange: RS(T) + two-digit year of the operator's first licence. Each QSO with a European station is 1 point. Mults: distinct licence years, once per band regardless of mode.",
+   "approximate": false
+  },
+  {
+   "id": "hadx",
+   "name": "HA DX",
+   "cabrillo": "HA-DX",
+   "source": "hadx.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "county",
+     "label": "County/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "# or County",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_in": {
+        "field": "county",
+        "values": [
+         "BA",
+         "BE",
+         "BN",
+         "BO",
+         "BP",
+         "CS",
+         "FE",
+         "GY",
+         "HB",
+         "HE",
+         "SZ",
+         "KO",
+         "NG",
+         "PE",
+         "SO",
+         "SA",
+         "TO",
+         "VA",
+         "VE",
+         "ZA"
+        ]
+       }
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 2
+     }
+    ],
+    "default": 5
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "county",
+     "per": "band",
+     "label": "HA counties",
+     "when": {
+      "field_in": {
+       "field": "county",
+       "values": [
+        "BA",
+        "BE",
+        "BN",
+        "BO",
+        "BP",
+        "CS",
+        "FE",
+        "GY",
+        "HB",
+        "HE",
+        "SZ",
+        "KO",
+        "NG",
+        "PE",
+        "SO",
+        "SA",
+        "TO",
+        "VA",
+        "VE",
+        "ZA"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries",
+     "when": {
+      "field_numeric": "county"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://ha-dx.com/en/contest-rules",
+   "summary": "Exchange: RS(T) + 2-letter county from Hungarian stations, serial number from others (we send our county if in HA, else a serial). Points: 10 for HA stations, 2 same continent, 5 other continent. Mults: Hungarian counties and DXCC/WAE countries (except HA), each once per band.",
+   "approximate": false
+  },
+  {
+   "id": "helvetia",
+   "name": "Helvetia",
+   "cabrillo": "HELVETIA",
+   "source": "helvetia.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "canton",
+     "label": "Canton/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]+$"
+    }
+   ],
+   "hint": "Canton or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "their_country": [
+        "HB"
+       ]
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": 3
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "canton",
+     "per": "band",
+     "label": "Cantons",
+     "when": {
+      "their_country": [
+       "HB"
+      ],
+      "field_in": {
+       "field": "canton",
+       "values": [
+        "AG",
+        "AI",
+        "AR",
+        "BE",
+        "BL",
+        "BS",
+        "CH",
+        "FR",
+        "GE",
+        "GL",
+        "GR",
+        "JU",
+        "LU",
+        "NE",
+        "NW",
+        "OW",
+        "SG",
+        "SH",
+        "SO",
+        "SZ",
+        "TG",
+        "TI",
+        "UR",
+        "VD",
+        "VS",
+        "ZG",
+        "ZH"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.uska.ch/contests/concours-helvetia/",
+   "summary": "Exchange: RS(T) + 2-letter canton from Swiss stations, serial number from others (we send our canton if in HB, else a serial). Points: 10 for Swiss stations, 1 same continent, 3 other continent. Mults: Swiss cantons and DXCC countries, each once per band.",
+   "approximate": false
+  },
+  {
+   "id": "iaru-fieldday-r1-cw",
+   "name": "IARU Fieldday R1 DARC CW",
+   "cabrillo": "FIELDDAY-REGION-1",
+   "source": "iaru_fieldday_r1_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_portable": false,
+       "their_portable": false
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "their_portable": true,
+       "their_continent": "EU"
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "their_portable": true
+      },
+      "points": 6
+     },
+     {
+      "when": {
+       "their_continent": "EU"
+      },
+      "points": 2
+     }
+    ],
+    "default": 3
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.darc.de/der-club/referate/conteste/iaru-region-1-fieldday/en/",
+   "summary": "Exchange: RST + serial number. Points: fixed stations 2 in Europe / 3 outside, portable (/P, /M, /MM, /AM) stations 4 in Europe / 6 outside, and fixed-to-fixed QSOs score 0. Mults: DXCC/WAE entities once per band.",
+   "cq": "FD"
+  },
+  {
+   "id": "iaru-fieldday-r1-ssb",
+   "name": "IARU Fieldday R1 DARC SSB",
+   "cabrillo": "FIELDDAY-REGION-1",
+   "source": "iaru_fieldday_r1_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "RcvNR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_portable": false,
+       "their_portable": false
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "their_portable": true,
+       "their_continent": "EU"
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "their_portable": true
+      },
+      "points": 6
+     },
+     {
+      "when": {
+       "their_continent": "EU"
+      },
+      "points": 2
+     }
+    ],
+    "default": 3
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.darc.de/der-club/referate/conteste/iaru-region-1-fieldday/en/",
+   "summary": "Exchange: RST + serial number. Points depend on portable status: fixed stations give 2 (Europe) or 3 (outside Europe), portable stations 4 or 6, and fixed-to-fixed contacts score nothing. Mults: WAE/DXCC countries per band.",
+   "cq": "FD"
+  },
+  {
+   "id": "iaru-hf",
+   "name": "IARU HF",
+   "cabrillo": "IARU-HF",
+   "source": "iaru_hf.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "zone",
+     "label": "ITU Zone/HQ",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "ITU Zone",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "field_numeric": "zone"
+       }
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 3
+     }
+    ],
+    "default": 5
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "zone",
+     "transform": "numeric",
+     "per": "band",
+     "label": "Zones/HQ"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://contests.arrl.org/ContestRules/IARU-HF-Rules.pdf",
+   "summary": "Exchange: RS(T) + ITU zone, or society abbreviation for IARU HQ/official stations. Points: 1 for same zone or HQ stations, 3 for a different zone on the same continent, 5 for a different continent. Mults: ITU zones plus HQ/official stations, once per band regardless of mode.",
+   "approximate": true,
+   "approx_note": "The 'same ITU zone = 1 point' rule cannot compare our zone to theirs; same-zone QSOs score 3 or 5 instead."
+  },
+  {
+   "id": "icwc-mst",
+   "name": "ICWC Medium Speed Test",
+   "cabrillo": "ICWC-MST",
+   "source": "icwc_mst.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "serial",
+     "label": "S/N",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "NAME",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "call",
+     "per": "contest",
+     "label": "Calls"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://internationalcwcouncil.org/mst-contest/",
+   "summary": "Exchange: name + serial number. One point per QSO, each station once per band. Score is QSO points times the number of unique callsigns worked.",
+   "cq": "MST"
+  },
+  {
+   "id": "jidx-cw",
+   "name": "JIDX CW",
+   "cabrillo": "JIDX-CW",
+   "source": "jidx_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "zone_pref",
+     "label": "Pref/Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    }
+   ],
+   "hint": "Prefecture or CQ Zone",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "JA"
+          ]
+         },
+         {
+          "their_country": [
+           "JA"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "160m": 4,
+      "80m": 2,
+      "40m": 1,
+      "20m": 1,
+      "15m": 1,
+      "10m": 2,
+      "default": 0
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "zone_pref",
+     "transform": "numeric",
+     "per": "band",
+     "label": "Prefectures",
+     "when": {
+      "their_country": [
+       "JA"
+      ],
+      "not": {
+       "my_country": [
+        "JA"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "zone_pref",
+     "transform": "numeric",
+     "per": "band",
+     "label": "CQ Zones",
+     "when": {
+      "my_country": [
+       "JA"
+      ],
+      "not": {
+       "their_country": [
+        "JA"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries",
+     "when": {
+      "my_country": [
+       "JA"
+      ],
+      "not": {
+       "their_country": [
+        "JA"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "http://www.jidx.org/jidxrule-e.html",
+   "summary": "Exchange: RST + prefecture number (JA) or CQ zone (non-JA); only JA-DX contacts count. Points: 4 on 160m, 2 on 80m and 10m, 1 on 40/20/15m. Mults per band: JA prefectures for DX entrants; CQ zones and DXCC countries for JA entrants.",
+   "approximate": true,
+   "approx_note": "JD1 island stations (separate DXCC entities) are treated as non-JA, so their special mults and points are not counted."
+  },
+  {
+   "id": "jidx-ph",
+   "name": "JIDX PH",
+   "cabrillo": "JIDX-SSB",
+   "source": "jidx_ph.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "zone_pref",
+     "label": "Pref/Zone",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}$"
+    }
+   ],
+   "hint": "Prefecture or CQ Zone",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "JA"
+          ]
+         },
+         {
+          "their_country": [
+           "JA"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "160m": 4,
+      "80m": 2,
+      "40m": 1,
+      "20m": 1,
+      "15m": 1,
+      "10m": 2,
+      "default": 0
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "zone_pref",
+     "transform": "numeric",
+     "per": "band",
+     "label": "Prefectures",
+     "when": {
+      "their_country": [
+       "JA"
+      ],
+      "not": {
+       "my_country": [
+        "JA"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "zone_pref",
+     "transform": "numeric",
+     "per": "band",
+     "label": "CQ Zones",
+     "when": {
+      "my_country": [
+       "JA"
+      ],
+      "not": {
+       "their_country": [
+        "JA"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries",
+     "when": {
+      "my_country": [
+       "JA"
+      ],
+      "not": {
+       "their_country": [
+        "JA"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "http://www.jidx.org/jidxrule-e.html",
+   "summary": "Exchange: RST + prefecture number (JA) or CQ zone (non-JA); only JA-DX contacts count. Points: 4 on 160m, 2 on 80m and 10m, 1 on 40/20/15m. Mults per band: JA prefectures for DX entrants; CQ zones and DXCC countries for JA entrants.",
+   "approximate": true,
+   "approx_note": "JD1 island stations (separate DXCC entities) are treated as non-JA, so their special mults and points are not counted."
+  },
+  {
+   "id": "john-moyle-field-day",
+   "name": "John Moyle Field Day",
+   "cabrillo": "WIA-JMMFD",
+   "source": "john_moyle_field_day.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m",
+    "6m",
+    "2m",
+    "1.25m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 3,
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "RcvNR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "their_country": [
+           "VK",
+           "ZL",
+           "P2"
+          ]
+         },
+         {
+          "my_country": [
+           "VK",
+           "ZL",
+           "P2"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_mode": {
+      "CW": 2,
+      "PHONE": 1,
+      "DIGITAL": 0
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "band_mode",
+     "label": "Prefixes",
+     "when": {
+      "their_country": [
+       "VK",
+       "ZL",
+       "P2"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.wia.org.au/members/contests/johnmoyle/",
+   "summary": "Exchange: RS(T) + serial number; stations may be reworked per band and mode in each 3-hour block. Points: 2 for CW, 1 for phone; DX stations only score with VK/ZL/P2. Mults: each new VK/ZL/P2 prefix per band, mode and 3-hour block.",
+   "approximate": true,
+   "approx_note": "Dupe blocks are fixed 3-hour windows from 0100 UTC and mults reset per block; modeled as a 3-hour dupe period with prefix mults only per band/mode. Microwave bands above 70cm omitted.",
+   "cq": "FD"
+  },
+  {
+   "id": "k1usn-sst",
+   "name": "K1USN Slow Speed Test",
+   "cabrillo": "K1USNSST",
+   "source": "k1usn_sst.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "Name + SPC",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "SPC",
+     "when": {
+      "not": {
+       "field_in": {
+        "field": "spc",
+        "values": [
+         "DX"
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "http://www.k1usn.com/sst.html",
+   "summary": "Exchange: name + state/province/country, sent at no more than 20 wpm. One point per QSO. Mults: each state, province or (non-W/VE) country once per band.",
+   "approximate": false,
+   "cq": "SST"
+  },
+  {
+   "id": "labre-rs-digi",
+   "name": "LABRE-RS Digi",
+   "cabrillo": "LABRE-RS-DIGI",
+   "source": "labre_rs_digi.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}$"
+    }
+   ],
+   "hint": "4-character grid square",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "first2",
+     "per": "band",
+     "label": "Grid fields"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://labre-rs.org.br/labre-rs-digi-contest/",
+   "summary": "FT4/FT8 contest; exchange is the 4-character grid square. One point per QSO, plus one bonus point for Rio Grande do Sul stations (PY3, PU3, ZZ3, PP3, PX3). Mults: grid fields (first two letters) per band.",
+   "approximate": true,
+   "approx_note": "The extra point for PY3/PU3/ZZ3/PP3/PX3 call prefixes cannot be expressed; every QSO scores 1."
+  },
+  {
+   "id": "lz-dx",
+   "name": "LZ DX",
+   "cabrillo": "LZ-DX",
+   "source": "lz-dx.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "exch",
+     "label": "District/ITU",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}|[0-9]{1,2})$"
+    }
+   ],
+   "hint": "District or ITU-Zone",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "LZ"
+       ],
+       "their_country": [
+        "LZ"
+       ]
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "LZ"
+       ]
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "same_continent": false
+      },
+      "points": 3
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "exch",
+     "transform": "numeric",
+     "per": "band",
+     "label": "ITU Zones",
+     "when": {
+      "field_numeric": "exch"
+     }
+    },
+    {
+     "kind": "field",
+     "field": "exch",
+     "per": "band",
+     "label": "Districts",
+     "when": {
+      "their_country": [
+       "LZ"
+      ],
+      "not": {
+       "any": [
+        {
+         "my_country": [
+          "LZ"
+         ]
+        },
+        {
+         "field_numeric": "exch"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "Countries",
+     "when": {
+      "my_country": [
+       "LZ"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://lzdx.bfra.bg/rulesen.html",
+   "summary": "Exchange: RS(T) + 2-letter district (LZ stations) or ITU zone (others). Points: 10 for Bulgarian stations, 3 for other continents, 1 for same continent or LZ-LZ. Mults per band (any mode): ITU zones, plus LZ districts for foreign entrants or DXCC countries for LZ entrants.",
+   "approximate": true,
+   "approx_note": "ITU zones are counted only from received numeric exchanges, so the zone of LZ stations (which send a district) is not counted."
+  },
+  {
+   "id": "na-sprint-cw",
+   "name": "NA Sprint CW",
+   "cabrillo": "NA-SPRINT-CW",
+   "source": "na_sprint_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "NR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "Loc",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "Name Loc  e.g. DAVE MN",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "NA"
+         },
+         {
+          "their_continent": "NA"
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "contest",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE",
+       "KL",
+       "KH6"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "NA Countries",
+     "when": {
+      "their_continent": "NA",
+      "not": {
+       "their_country": [
+        "K",
+        "VE",
+        "KL",
+        "KH6"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://ncjweb.com/Sprint-Rules.pdf",
+   "summary": "Exchange: serial number, name and location (state, province, NA country, or DX). One point per QSO; non-NA stations score only NA contacts. Mults: US states + DC, VE provinces/territories and other NA countries, once per contest (QSY rule applies after soliciting a call).",
+   "approximate": true,
+   "approx_note": "Hawaii (KH6) is NA under Sprint rules but OC in cty, so KH6 entrants' points and NA-only conditions may differ slightly; the QSY rule is not enforced.",
+   "cq": "NA"
+  },
+  {
+   "id": "na-sprint-rtty",
+   "name": "NA Sprint RTTY",
+   "cabrillo": "NA-SPRINT-RTTY",
+   "source": "na_sprint_rtty.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "NR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "Loc",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "Name Loc  e.g. DAVE MN",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "NA"
+         },
+         {
+          "their_continent": "NA"
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "contest",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE",
+       "KL",
+       "KH6"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "contest",
+     "label": "NA Countries",
+     "when": {
+      "their_continent": "NA",
+      "not": {
+       "their_country": [
+        "K",
+        "VE",
+        "KL",
+        "KH6"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://ncjweb.com/Sprint-Rules.pdf",
+   "summary": "Exchange: serial number, name and location (state, province, NA country, or DX). One point per QSO; non-NA stations score only NA contacts. Mults: US states + DC, VE provinces/territories and other NA countries, once per contest (QSY rule applies after soliciting a call).",
+   "approximate": true,
+   "approx_note": "Hawaii (KH6) is NA under Sprint rules but OC in cty, so KH6 entrants' points and NA-only conditions may differ slightly; the QSY rule is not enforced.",
+   "cq": "NA"
+  },
+  {
+   "id": "nac-vhf",
+   "name": "NAC VHF",
+   "cabrillo": "NAC",
+   "source": "nac_vhf.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "6m",
+    "2m",
+    "70cm"
+   ],
+   "dupe": "once",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "NR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$"
+    }
+   ],
+   "hint": "# + 6char grid",
+   "points": {
+    "distance": {
+     "per_km": 1,
+     "base": 0,
+     "my_grid_field": "grid"
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "contest",
+     "label": "Large squares"
+    }
+   ],
+   "score": "points",
+   "summary": "Nordic Activity Contest (single-band evenings). Exchange: RST + serial number + 6-character locator. Points: 1 per km plus a 500-point bonus for each new large (4-character) square; microwave bands use a GHz distance multiplier.",
+   "approximate": true,
+   "approx_note": "The 500-point new-square bonus and the 2.3 GHz+ distance multipliers are not expressible; squares are tracked as mults but score is distance points only. Bands above 70cm omitted."
+  },
+  {
+   "id": "naqp-cw",
+   "name": "NAQP CW",
+   "cabrillo": "NAQP-CW",
+   "source": "naqp_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": false
+    }
+   ],
+   "hint": "Name or Name + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "NA"
+         },
+         {
+          "their_continent": "NA"
+         },
+         {
+          "my_country": [
+           "KH6"
+          ]
+         },
+         {
+          "their_country": [
+           "KH6"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE",
+       "KL",
+       "KH6"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "NA Countries",
+     "when": {
+      "their_continent": "NA",
+      "not": {
+       "their_country": [
+        "K",
+        "VE",
+        "KL",
+        "KH6"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.ncjweb.com/NAQP-Rules.pdf",
+   "summary": "Exchange: name plus state/province/NA country (non-NA stations send name only). One point per QSO; non-NA stations score only contacts with NA. Mults: US states + DC (incl. KH6/KL7), VE provinces/territories and other NA countries, once per band.",
+   "approximate": false,
+   "cq": "NA"
+  },
+  {
+   "id": "naqp-rtty",
+   "name": "NAQP RTTY",
+   "cabrillo": "NAQP-RTTY",
+   "source": "naqp_rtty.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": false
+    }
+   ],
+   "hint": "Name or Name + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "NA"
+         },
+         {
+          "their_continent": "NA"
+         },
+         {
+          "my_country": [
+           "KH6"
+          ]
+         },
+         {
+          "their_country": [
+           "KH6"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE",
+       "KL",
+       "KH6"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "NA Countries",
+     "when": {
+      "their_continent": "NA",
+      "not": {
+       "their_country": [
+        "K",
+        "VE",
+        "KL",
+        "KH6"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.ncjweb.com/NAQP-Rules.pdf",
+   "summary": "Exchange: name plus state/province/NA country (non-NA stations send name only). One point per QSO; non-NA stations score only contacts with NA. Mults: US states + DC (incl. KH6/KL7), VE provinces/territories and other NA countries, once per band.",
+   "approximate": false,
+   "cq": "NA"
+  },
+  {
+   "id": "naqp-ssb",
+   "name": "NAQP SSB",
+   "cabrillo": "NAQP-SSB",
+   "source": "naqp_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": false
+    }
+   ],
+   "hint": "Name or Name + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "NA"
+         },
+         {
+          "their_continent": "NA"
+         },
+         {
+          "my_country": [
+           "KH6"
+          ]
+         },
+         {
+          "their_country": [
+           "KH6"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "States/Provs",
+     "when": {
+      "their_country": [
+       "K",
+       "VE",
+       "KL",
+       "KH6"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "NA Countries",
+     "when": {
+      "their_continent": "NA",
+      "not": {
+       "their_country": [
+        "K",
+        "VE",
+        "KL",
+        "KH6"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.ncjweb.com/NAQP-Rules.pdf",
+   "summary": "Exchange: name plus state/province/NA country (non-NA stations send name only). One point per QSO; non-NA stations score only contacts with NA. Mults: US states + DC (incl. KH6/KL7), VE provinces/territories and other NA countries, once per band.",
+   "approximate": false,
+   "cq": "NA"
+  },
+  {
+   "id": "oceania-dx-cw",
+   "name": "Oceania DX CW",
+   "cabrillo": "OCEANIA-DX-CW",
+   "source": "oceania_dx_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "RcvNR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "OC"
+         },
+         {
+          "their_continent": "OC"
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "160m": 20,
+      "80m": 10,
+      "40m": 5,
+      "20m": 1,
+      "15m": 2,
+      "10m": 3,
+      "default": 0
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Prefixes",
+     "when": {
+      "any": [
+       {
+        "my_continent": "OC"
+       },
+       {
+        "their_continent": "OC"
+       }
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.oceaniadxcontest.com/",
+   "summary": "Exchange: RS(T) + serial number; non-Oceania stations only score contacts with Oceania. Points: 20 on 160m, 10 on 80m, 5 on 40m, 1 on 20m, 2 on 15m, 3 on 10m. Mults: each different prefix once per band.",
+   "approximate": false
+  },
+  {
+   "id": "oceania-dx-ssb",
+   "name": "Oceania DX SSB",
+   "cabrillo": "OCEANIA-DX-SSB",
+   "source": "oceania_dx_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "RcvNR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "OC"
+         },
+         {
+          "their_continent": "OC"
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": {
+     "by_band": {
+      "160m": 20,
+      "80m": 10,
+      "40m": 5,
+      "20m": 1,
+      "15m": 2,
+      "10m": 3,
+      "default": 0
+     }
+    }
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Prefixes",
+     "when": {
+      "any": [
+       {
+        "my_continent": "OC"
+       },
+       {
+        "their_continent": "OC"
+       }
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.oceaniadxcontest.com/",
+   "summary": "Exchange: RS(T) + serial number; non-Oceania stations only score contacts with Oceania. Points: 20 on 160m, 10 on 80m, 5 on 40m, 1 on 20m, 2 on 15m, 3 on 10m. Mults: each different prefix once per band.",
+   "approximate": false
+  },
+  {
+   "id": "ok1wc",
+   "name": "OK1WC Memorial Contest (MWC)",
+   "cabrillo": "MWC",
+   "source": "ok1wc.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "RcvNR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "call_last",
+     "per": "band",
+     "label": "Last letters"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://memorial-ok1wc.cz/index.php?page=deniky",
+   "summary": "One-hour weekly Monday CW sprint on 80m and 40m. Exchange: RST + serial number, one point per QSO. Mults: the last character of each worked callsign, once per band."
+  },
+  {
+   "id": "pacc",
+   "name": "PACC",
+   "cabrillo": "PACC",
+   "source": "pacc.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}|[0-9]+)$"
+    }
+   ],
+   "hint": "# or Province",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_country": [
+           "PA"
+          ]
+         },
+         {
+          "their_country": [
+           "PA"
+          ]
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "prov",
+     "per": "band_mode",
+     "label": "Provinces",
+     "when": {
+      "their_country": [
+       "PA"
+      ],
+      "not": {
+       "any": [
+        {
+         "my_country": [
+          "PA"
+         ]
+        },
+        {
+         "field_numeric": "prov"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band_mode",
+     "label": "Countries",
+     "when": {
+      "my_country": [
+       "PA"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://veron.nl/vereniging/commissies-en-werkgroepen/traffic-bureau/",
+   "summary": "Exchange: RS(T) + province abbreviation for Dutch stations, or serial number for everyone else (so we send either our province or an automatic serial). One point per QSO; non-Dutch entrants score only PA contacts. Mults per band and mode: the 12 Dutch provinces for foreign entrants, DXCC countries for Dutch entrants.",
+   "approximate": false
+  },
+  {
+   "id": "phone-weekly-test",
+   "name": "Phone Weekly Test",
+   "cabrillo": "PHONE-WEEKLY-TEST",
+   "source": "phone_weekly_test.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": false
+    }
+   ],
+   "hint": "Name or Name + SPC",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "not": {
+        "any": [
+         {
+          "my_continent": "NA"
+         },
+         {
+          "their_continent": "NA"
+         }
+        ]
+       }
+      },
+      "points": 0
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "spc",
+     "per": "band",
+     "label": "SPC",
+     "when": {
+      "field_present": "spc",
+      "not": {
+       "field_in": {
+        "field": "spc",
+        "values": [
+         "DX"
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "http://www.perluma.com/Phone_Fray_Contest_Rules.pdf",
+   "summary": "Weekly phone sprint (Phone Fray). Exchange: name plus state/province/NA country (non-NA stations send name only). One point per QSO, non-NA stations score only NA contacts; mults are US states, VE provinces and other NA countries once per band.",
+   "approximate": false
+  },
+  {
+   "id": "qso-party-rst",
+   "name": "QSO Party RST",
+   "cabrillo": "QSO_PARTY",
+   "source": "qso_party_rst.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m",
+    "6m",
+    "2m",
+    "70cm"
+   ],
+   "dupe": "none",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "county",
+     "label": "County/State/DX",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "County",
+   "points": {
+    "by_mode": {
+     "CW": 2,
+     "PHONE": 1,
+     "DIGITAL": 2
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "county",
+     "per": "contest",
+     "label": "Counties"
+    }
+   ],
+   "score": "points_x_mults",
+   "summary": "Generic state QSO party. Exchange: RST + county, state/province or country. Points: 1 phone, 2 CW or digital; each distinct county/state/country counts once as a multiplier.",
+   "approximate": true,
+   "approx_note": "Generic template: real QSO parties differ in dupe rules (per band/mode/location for rovers), bonus points and which locations count as mults; dupe checking is off.",
+   "cq": "QP"
+  },
+  {
+   "id": "qso-party-sn",
+   "name": "QSO Party SN",
+   "cabrillo": "QSO_PARTY",
+   "source": "qso_party_sn.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m",
+    "6m",
+    "2m",
+    "70cm"
+   ],
+   "dupe": "none",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "RcvNR",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "county",
+     "label": "County/State/DX",
+     "sent": true,
+     "required": true
+    }
+   ],
+   "hint": "# State/Prov or County",
+   "points": {
+    "by_mode": {
+     "CW": 2,
+     "PHONE": 1,
+     "DIGITAL": 2
+    }
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "county",
+     "per": "contest",
+     "label": "Counties"
+    }
+   ],
+   "score": "points_x_mults",
+   "summary": "Generic state QSO party. Exchange: serial number + county, state/province or country (county-line stations list several separated by '/'). Points: 1 phone, 2 CW or digital; each distinct county/state/country counts once as a multiplier.",
+   "approximate": true,
+   "approx_note": "Generic template: real QSO parties differ in dupe rules (per band/mode/location for rovers), bonus points and mult lists; county-line splits are not expanded; dupe checking is off.",
+   "cq": "QP"
+  },
+  {
+   "id": "raem",
+   "name": "RAEM",
+   "cabrillo": "RAEM",
+   "source": "raem.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Rcv S/N",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]+$"
+    },
+    {
+     "name": "coords",
+     "label": "Lat/Lon",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}[NSns][0-9]{1,3}[WOEwoe]$"
+    }
+   ],
+   "hint": "33N117W",
+   "points": {
+    "fixed": 50
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://raem.srr.ru/rules/",
+   "summary": "Ernst Krenkel Memorial. Exchange: serial number + latitude/longitude in whole degrees with hemisphere letters (e.g. 57N85O). Points: 50 per QSO plus 1 per degree of latitude and longitude difference, +100 for polar stations and +300 for RAEM; polar entrants multiply the total by 1.1.",
+   "approximate": true,
+   "approx_note": "Coordinate-difference points, the polar and RAEM bonuses and the 1.1 polar multiplier are not expressible; each QSO scores a flat 50."
+  },
+  {
+   "id": "randomgram",
+   "name": "RandomGram",
+   "cabrillo": "RANDOMGRAM",
+   "source": "randomgram.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "none",
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "group",
+     "label": "RcvRG",
+     "sent": false,
+     "required": true
+    }
+   ],
+   "hint": "",
+   "points": {
+    "fixed": 2
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://n1mmwp.hamdocs.com/mmfiles/randomgram-udc/",
+   "summary": "CW copying practice event: each side sends RST plus a random code group. Every contact scores 2 points, no multipliers and no dupe checking.",
+   "approximate": true,
+   "approx_note": "Our sent code group changes every QSO (read from rg.txt) rather than being a fixed setup value, so it is not modeled; logged comments scoring 1 point are not distinguished."
+  },
+  {
+   "id": "rda-contest",
+   "name": "RDA Contest",
+   "cabrillo": "RDAC",
+   "source": "rda_contest.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "rda",
+     "label": "RDA/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}-?[0-9]{2}|[0-9]{1,5})$"
+    }
+   ],
+   "hint": "# or RDA code",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "their_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "same_continent": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "their_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "same_continent": true
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ]
+      },
+      "points": 5
+     },
+     {
+      "when": {
+       "their_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ]
+      },
+      "points": 10
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "rda",
+     "transform": null,
+     "per": "contest",
+     "label": "RDA",
+     "when": {
+      "their_country": [
+       "UA",
+       "UA9",
+       "UA2"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "UA",
+       "UA9",
+       "UA2"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.rdaward.org/rdac.htm",
+   "summary": "Russian stations send RS(T) + their RDA district code; everyone else sends RS(T) + serial. Russians score 1/2 pts for Russia on same/other continent, 3 same-continent foreign, 5 other continent; non-Russians score 10 pts per Russian QSO only. Mults: RDA districts once each, plus (Russians only) DXCC countries per band.",
+   "approximate": true,
+   "approx_note": "10-point C1/C2 rare-DX entities for Russian stations and /MM exclusion from country mults are not modelled."
+  },
+  {
+   "id": "rdxc",
+   "name": "RDXC",
+   "cabrillo": "RDXC",
+   "source": "rdxc.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "oblast",
+     "label": "Oblast/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]{2}|[0-9]{1,5})$"
+    }
+   ],
+   "hint": "# or Oblast",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "their_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "same_continent": true
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "their_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ]
+      },
+      "points": 5
+     },
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ],
+       "same_continent": true
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "my_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ]
+      },
+      "points": 5
+     },
+     {
+      "when": {
+       "their_country": [
+        "UA",
+        "UA9",
+        "UA2"
+       ]
+      },
+      "points": 10
+     },
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 3
+     }
+    ],
+    "default": 5
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "oblast",
+     "transform": null,
+     "per": "band",
+     "label": "Oblasts",
+     "when": {
+      "their_country": [
+       "UA",
+       "UA9",
+       "UA2"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.rdxc.org/rules_eng",
+   "summary": "Russian stations send RS(T) + oblast code; others send RS(T) + serial. Non-Russians get 10 pts per Russian QSO, 2 own country, 3 same continent, 5 other continent; Russians get 2/5 for Russia same/other continent, 3 same-continent foreign, 5 other continent. Mults: Russian oblasts and DXCC/WAE countries, each per band.",
+   "approximate": true,
+   "approx_note": "Flat 5 pts for /MM stations, their exclusion from mults, WAE-only entities and special Russian calls (R1FJ etc.) are not modelled."
+  },
+  {
+   "id": "ref-cw",
+   "name": "French REF DX Contest - CW",
+   "cabrillo": "REF-CW",
+   "source": "ref_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "dept",
+     "label": "Dep/Pfx/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]{1,5}$"
+    }
+   ],
+   "hint": "Department or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "same_continent": true
+      },
+      "points": 6
+     },
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      },
+      "points": 15
+     },
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "same_continent": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "same_continent": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "dept",
+     "transform": null,
+     "per": "band",
+     "label": "Dep/Pfx",
+     "when": {
+      "their_country": [
+       "F",
+       "TK",
+       "FG",
+       "FM",
+       "FY",
+       "FR",
+       "FO",
+       "FK",
+       "FP",
+       "FS",
+       "FJ",
+       "FH",
+       "FW"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "F",
+       "TK",
+       "FG",
+       "FM",
+       "FY",
+       "FR",
+       "FO",
+       "FK",
+       "FP",
+       "FS",
+       "FJ",
+       "FH",
+       "FW"
+      ],
+      "not": {
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://concours.r-e-f.org/contest/a-propos/",
+   "summary": "French stations send RST + department (or overseas prefix); others send RST + serial. Non-French score 1 pt (same continent) or 3 pts (other continent) per French QSO; French score 6/15 for French QSOs and 1/2 for foreign ones. Mults: French departments/overseas prefixes per band, plus non-French DXCC per band for French entrants.",
+   "approximate": true,
+   "approx_note": "French territories are listed by main cty prefixes only; Corsica (TK) is included per the rules though the plugin only treats F* prefixes as French."
+  },
+  {
+   "id": "ref-ssb",
+   "name": "French REF DX Contest - SSB",
+   "cabrillo": "REF-SSB",
+   "source": "ref_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "dept",
+     "label": "Dep/Pfx/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]{1,5}$"
+    }
+   ],
+   "hint": "Department or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "same_continent": true
+      },
+      "points": 6
+     },
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      },
+      "points": 15
+     },
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "same_continent": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ],
+       "same_continent": true
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "dept",
+     "transform": null,
+     "per": "band",
+     "label": "Dep/Pfx",
+     "when": {
+      "their_country": [
+       "F",
+       "TK",
+       "FG",
+       "FM",
+       "FY",
+       "FR",
+       "FO",
+       "FK",
+       "FP",
+       "FS",
+       "FJ",
+       "FH",
+       "FW"
+      ]
+     }
+    },
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "F",
+       "TK",
+       "FG",
+       "FM",
+       "FY",
+       "FR",
+       "FO",
+       "FK",
+       "FP",
+       "FS",
+       "FJ",
+       "FH",
+       "FW"
+      ],
+      "not": {
+       "their_country": [
+        "F",
+        "TK",
+        "FG",
+        "FM",
+        "FY",
+        "FR",
+        "FO",
+        "FK",
+        "FP",
+        "FS",
+        "FJ",
+        "FH",
+        "FW"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://concours.r-e-f.org/contest/a-propos/",
+   "summary": "French stations send RST + department (or overseas prefix); others send RST + serial. Non-French score 1 pt (same continent) or 3 pts (other continent) per French QSO; French score 6/15 for French QSOs and 1/2 for foreign ones. Mults: French departments/overseas prefixes per band, plus non-French DXCC per band for French entrants.",
+   "approximate": true,
+   "approx_note": "French territories are listed by main cty prefixes only; Corsica (TK) is included per the rules though the plugin only treats F* prefixes as French."
+  },
+  {
+   "id": "rsgb-80m-cc",
+   "name": "RSGB 80m CC",
+   "cabrillo": "RSGB-80M-CC",
+   "source": "rsgb_80m_cc.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "any": [
+        {
+         "my_country": [
+          "G",
+          "GM",
+          "GW",
+          "GI",
+          "GU",
+          "GJ",
+          "GD"
+         ]
+        },
+        {
+         "their_country": [
+          "G",
+          "GM",
+          "GW",
+          "GI",
+          "GU",
+          "GJ",
+          "GD"
+         ]
+        }
+       ]
+      },
+      "points": 1
+     }
+    ],
+    "default": 0
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.rsgbcc.org/hf/rules/2026/r80mcc.shtml",
+   "summary": "Short 80m club-championship sessions: exchange RST + serial. Each QSO is 1 point provided a UK or Crown Dependency station is at one end (5 for the RSGB station G6XX); no multipliers.",
+   "approximate": true,
+   "approx_note": "The 5-point RSGB society station (G6XX and regional variants) is scored as 1 point; PSK and RTTY count as separate modes in the rules but share the DIGITAL group here."
+  },
+  {
+   "id": "rsgb-commonwealth-beru",
+   "name": "RSGB Commonwealth BERU",
+   "cabrillo": "RSGB-COMMONWEALTH",
+   "source": "rsgb_commonwealth_beru.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}( ?HQ)?$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "same_country": true
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_country": [
+        "G",
+        "GM",
+        "GW",
+        "GI",
+        "GU",
+        "GJ",
+        "GD"
+       ],
+       "their_country": [
+        "G",
+        "GM",
+        "GW",
+        "GI",
+        "GU",
+        "GJ",
+        "GD"
+       ]
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "same_continent": true
+      },
+      "points": 5
+     }
+    ],
+    "default": 10
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.rsgbcc.org/hf/rules/2025/rcwc.shtml",
+   "summary": "Commonwealth-only CW contest: exchange RST + serial (HQ stations add HQ). QSOs score 5 points on the same continent and 10 on another, with a 20-point bonus for each of the first three QSOs per Commonwealth call area per band; no multipliers.",
+   "approximate": true,
+   "approx_note": "The 20-point call-area bonus, the Commonwealth-only eligibility list, own-call-area (VE/VK/ZS/ZL district) exclusion and HQ exceptions are not modelled; same-entity and UK home-nation QSOs score 0."
+  },
+  {
+   "id": "rsgb-iota",
+   "name": "RSGB-IOTA",
+   "cabrillo": "RSGB-IOTA",
+   "source": "rsgb_iota.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    },
+    {
+     "name": "iota",
+     "label": "IOTA",
+     "sent": true,
+     "required": false,
+     "pattern": "^[A-Za-z]{2}-?[0-9]{1,3}$"
+    }
+   ],
+   "hint": "# or # And IOTA number",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "field_present": "iota"
+      },
+      "points": 15
+     }
+    ],
+    "default": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "iota",
+     "transform": null,
+     "per": "band_mode",
+     "label": "IOTA",
+     "when": {
+      "field_present": "iota"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.rsgbcc.org/hf/rules/2025/riota.shtml",
+   "summary": "Exchange RS(T) + serial, plus the IOTA reference for island stations. World stations score 2 points per world QSO and 15 per island QSO; island stations score 5 for world or same-reference QSOs and 15 for other islands. Mults: IOTA references per band per mode.",
+   "approximate": true,
+   "approx_note": "Scoring is modelled from a world station's view; island entrants (who score 5 for world/same-reference QSOs) are not distinguished because that depends on our own sent IOTA."
+  },
+  {
+   "id": "sac-cw",
+   "name": "SAC CW",
+   "cabrillo": "SAC-CW",
+   "source": "sac_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "their_continent": "EU"
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "my_continent": "EU"
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      },
+      "points": 1
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "JW",
+       "JX",
+       "LA",
+       "OH",
+       "OH0",
+       "OJ0",
+       "OX",
+       "OY",
+       "OZ",
+       "SM",
+       "TF"
+      ]
+     }
+    },
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Scand. areas",
+     "when": {
+      "their_country": [
+       "JW",
+       "JX",
+       "LA",
+       "OH",
+       "OH0",
+       "OJ0",
+       "OX",
+       "OY",
+       "OZ",
+       "SM",
+       "TF"
+      ],
+      "not": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.sactest.net/blog/scandinavian-activity-contest-2026-rules/",
+   "summary": "Scandinavian Activity Contest: exchange RST + serial; everyone works Scandinavia. Scandinavians score 2 pts per European and 3 per non-European QSO and multiply by DXCC per band; others score 1 pt per Scandinavian QSO (3 on 80/40m from outside Europe) and multiply by Scandinavian call areas (entity + digit) per band.",
+   "approximate": true,
+   "approx_note": "Scandinavian call-area mults (SM3 = SK3 = 7S3 etc.) are approximated by WPX prefix per band, which over-counts different prefixes in the same area."
+  },
+  {
+   "id": "sac-ssb",
+   "name": "SAC SSB",
+   "cabrillo": "SAC-SSB",
+   "source": "sac_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "their_continent": "EU"
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "my_continent": "EU"
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ],
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "their_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      },
+      "points": 1
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "JW",
+       "JX",
+       "LA",
+       "OH",
+       "OH0",
+       "OJ0",
+       "OX",
+       "OY",
+       "OZ",
+       "SM",
+       "TF"
+      ]
+     }
+    },
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Scand. areas",
+     "when": {
+      "their_country": [
+       "JW",
+       "JX",
+       "LA",
+       "OH",
+       "OH0",
+       "OJ0",
+       "OX",
+       "OY",
+       "OZ",
+       "SM",
+       "TF"
+      ],
+      "not": {
+       "my_country": [
+        "JW",
+        "JX",
+        "LA",
+        "OH",
+        "OH0",
+        "OJ0",
+        "OX",
+        "OY",
+        "OZ",
+        "SM",
+        "TF"
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.sactest.net/blog/scandinavian-activity-contest-2026-rules/",
+   "summary": "Scandinavian Activity Contest: exchange RST + serial; everyone works Scandinavia. Scandinavians score 2 pts per European and 3 per non-European QSO and multiply by DXCC per band; others score 1 pt per Scandinavian QSO (3 on 80/40m from outside Europe) and multiply by Scandinavian call areas (entity + digit) per band.",
+   "approximate": true,
+   "approx_note": "Scandinavian call-area mults (SM3 = SK3 = 7S3 etc.) are approximated by WPX prefix per band, which over-counts different prefixes in the same area."
+  },
+  {
+   "id": "spdx",
+   "name": "SPDX",
+   "cabrillo": "SP-DX",
+   "source": "spdx.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "prov",
+     "label": "Prov/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^([A-Za-z]|[0-9]{1,4})$"
+    }
+   ],
+   "hint": "Province or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "SP"
+       ],
+       "their_country": [
+        "SP"
+       ]
+      },
+      "points": 0
+     },
+     {
+      "when": {
+       "my_country": [
+        "SP"
+       ],
+       "their_continent": "EU"
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_country": [
+        "SP"
+       ]
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "their_country": [
+        "SP"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "SP"
+      ],
+      "not": {
+       "their_country": [
+        "SP"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "prov",
+     "transform": null,
+     "per": "band",
+     "label": "Provinces",
+     "when": {
+      "their_country": [
+       "SP"
+      ],
+      "not": {
+       "field_numeric": "prov"
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://spdxcontest.pzk.org.pl/2026/rules.php",
+   "summary": "Polish stations send RS(T) + one-letter province code; others send RS(T) + serial. Polish entrants score 1 pt per European and 3 per DX QSO (0 for SP-SP) and multiply by DXCC per band; foreign entrants score 3 pts per Polish QSO and multiply by Polish provinces per band.",
+   "approximate": false
+  },
+  {
+   "id": "ssa-mt-cw",
+   "name": "SSA MT CW",
+   "cabrillo": "SSA-MT-CW",
+   "source": "ssa_mt_cw.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,3}$"
+    },
+    {
+     "name": "grid",
+     "label": "Locator",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}[A-Xa-x]{2}$"
+    }
+   ],
+   "hint": "# LocXXXX",
+   "points": {
+    "fixed": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Locators"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://hfcontest.ssa.se/ssa-mt/regler.html",
+   "summary": "Swedish monthly contest: exchange RST + serial + 6-character Maidenhead locator. Every QSO scores 2 points; mults are distinct 4-character locator squares per band.",
+   "approximate": false
+  },
+  {
+   "id": "ssa-mt-ssb",
+   "name": "SSA MT SSB",
+   "cabrillo": "SSA-MT-SSB",
+   "source": "ssa_mt_ssb.py",
+   "modes": [
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,3}$"
+    },
+    {
+     "name": "grid",
+     "label": "Locator",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}[A-Xa-x]{2}$"
+    }
+   ],
+   "hint": "# LocXXXX",
+   "points": {
+    "fixed": 2
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Locators"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://hfcontest.ssa.se/ssa-mt/regler.html",
+   "summary": "Swedish monthly contest: exchange RST + serial + 6-character Maidenhead locator. Every QSO scores 2 points; mults are distinct 4-character locator squares per band.",
+   "approximate": false
+  },
+  {
+   "id": "stew-perry-topband",
+   "name": "Stew Perry Topband",
+   "cabrillo": "STEW-PERRY",
+   "source": "stew_perry_topband.py",
+   "modes": [
+    "CW"
+   ],
+   "bands": [
+    "160m"
+   ],
+   "dupe": "once",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}$"
+    }
+   ],
+   "hint": "4-Character grid square",
+   "points": {
+    "distance": {
+     "divisor_km": 500,
+     "base": 1,
+     "my_grid_field": "grid"
+    }
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.kkn.net/stew/",
+   "summary": "160m CW distance contest: the exchange is just the 4-character grid square. Each QSO scores 1 point plus 1 per 500 km between grids; there are no multipliers.",
+   "approximate": true,
+   "approx_note": "The entrant's power multiplier on the final score (x1.5 low power, x3 QRP) and the log checker's bonus for working low-power/QRP stations are not applied."
+  },
+  {
+   "id": "ta-vhf-uhf-contest",
+   "name": "TA VHF UHF",
+   "cabrillo": "TA-VHF-UHF",
+   "source": "ta_vhf_uhf_contest.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "6m",
+    "2m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Nr",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    },
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$"
+    }
+   ],
+   "hint": "# + 6char grid",
+   "points": {
+    "distance": {
+     "per_km": 1,
+     "base": 1,
+     "my_grid_field": "grid"
+    }
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://trac.org.tr/tr/ta-vhf-uhf-contest-2025-english",
+   "summary": "Turkish VHF/UHF contest on 6m, 2m and 70cm: exchange RS(T) + serial + 6-character locator. QSOs score by distance in km, multiplied by a band factor (6m x1, 2m x2, 70cm x3) and a mode factor (FM x1, SSB x2, CW x3); the score is the sum, with no multipliers.",
+   "approximate": true,
+   "approx_note": "Points are plain kilometres (minimum 1); the band (x1/x2/x3) and mode (FM x1, SSB x2, CW x3) factors cannot be combined with distance in this schema."
+  },
+  {
+   "id": "trans-tasman",
+   "name": "Trans Tasman",
+   "cabrillo": "WIA-TRANS TASMAN",
+   "source": "trans_tasman.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 2,
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    }
+   ],
+   "hint": "#",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "VK",
+        "ZL"
+       ],
+       "their_country": [
+        "VK",
+        "ZL"
+       ]
+      },
+      "points": 1
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "wpx_prefix",
+     "per": "band",
+     "label": "Prefixes",
+     "when": {
+      "their_country": [
+       "VK",
+       "ZL"
+      ]
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.wia.org.au/members/contests/transtasman/",
+   "summary": "VK/ZL low-band contest: exchange RS(T) + serial, run in three 2-hour blocks. Each VK/ZL QSO is 1 point and mults are VK/ZL prefixes per band; each block is scored separately and the block scores are summed.",
+   "approximate": true,
+   "approx_note": "Per-block scoring (QSOs x prefixes in each 2-hour block, summed) is approximated by whole-contest QSOs x prefixes per band; the fixed 0800/1000/1200 UTC blocks are modelled as a 2-hour re-work period."
+  },
+  {
+   "id": "ukeidx",
+   "name": "UKEI-DX",
+   "cabrillo": "UKEI-DX",
+   "source": "ukeidx.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "serial",
+     "label": "Serial",
+     "sent": false,
+     "required": true,
+     "pattern": "^[0-9]{1,4}$"
+    },
+    {
+     "name": "district",
+     "label": "Dist",
+     "sent": true,
+     "required": false,
+     "pattern": "^[A-Za-z]{2}$"
+    }
+   ],
+   "hint": "# or # And Dist",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ],
+       "their_continent": "EU",
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "my_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ],
+       "their_continent": "EU"
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ],
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 8
+     },
+     {
+      "when": {
+       "my_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "my_continent": "EU",
+       "their_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ],
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "my_continent": "EU",
+       "their_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_continent": "EU",
+       "their_continent": "EU",
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "my_continent": "EU",
+       "their_continent": "EU"
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_continent": "EU",
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "my_continent": "EU"
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "their_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ],
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 8
+     },
+     {
+      "when": {
+       "their_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "their_continent": "EU",
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "their_continent": "EU"
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "band": [
+        "80m",
+        "40m"
+       ]
+      },
+      "points": 2
+     }
+    ],
+    "default": 1
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band",
+     "label": "DXCC",
+     "when": {
+      "not": {
+       "their_country": [
+        "G",
+        "GD",
+        "GJ",
+        "GM",
+        "GI",
+        "GW",
+        "GU",
+        "EI"
+       ]
+      }
+     }
+    },
+    {
+     "kind": "field",
+     "field": "district",
+     "transform": null,
+     "per": "band",
+     "label": "Districts",
+     "when": {
+      "field_present": "district"
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.ukeicc.com/dx-contest-rules.php",
+   "summary": "Exchange RS(T) + serial, with UK/EI stations adding their two-letter district code. Points depend on whether each end is UK/EI, elsewhere in Europe or DX, and are doubled on 80/40m (e.g. DX working UK/EI scores 8 on 80/40m, 4 above). Mults: non-UK/EI DXCC countries plus UK/EI district codes, each per band.",
+   "approximate": true,
+   "approx_note": "UK/EI entrants' double points between 0100 and 0459 UTC are not modelled."
+  },
+  {
+   "id": "vhf-sprint",
+   "name": "VHF Sprint",
+   "cabrillo": "VHF-SPRINT",
+   "source": "vhf_sprint.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "6m",
+    "2m",
+    "1.25m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "grid",
+     "label": "Grid",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Ra-r]{2}[0-9]{2}$"
+    }
+   ],
+   "hint": "4-character grid square",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "field",
+     "field": "grid",
+     "transform": "grid4",
+     "per": "band",
+     "label": "Grids"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://sites.google.com/site/springvhfupsprints/home/2026-information",
+   "summary": "Single-band VHF/UHF sprints where the exchange is the 4-character grid square. Each QSO is 1 point, multiplied by the grid squares worked on each band.",
+   "approximate": true,
+   "approx_note": "The Microwave Sprint (902 MHz and up, scored by distance in km) is not covered because those bands are not modelled."
+  },
+  {
+   "id": "wag",
+   "name": "WAG",
+   "cabrillo": "WAG",
+   "source": "wag.py",
+   "modes": [
+    "CW",
+    "PHONE"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band_mode",
+   "rst": true,
+   "serial": true,
+   "exchange": [
+    {
+     "name": "dok",
+     "label": "DOK/#",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9 ]{1,12}$"
+    }
+   ],
+   "hint": "DOK/NM or #",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "my_country": [
+        "DL"
+       ],
+       "their_country": [
+        "DL"
+       ]
+      },
+      "points": 1
+     },
+     {
+      "when": {
+       "my_country": [
+        "DL"
+       ],
+       "their_continent": "EU"
+      },
+      "points": 3
+     },
+     {
+      "when": {
+       "my_country": [
+        "DL"
+       ]
+      },
+      "points": 5
+     },
+     {
+      "when": {
+       "their_country": [
+        "DL"
+       ]
+      },
+      "points": 3
+     }
+    ],
+    "default": 0
+   },
+   "mults": [
+    {
+     "kind": "dxcc",
+     "per": "band_mode",
+     "label": "DXCC",
+     "when": {
+      "my_country": [
+       "DL"
+      ]
+     }
+    },
+    {
+     "kind": "field",
+     "field": "dok",
+     "transform": "first1",
+     "per": "band_mode",
+     "label": "Districts",
+     "when": {
+      "their_country": [
+       "DL"
+      ],
+      "not": {
+       "any": [
+        {
+         "my_country": [
+          "DL"
+         ]
+        },
+        {
+         "field_in": {
+          "field": "dok",
+          "values": [
+           "NM",
+           "NO MEMBER"
+          ]
+         }
+        }
+       ]
+      }
+     }
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://www.darc.de/der-club/referate/conteste/wag-contest/regeln/",
+   "summary": "Worked All Germany: German stations send RST + DOK (or NM for non-members), others send RST + serial. DL entrants score 1/3/5 for DL/Europe/DX and multiply by DXCC per band and mode; others score 3 per DL QSO and multiply by DARC districts (first letter of the DOK) per band and mode.",
+   "approximate": true,
+   "approx_note": "WAE areas and IG9/IH9 are not counted as separate DXCC multipliers."
+  },
+  {
+   "id": "weekly-rtty",
+   "name": "Weekly RTTY Test",
+   "cabrillo": "WRT",
+   "source": "weekly_rtty.py",
+   "modes": [
+    "DIGITAL"
+   ],
+   "bands": [
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m"
+   ],
+   "dupe": "band",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "name",
+     "label": "Name",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]{1,12}$"
+    },
+    {
+     "name": "spc",
+     "label": "SPC",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z0-9]{1,5}$"
+    }
+   ],
+   "hint": "Name + SPC",
+   "points": {
+    "fixed": 1
+   },
+   "mults": [
+    {
+     "kind": "call",
+     "per": "contest",
+     "label": "Calls"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://radiosport.world/wrt.html",
+   "summary": "Short weekly RTTY sprint: exchange name + state/province/country. Each QSO is 1 point and every distinct callsign worked is a multiplier."
+  },
+  {
+   "id": "wia-remembrance",
+   "name": "WIA Remembrance",
+   "cabrillo": "WIA-REMEMBRANCE",
+   "source": "wia_remembrance.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m",
+    "6m",
+    "2m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "dupe_period_hours": 3,
+   "rst": true,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "years",
+     "label": "Years Lic.",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,3}$"
+    }
+   ],
+   "hint": "Years Licenced",
+   "points": {
+    "cases": [
+     {
+      "when": {
+       "band": "160m",
+       "mode": [
+        "CW",
+        "DIGITAL"
+       ]
+      },
+      "points": 4
+     },
+     {
+      "when": {
+       "band": "160m"
+      },
+      "points": 2
+     },
+     {
+      "when": {
+       "mode": [
+        "CW",
+        "DIGITAL"
+       ]
+      },
+      "points": 2
+     }
+    ],
+    "default": 1
+   },
+   "mults": [],
+   "score": "points",
+   "rules_url": "https://www.wia.org.au/members/contests/rdcontest/",
+   "summary": "Remembrance Day contest: exchange RS(T) + number of years licenced. QSOs score 1 point (2 on 160m and 23cm+), doubled on CW/RTTY; stations may be re-worked per band and mode every three hours; no multipliers.",
+   "approximate": true,
+   "approx_note": "Triple points for QSOs between 0100 and 0600 local time and the 23cm+ bonus are not modelled; the plugin treats FM/SSB and CW/RTTY as shared dupe groups."
+  },
+  {
+   "id": "winter-field-day",
+   "name": "Winter Field Day",
+   "cabrillo": "WFDA-CONTEST",
+   "source": "winter_field_day.py",
+   "modes": [
+    "CW",
+    "PHONE",
+    "DIGITAL"
+   ],
+   "bands": [
+    "160m",
+    "80m",
+    "40m",
+    "20m",
+    "15m",
+    "10m",
+    "6m",
+    "2m",
+    "1.25m",
+    "70cm"
+   ],
+   "dupe": "band_mode",
+   "rst": false,
+   "serial": false,
+   "exchange": [
+    {
+     "name": "class",
+     "label": "Class",
+     "sent": true,
+     "required": true,
+     "pattern": "^[0-9]{1,2}[HhIiOoMm]$"
+    },
+    {
+     "name": "section",
+     "label": "Section",
+     "sent": true,
+     "required": true,
+     "pattern": "^[A-Za-z]{2,4}$"
+    }
+   ],
+   "hint": "1O ORG",
+   "points": {
+    "by_mode": {
+     "CW": 2,
+     "PHONE": 1,
+     "DIGITAL": 2
+    }
+   },
+   "mults": [
+    {
+     "kind": "slot",
+     "per": "band_mode",
+     "label": "Band-modes"
+    }
+   ],
+   "score": "points_x_mults",
+   "rules_url": "https://winterfieldday.org/downloads/2026-rules-v3.pdf",
+   "summary": "Exchange is entry class plus ARRL/RAC section. Phone QSOs score 1 point and CW/digital 2 (FT4/FT8 score nothing); the multiplier is the number of distinct band-mode combinations worked.",
+   "approximate": true,
+   "approx_note": "The QRP x2 power multiplier and the zero-point FT4/FT8 rule are not applied.",
+   "cq": "WFD"
+  }
+ ]
+}

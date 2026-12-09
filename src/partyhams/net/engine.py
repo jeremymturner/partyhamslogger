@@ -158,6 +158,7 @@ class SyncEngine:
         timestamp: datetime | None = None,
         uuid: str | None = None,
         comment: str = "",
+        serial_sent: int | None = None,
     ) -> QSO:
         """Create + store a new QSO locally (synchronous, no network).
 
@@ -181,6 +182,7 @@ class SyncEngine:
             rst_rcvd=rst_rcvd,
             exchange_rcvd=exchange_rcvd or {},
             comment=comment,
+            serial_sent=serial_sent,
             **when,
         )
         self.log.apply(qso)

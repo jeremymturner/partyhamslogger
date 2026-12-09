@@ -69,6 +69,8 @@ class AppState:
     #: Master switch for the CW WPM preset feature. When False, no preset buttons or
     #: the + add button are shown on the CW speed bar at all.
     cw_presets_enabled: bool = True
+    #: ESM (Enter Sends Messages) on/off — remembered across launches, like N1MM.
+    esm_enabled: bool = False
     #: Run-ESM partial-call policy. False (default): a "?" in the call field sends
     #: the partial verbatim and holds the QSO. True: ESM runs the exchange anyway.
     esm_send_on_query: bool = False
@@ -142,6 +144,7 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         cw_speed_mode=data.get("cw_speed_mode", "sync"),
         cw_wpm_presets=[int(v) for v in data.get("cw_wpm_presets", [24, 20])],
         cw_presets_enabled=data.get("cw_presets_enabled", True),
+        esm_enabled=bool(data.get("esm_enabled", False)),
         esm_send_on_query=data.get("esm_send_on_query", False),
         udp_log_enabled=data.get("udp_log_enabled", False),
         udp_log_host=data.get("udp_log_host", "127.0.0.1"),
@@ -172,6 +175,7 @@ def save_state(state: AppState, path: Path = STATE_FILE) -> None:
         "cw_speed_mode": state.cw_speed_mode,
         "cw_wpm_presets": state.cw_wpm_presets,
         "cw_presets_enabled": state.cw_presets_enabled,
+        "esm_enabled": state.esm_enabled,
         "esm_send_on_query": state.esm_send_on_query,
         "udp_log_enabled": state.udp_log_enabled,
         "udp_log_host": state.udp_log_host,

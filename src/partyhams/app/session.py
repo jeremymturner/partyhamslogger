@@ -212,6 +212,8 @@ class LogSession:
         self.config.my_call = my_call
         self.config.sent_exchange = dict(sent_exchange)
         self.config.extra = {**self.config.extra, **extra}
+        self.contest.bind(self.config)
+        self._rebuild_indexes()
         # Station identity for new QSOs + presence broadcasts.
         self.engine.call = my_call
         self.engine.operator = operator
@@ -491,9 +493,24 @@ class LogSession:
             timestamp=timestamp,
             uuid=uuid,
             comment=comment,
+            serial_sent=self.next_serial() if self.contest.sends_serial else None,
         )
         self._note_hunter(qso)
         return qso
+
+    def next_serial(self) -> int:
+        """The serial number this station sends on its next QSO.
+
+        Each station keeps its own sequence (1, 2, 3, …) — a multi-op network
+        doesn't share one, so two stations never need to agree on a counter.
+        Deleted QSOs keep their number, as in a paper log.
+        """
+        mine = [
+            q.serial_sent
+            for q in self.engine.log.qsos(include_deleted=True)
+            if q.station_id == self.engine.station_id and q.serial_sent is not None
+        ]
+        return max(mine, default=0) + 1
 
     def delete_qso(self, qso: QSO) -> QSO:
         """Tombstone a QSO (locally + CRDT). Returns the tombstone; broadcast it
@@ -678,6 +695,22 @@ class LogSession:
         )
         return self.contest.dupe_key(probe) in self._dupe_keys
 
+    def dupe_of(self, call: str, freq_hz: int, mode: Mode) -> QSO | None:
+        """The most recent logged QSO that working ``call`` now would duplicate
+        (same contest dupe slot), or ``None`` — for showing *when* it was worked."""
+        if not call:
+            return None
+        probe = QSO(
+            uuid="", station_id="", operator="", call=call.upper(), freq_hz=freq_hz, mode=mode
+        )
+        key = self.contest.dupe_key(probe)
+        if key not in self._dupe_keys:
+            return None
+        for qso in reversed(self.engine.log.qsos()):
+            if qso.call == probe.call and self.contest.dupe_key(qso) == key:
+                return qso
+        return None
+
     def dupe_label(self, call: str, freq_hz: int, mode: Mode) -> str:
         """``"DUPE"`` if working ``call`` now would duplicate a QSO already in the
         (network-wide) log for this slot, else ``""``."""
@@ -842,6 +875,7 @@ def _assemble(
         if hunters_db is not None and contest.id in ROSTER_CONTESTS
         else None
     )
+    contest.bind(config)
     return LogSession(
         contest=contest, config=config, engine=engine, store=store, hunters=hunters
     )

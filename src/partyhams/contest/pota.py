@@ -6,8 +6,9 @@ it, so we model it as one:
 
 * **Setup:** the activator's park reference (e.g. ``US-1234``) is a config field,
   optionally verified against the live POTA API (see :mod:`partyhams.contest.pota_api`).
-* **Exchange:** signal report (RST) plus the contacted station's optional park
-  reference for park-to-park (P2P) contacts. Their location/state isn't required.
+* **Exchange:** signal report (RST) and state, plus the contacted station's
+  optional park reference for park-to-park (P2P) contacts. Their state is
+  optional (DX hunters often don't send one).
 * **Dupes:** POTA lets you re-work the same station on a different band, mode, or
   *day*, so the dupe key is ``(call, band, mode_group, UTC-date)``.
 * **Scoring:** there is no contest score; ``score`` reports the plain QSO count.
@@ -24,6 +25,7 @@ from partyhams.contest.base import (
     ContestConfig,
     ContestDefinition,
     ExchangeField,
+    Macro,
     ScoreSummary,
 )
 from partyhams.contest.registry import register
@@ -58,6 +60,7 @@ def is_valid_park(value: str) -> bool:
 @register
 class Pota(ContestDefinition):
     id = "pota"
+    kind = "pota"
     name = "Parks on the Air"
     cabrillo_name = "POTA"
     exchanges_rst = True  # POTA exchanges a signal report
@@ -76,12 +79,25 @@ class Pota(ContestDefinition):
         # The contacted station's park is optional and only present for
         # park-to-park (P2P) contacts; everything else is RST, handled by the core.
         return [
+            # State (or province/country for DX) both ways, e.g. "5NN MI". Ours is
+            # set once on the log-setup screen; theirs is optional, since DX
+            # hunters often don't send one.
+            ExchangeField("state", "State", required=False),
             # Received-only (the other station's park on a P2P contact), never part
             # of our sent exchange — so it's excluded from the log-setup screen.
             ExchangeField(
                 "park", "P2P", required=False, validator=is_valid_park, sent=False
             ),
         ]
+
+    def parse_exchange(self, raw: str) -> dict[str, str]:
+        # Both fields are optional, so assign by shape rather than position: a
+        # park reference (US-1234) is the P2P park, anything else is the state.
+        out: dict[str, str] = {}
+        for tok in raw.upper().split():
+            key = "park" if is_valid_park(tok) else "state"
+            out.setdefault(key, tok)
+        return out
 
     def allowed_bands(self) -> set[str]:
         return set(_ALLOWED_BANDS)
@@ -96,6 +112,13 @@ class Pota(ContestDefinition):
             qso.timestamp.date().isoformat(),
         )
 
+    def default_macros(self) -> dict[str, list[Macro]]:
+        # Activators call "CQ POTA" (what hunters and spotting tools listen for).
+        banks = super().default_macros()
+        for bank in ("CW.RUN", "CW.SP"):
+            banks[bank][0] = Macro(1, "CQ", "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K")
+        return banks
+
     def qso_points(self, qso: QSO) -> int:
         # POTA isn't scored like a contest; every valid QSO counts as one.
         return 1
@@ -108,10 +131,21 @@ class Pota(ContestDefinition):
     def score(self, qsos: Iterable[QSO], config: ContestConfig) -> ScoreSummary:
         # Plain QSO count — POTA has no multiplied score. ``super().score`` already
         # de-dupes and sums qso_points (==1 each); we just report that as the total.
+        qsos = [q for q in qsos if not q.deleted]
         base = super().score(qsos, config)
         base.total = base.qso_count
-        base.breakdown = {"parks_worked": base.mult_count}
+        states = {q.exchange_rcvd.get("state", "").upper() for q in qsos}
+        states.discard("")
+        base.breakdown = {"parks_worked": base.mult_count, "states_worked": len(states)}
         return base
+
+    def status_items(self, summary: ScoreSummary) -> list[tuple[str, str]]:
+        # Score is just the QSO count for POTA, so show worked states in its place.
+        return [
+            ("QSOs", f"{summary.qso_count:,}"),
+            (self.mult_label, f"{summary.mult_count:,}"),
+            ("States", f"{summary.breakdown.get('states_worked', 0):,}"),
+        ]
 
     def cabrillo_qso_line(self, qso: QSO, config: ContestConfig) -> str:
         freq_khz = qso.freq_hz // 1000
