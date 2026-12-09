@@ -272,6 +272,7 @@ class LogDialog(QDialog):
         self._park_list = None  # POTA: the list of added park references
         self._entity_edit = None  # POTA: DX entity of the operating site
         self._location_combo = None  # POTA: location code (selectable if ambiguous)
+        self._auto_state = ""  # POTA: the state we prefilled from the location
         self._park_names: dict[str, str] = {}  # POTA: park ref -> name (from Verify)
 
         contest_id = self.selected_contest_id()
@@ -351,10 +352,24 @@ class LogDialog(QDialog):
         make_upper(self._location_combo.lineEdit())
         self._location_combo.lineEdit().setPlaceholderText("e.g. US-WA")
         self._dyn.addRow("Location", self._location_combo)
+        self._location_combo.currentTextChanged.connect(self._fill_state_from_location)
 
         # Seed from the default (may be a comma-separated list when reused).
         for ref in _split_parks(cfg.default):
             self._park_list.addItem(ref)
+
+    def _fill_state_from_location(self, text: str) -> None:
+        """Prefill "My State" from a single location code (US-MI -> MI), unless the
+        operator has typed something else there."""
+        edit = self._exchange_edits.get("state")
+        loc = text.strip().upper()
+        if edit is None or "," in loc or "-" not in loc:
+            return
+        state = loc.split("-", 1)[1]
+        current = edit.text().strip()
+        if not current or current == self._auto_state:
+            edit.setText(state)
+            self._auto_state = state
 
     def _current_parks(self) -> list[str]:
         """Parks added to the list, plus any valid-but-not-yet-added entry text."""

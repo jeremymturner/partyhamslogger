@@ -62,14 +62,21 @@ def test_allowed_bands_include_hf_warc_and_vhf(pota):
 
 def test_optional_exchange_park(pota):
     fields = pota.exchange_fields()
-    assert [f.name for f in fields] == ["park"]
-    assert fields[0].required is False
+    assert [f.name for f in fields] == ["state", "park"]
+    state, park = fields
+    # State goes both ways (ours on the setup screen), but theirs is optional.
+    assert state.required is False
+    assert state.sent is True
+    assert park.required is False
     # The P2P park is received-only — not part of our sent exchange, so it must
     # not appear on the log-setup screen (it'd read as "My Their park").
-    assert fields[0].sent is False
-    # parse_exchange tolerates an empty (no-P2P) exchange because park is optional.
+    assert park.sent is False
+    # parse_exchange tolerates an empty exchange because both fields are optional,
+    # and places tokens by shape (a park reference vs. a state), not position.
     assert pota.parse_exchange("") == {}
     assert pota.parse_exchange("US-5678") == {"park": "US-5678"}
+    assert pota.parse_exchange("mi") == {"state": "MI"}
+    assert pota.parse_exchange("US-5678 MI") == {"state": "MI", "park": "US-5678"}
 
 
 # --------------------------------------------------------------------------- #
@@ -242,3 +249,9 @@ def test_verify_park_empty_ref_returns_none():
         raise AssertionError("fetch should not be called for empty ref")
 
     assert verify_park("", fetch=fail) is None
+
+
+def test_pota_cq_macro(pota):
+    banks = pota.default_macros()
+    for bank in ("CW.RUN", "CW.SP"):
+        assert banks[bank][0].content == "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K"

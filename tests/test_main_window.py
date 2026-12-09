@@ -1064,7 +1064,24 @@ def test_log_dialog_excludes_received_only_exchange_fields_for_pota():
     # the dedicated multi-park widget, not an exchange/plain-config field.
     assert "park" not in dlg._exchange_edits
     assert dlg._park_list is not None
-    assert dlg.settings()["sent_exchange"] == {}  # POTA sends only RST
+    assert dlg.settings()["sent_exchange"] == {"state": ""}  # RST + our state
+
+
+def test_log_dialog_pota_state_prefills_from_location():
+    from PySide6.QtWidgets import QApplication
+
+    from partyhams.ui.log_dialog import LogDialog
+
+    QApplication.instance() or QApplication([])
+    dlg = LogDialog()
+    assert dlg.select_contest("pota")
+    dlg._location_combo.setCurrentText("US-MI")
+    assert dlg._exchange_edits["state"].text() == "MI"
+    dlg._location_combo.setCurrentText("US-OH")  # still our prefill -> follows
+    assert dlg._exchange_edits["state"].text() == "OH"
+    dlg._exchange_edits["state"].setText("IN")  # operator's own entry wins
+    dlg._location_combo.setCurrentText("US-WA")
+    assert dlg._exchange_edits["state"].text() == "IN"
 
 
 def test_log_dialog_multi_park_collected_comma_separated():

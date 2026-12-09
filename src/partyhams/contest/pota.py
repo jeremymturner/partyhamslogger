@@ -6,8 +6,9 @@ it, so we model it as one:
 
 * **Setup:** the activator's park reference (e.g. ``US-1234``) is a config field,
   optionally verified against the live POTA API (see :mod:`partyhams.contest.pota_api`).
-* **Exchange:** signal report (RST) plus the contacted station's optional park
-  reference for park-to-park (P2P) contacts. Their location/state isn't required.
+* **Exchange:** signal report (RST) and state, plus the contacted station's
+  optional park reference for park-to-park (P2P) contacts. Their state is
+  optional (DX hunters often don't send one).
 * **Dupes:** POTA lets you re-work the same station on a different band, mode, or
   *day*, so the dupe key is ``(call, band, mode_group, UTC-date)``.
 * **Scoring:** there is no contest score; ``score`` reports the plain QSO count.
@@ -24,6 +25,7 @@ from partyhams.contest.base import (
     ContestConfig,
     ContestDefinition,
     ExchangeField,
+    Macro,
     ScoreSummary,
 )
 from partyhams.contest.registry import register
@@ -77,12 +79,25 @@ class Pota(ContestDefinition):
         # The contacted station's park is optional and only present for
         # park-to-park (P2P) contacts; everything else is RST, handled by the core.
         return [
+            # State (or province/country for DX) both ways, e.g. "5NN MI". Ours is
+            # set once on the log-setup screen; theirs is optional, since DX
+            # hunters often don't send one.
+            ExchangeField("state", "State", required=False),
             # Received-only (the other station's park on a P2P contact), never part
             # of our sent exchange — so it's excluded from the log-setup screen.
             ExchangeField(
                 "park", "P2P", required=False, validator=is_valid_park, sent=False
             ),
         ]
+
+    def parse_exchange(self, raw: str) -> dict[str, str]:
+        # Both fields are optional, so assign by shape rather than position: a
+        # park reference (US-1234) is the P2P park, anything else is the state.
+        out: dict[str, str] = {}
+        for tok in raw.upper().split():
+            key = "park" if is_valid_park(tok) else "state"
+            out.setdefault(key, tok)
+        return out
 
     def allowed_bands(self) -> set[str]:
         return set(_ALLOWED_BANDS)
@@ -96,6 +111,13 @@ class Pota(ContestDefinition):
             qso.mode_group.value,
             qso.timestamp.date().isoformat(),
         )
+
+    def default_macros(self) -> dict[str, list[Macro]]:
+        # Activators call "CQ POTA" (what hunters and spotting tools listen for).
+        banks = super().default_macros()
+        for bank in ("CW.RUN", "CW.SP"):
+            banks[bank][0] = Macro(1, "CQ", "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K")
+        return banks
 
     def qso_points(self, qso: QSO) -> int:
         # POTA isn't scored like a contest; every valid QSO counts as one.
