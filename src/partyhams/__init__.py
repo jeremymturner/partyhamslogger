@@ -2,7 +2,7 @@
 
 import concurrent.futures as _futures
 
-__version__ = "0.0.17"
+__version__ = "0.0.18"
 
 # Python 3.15 declares ``concurrent.futures.ThreadPoolExecutor`` as a lazy import, and
 # once PySide6 (6.12) is loaded that lazy attribute never resolves: asyncio's
