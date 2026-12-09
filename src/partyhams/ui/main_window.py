@@ -69,6 +69,7 @@ from partyhams.app.update import (
     is_asset_url,
     is_frozen,
 )
+from partyhams.contest.base import ScoreSummary
 from partyhams.contest.sections import is_valid_section
 from partyhams.core.models import (
     QSO,
@@ -359,6 +360,11 @@ class MainWindow(QMainWindow):
         # _update_freq_readout (the band combo's default-index change).
         self._freq = QLabel()
         self._freq.setStyleSheet(f"color: {style.ACCENT}; font-weight: 600;")
+        # N1MM-style running totals for the bottom bar: QSOs / multipliers, then the
+        # current score (N1MM's middle and right status-bar panes).
+        self._score_status = QLabel()
+        self._score_status.setTextFormat(Qt.TextFormat.RichText)
+        self._score_status.setContentsMargins(0, 0, 12, 0)
         # WSJT-X transmit period (EVEN/ODD), shown just right of the FT8/FT4 mode.
         self._tx_period = QLabel()
         self._tx_period.setStyleSheet(f"color: {style.AMBER}; font-weight: 600;")
@@ -406,8 +412,10 @@ class MainWindow(QMainWindow):
         self._download_bar = QProgressBar()
         self._download_bar.setMaximumWidth(180)
         self._download_bar.setVisible(False)
-        # Left-to-right in the right-aligned permanent area: download bar, update
-        # indicator, frequency/band/mode, then the WSJT-X period, then the radio.
+        # Left-to-right in the right-aligned permanent area: QSO/mult/score totals,
+        # download bar, update indicator, frequency/band/mode, then the WSJT-X
+        # period, then the radio.
+        self.statusBar().addPermanentWidget(self._score_status)
         self.statusBar().addPermanentWidget(self._download_bar)
         self.statusBar().addPermanentWidget(self._update_btn)
         self.statusBar().addPermanentWidget(self._freq)
@@ -2520,6 +2528,18 @@ class MainWindow(QMainWindow):
         self._station_label.setTextFormat(Qt.TextFormat.RichText)
         return self._station_label
 
+    def _update_score_status(self, summary: ScoreSummary) -> None:
+        """The bottom-bar totals, e.g. ``QSOs 123 · Sections 45 · Score 5,535``; the
+        contest picks the items (POTA shows worked states instead of a score)."""
+        dim, txt = style.TEXT_DIM, style.TEXT
+        items = self.session.contest.status_items(summary)
+        self._score_status.setText(
+            f" <span style='color:{dim}'>·</span> ".join(
+                f"<span style='color:{dim}'>{label}</span> <b style='color:{txt}'>{value}</b>"
+                for label, value in items
+            )
+        )
+
     def _update_station_bar(self) -> None:
         """The single top line: Station/Operator (merged when the same call), the
         POTA park context (one park = id + name + location; several = an
@@ -2542,7 +2562,9 @@ class MainWindow(QMainWindow):
         pota = self._pota_context()
         if pota:
             parts.append(pota)
-        qsos = self.session.score().qso_count
+        summary = self.session.score()
+        qsos = summary.qso_count
+        self._update_score_status(summary)
         parts.append(
             f"<span style='color:{dim}'>QSOs</span> <b style='color:{style.TEXT}'>{qsos}</b>"
         )

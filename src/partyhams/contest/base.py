@@ -205,6 +205,15 @@ class ContestDefinition(ABC):
         """
         return set()
 
+    def status_items(self, summary: ScoreSummary) -> list[tuple[str, str]]:
+        """``(label, value)`` pairs for the main window's bottom-bar totals
+        (N1MM's QSOs / multipliers / score panes). Contests may add or swap items."""
+        return [
+            ("QSOs", f"{summary.qso_count:,}"),
+            (self.mult_label, f"{summary.mult_count:,}"),
+            ("Score", f"{summary.total:,}"),
+        ]
+
     def score(self, qsos: Iterable[QSO], config: ContestConfig) -> ScoreSummary:
         """Aggregate a full log into a :class:`ScoreSummary`.
 

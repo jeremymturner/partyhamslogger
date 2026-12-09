@@ -1795,3 +1795,18 @@ def test_dupe_is_flagged_boldly_but_still_logs_in_run_and_sp():
     w._call.setText("K2XYZ")
     assert w._dupe_badge.isHidden() and w._call.styleSheet() == ""
     assert w._dupe_badge.sizePolicy().retainSizeWhenHidden()
+
+
+def test_status_bar_shows_qsos_mults_and_score():
+    """N1MM-style bottom-bar totals: QSOs, the contest's mults, and the score."""
+    w = _window()
+    assert w._score_status.text().count(">0<") == 3  # empty log: 0 / 0 / 0
+    w.session.record_qso(
+        call="K1ABC", freq_hz=14_025_000, mode=Mode.CW, exchange={"class": "2A", "section": "CT"}
+    )
+    summary = w.session.score()
+    text = w._score_status.text()
+    assert "QSOs" in text and "Sections" in text and "Score" in text
+    assert f">{summary.qso_count}<" in text
+    assert f">{summary.mult_count}<" in text
+    assert f">{summary.total:,}<" in text

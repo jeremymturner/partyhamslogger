@@ -131,10 +131,21 @@ class Pota(ContestDefinition):
     def score(self, qsos: Iterable[QSO], config: ContestConfig) -> ScoreSummary:
         # Plain QSO count — POTA has no multiplied score. ``super().score`` already
         # de-dupes and sums qso_points (==1 each); we just report that as the total.
+        qsos = [q for q in qsos if not q.deleted]
         base = super().score(qsos, config)
         base.total = base.qso_count
-        base.breakdown = {"parks_worked": base.mult_count}
+        states = {q.exchange_rcvd.get("state", "").upper() for q in qsos}
+        states.discard("")
+        base.breakdown = {"parks_worked": base.mult_count, "states_worked": len(states)}
         return base
+
+    def status_items(self, summary: ScoreSummary) -> list[tuple[str, str]]:
+        # Score is just the QSO count for POTA, so show worked states in its place.
+        return [
+            ("QSOs", f"{summary.qso_count:,}"),
+            (self.mult_label, f"{summary.mult_count:,}"),
+            ("States", f"{summary.breakdown.get('states_worked', 0):,}"),
+        ]
 
     def cabrillo_qso_line(self, qso: QSO, config: ContestConfig) -> str:
         freq_khz = qso.freq_hz // 1000

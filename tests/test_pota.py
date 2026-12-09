@@ -255,3 +255,13 @@ def test_pota_cq_macro(pota):
     banks = pota.default_macros()
     for bank in ("CW.RUN", "CW.SP"):
         assert banks[bank][0].content == "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K"
+
+
+def test_states_worked_in_status_bar(pota):
+    qsos = [_qso("K1ABC"), _qso("W8XYZ"), _qso("N0AAA"), _qso("VE3ZZ")]
+    qsos[0].exchange_rcvd["state"] = "MI"
+    qsos[1].exchange_rcvd["state"] = "mi"  # same state, either case
+    qsos[2].exchange_rcvd["state"] = "OH"  # VE3ZZ sent none
+    summary = pota.score(qsos, ContestConfig(my_call="WW8L"))
+    assert summary.breakdown["states_worked"] == 2
+    assert pota.status_items(summary) == [("QSOs", "4"), ("Parks", "0"), ("States", "2")]
