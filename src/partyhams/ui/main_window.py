@@ -227,6 +227,7 @@ class MainWindow(QMainWindow):
         self._esm = False  # ESM: Enter sends the next message
         self._esm_sent = False  # have we sent our exchange/call this QSO?
         self._esm_sent_call = ""  # the call our exchange went to (corrected-call check)
+        self._esm_mycall_to = ""  # the call we last sent our own call (F4) to, in S&P
         # Partial-call policy (Run ESM): when False (default), a "?" in the call
         # field makes Enter send the partial verbatim and hold; when True, ESM
         # advances anyway. Set from app state; persisted via on_change_esm_send_on_query.
@@ -943,6 +944,7 @@ class MainWindow(QMainWindow):
         self._esm = on
         self._esm_sent = False
         self._esm_sent_call = ""
+        self._esm_mycall_to = ""
         self._esm_badge.setVisible(on)
         if self.on_change_esm is not None:
             self.on_change_esm(on)
@@ -1390,6 +1392,8 @@ class MainWindow(QMainWindow):
         if group == "DIGITAL":
             self.statusBar().showMessage("Digital macros not supported yet", 3000)
             return []
+        if key == 4:
+            self._esm_mycall_to = self._call.text().strip().upper()  # S&P: we've called
         if group == "PHONE":
             self._play_wav(macro.content, tx_desc=(key, macro.label, Path(macro.content).name))
             return []
@@ -1410,11 +1414,16 @@ class MainWindow(QMainWindow):
         if not self._call.text().strip():
             return False
         parsed = {n: e.text().strip().upper() for n, e in self._exchange_edits.items()}
-        if self.session.contest.kind == "contest" and parsed and not any(parsed.values()):
+        if parsed and not any(parsed.values()):
             # N1MM's ESM treats an empty exchange box as "Empty" — not copied yet —
             # even when no field is strictly required (e.g. ARRL 160, where DX sends
             # only a report). Otherwise typing a call would jump S&P straight to F2.
-            return False
+            if self.session.contest.kind == "contest":
+                return False
+            # POTA / General: an empty exchange is often all you get (a bare report),
+            # but in S&P your call (F4) must go out first — then Enter sends F2 + logs.
+            if not self._run and self._esm_mycall_to != self._call.text().strip().upper():
+                return False
         return not self.session.validate_exchange(parsed)
 
     def _esm_step(self) -> ESMStep:
@@ -1471,6 +1480,7 @@ class MainWindow(QMainWindow):
         if not self._call.text().strip():  # logged: the QSO is over
             self._esm_sent = False
             self._esm_sent_call = ""
+            self._esm_mycall_to = ""
         self._update_fkey_bar()
 
     def _send_tu_and_log(self) -> None:
@@ -1519,6 +1529,7 @@ class MainWindow(QMainWindow):
         if step.reset:
             self._esm_sent = False
             self._esm_sent_call = ""
+            self._esm_mycall_to = ""
         self._update_fkey_bar()
 
     def _send_partial_call(self) -> None:
@@ -1569,7 +1580,7 @@ class MainWindow(QMainWindow):
             if key == Qt.Key.Key_Tab or (
                 key == Qt.Key.Key_Space and self._space_advances(obj)
             ):
-                self._advance_entry_field(obj, +1)
+                self._advance_entry_field(obj, +1, by_space=key == Qt.Key.Key_Space)
                 return True
             # N1MM CT-style keys (not in the free-text comment): Ins or ; sends his
             # call + exchange, ' sends TU and logs.
@@ -1605,13 +1616,14 @@ class MainWindow(QMainWindow):
         """
         return field is not self._comment
 
-    def _advance_entry_field(self, current: object, delta: int) -> None:
+    def _advance_entry_field(self, current: object, delta: int, by_space: bool = False) -> None:
         """Move focus to the next/previous QSO entry field (no wrap). The target's
         text is selected so it can be overtyped."""
-        if current is self._call and delta > 0 and self._run:
+        if by_space and current is self._call and delta > 0 and self._run:
             # N1MM ESM: in Run, Space from the call field means you're working the
             # QSO yourself (e.g. live voice) — Enter then goes to Agn?/TU + log
-            # rather than sending his call + exchange.
+            # rather than sending his call + exchange. Tab just moves the cursor
+            # (N1MM's ESM section gives Tab no special meaning).
             self._mark_exchange_sent()
             self._update_fkey_bar()
         i = self._entry_fields.index(current) + delta
@@ -2879,6 +2891,7 @@ class MainWindow(QMainWindow):
         if not call:
             self._esm_sent = False  # new QSO starts unsent
             self._esm_sent_call = ""
+            self._esm_mycall_to = ""
         freq, mode = self._current_freq(), self._current_mode()
         is_dupe = self.session.is_dupe(call, freq, mode) if call else False
 

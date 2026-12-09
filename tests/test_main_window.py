@@ -1629,7 +1629,7 @@ def test_esm_run_space_means_operator_handles_exchange():
     # N1MM's live-voice flow: type the call, Space (nothing sent), copy, Enter = TU + log.
     w, sent = _esm_window()
     w._call.setText("K1ABC")
-    w._advance_entry_field(w._call, +1)  # what Space does in the call field
+    w._advance_entry_field(w._call, +1, by_space=True)  # what Space does in the call field
     assert sent == [] and w._esm_next_keys() == (8,)  # nothing copied yet -> Agn?
     _fill_exchange(w, **{"class": "2A", "section": "CT"})
     assert w._esm_next_keys() == (3,)
@@ -1810,3 +1810,63 @@ def test_status_bar_shows_qsos_mults_and_score():
     assert f">{summary.qso_count}<" in text
     assert f">{summary.mult_count}<" in text
     assert f">{summary.total:,}<" in text
+
+
+def test_esm_run_tab_only_moves_the_cursor():
+    # N1MM's ESM gives Tab no special meaning: unlike Space, it doesn't mean "I'm
+    # working this one myself", so Enter still sends his call + exchange.
+    from PySide6.QtCore import Qt
+
+    w, sent = _esm_window()
+    w._call.setText("K1ABC")
+    assert _key(w, w._call, Qt.Key.Key_Tab)
+    assert not w._esm_sent and w._esm_next_keys() == (5, 2)
+    w._on_enter()
+    assert sent == ["K1ABC", "1E OR"]
+
+
+def _pota_esm_window():
+    from partyhams.app.macros import MacroSet
+    from partyhams.ui.main_window import MainWindow
+
+    _window()  # ensure a QApplication
+    s = build_session(
+        contest_id="pota",
+        my_call="WW8L",
+        sent_exchange={"state": "MI"},
+        network=None,
+        db_path=":memory:",
+    )
+    w = MainWindow(s)
+    w._macros = MacroSet.from_defaults(s.contest)
+    _set_mode(w, Mode.CW)
+    sent: list[str] = []
+    w._send_cw = lambda text, *a, **k: sent.append(text)
+    w._set_esm(True)
+    return w, sent
+
+
+def test_esm_pota_sp_sends_my_call_before_exchange_and_log():
+    # POTA's exchange is all optional, but S&P must still call (F4) first; only
+    # then does Enter send the exchange and log, even with nothing copied.
+    w, sent = _pota_esm_window()
+    w._set_run(False)
+    w._call.setText("K1ABC")
+    assert w._esm_next_keys() == (4,)
+    w._on_enter()
+    assert sent == ["WW8L"] and not w.session.qsos()
+    assert w._esm_next_keys() == (2,)
+    w._on_enter()
+    assert sent[-1] == "MI" and len(w.session.qsos()) == 1
+    w._call.setText("N0AAA")  # a new call starts over at F4
+    assert w._esm_next_keys() == (4,)
+
+
+def test_esm_pota_run_logs_with_empty_optional_exchange():
+    w, sent = _pota_esm_window()
+    w._call.setText("K1ABC")
+    w._on_enter()  # his call + exchange
+    assert sent[-2:] == ["K1ABC", "MI"]
+    assert w._esm_next_keys() == (3,)  # nothing required to copy -> TU + log
+    w._on_enter()
+    assert len(w.session.qsos()) == 1
