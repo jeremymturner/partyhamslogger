@@ -52,10 +52,23 @@ def test_asset_for_platform_matches_os_and_arch():
     assert asset_for_platform(a, "Windows", "AMD64").endswith("win.zip")
     assert asset_for_platform(a, "Darwin", "arm64").endswith("mac.zip")
     assert asset_for_platform(a, "Linux", "x86_64").endswith("linux.tgz")
-    # Intel mac with no x64 asset falls back to the generic macOS build…
-    assert asset_for_platform(a, "Darwin", "x86_64").endswith("mac.zip")
-    # …and an unknown OS matches nothing.
+    assert asset_for_platform(a, "Linux", "AMD64").endswith("linux.tgz")
+    # Windows on Arm can run the x64 build under emulation.
+    assert asset_for_platform(a, "Windows", "ARM64").endswith("win.zip")
+    # An Intel Mac must not be handed the arm64 build (the installer would swap in
+    # an app that can't launch), nor arm Linux the x64 one: no match -> release page.
+    assert asset_for_platform(a, "Darwin", "x86_64") is None
+    assert asset_for_platform(a, "Linux", "aarch64") is None
+    # An unknown OS matches nothing.
     assert asset_for_platform(a, "Plan9", "pdp11") is None
+
+
+def test_check_for_update_intel_mac_gets_release_page():
+    info = check_for_update(
+        "0.0.4", fetch=lambda url, headers: RELEASE, system="Darwin", machine="x86_64"
+    )
+    assert info is not None
+    assert info.url == RELEASE["html_url"]
 
 
 def test_check_for_update_returns_info_when_newer():
