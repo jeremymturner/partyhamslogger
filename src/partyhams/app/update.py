@@ -75,17 +75,28 @@ def is_newer(latest: str, current: str) -> bool:
     return parse_version(latest) > parse_version(current)
 
 
+def _norm_arch(machine: str) -> str:
+    """Map ``platform.machine()`` spellings onto our asset arch names."""
+    if machine in ("arm64", "aarch64", "armv8", "armv8l"):
+        return "arm64"
+    if machine in ("x86_64", "amd64", "x64"):
+        return "x64"
+    return machine
+
+
 def asset_for_platform(
     assets: list[dict], system: str | None = None, machine: str | None = None
 ) -> str | None:
-    """Pick the download URL of the release asset matching this OS/arch.
+    """Pick the download URL of the release asset matching this OS *and* CPU arch.
 
     Matches our release artifact names (``…-windows-x64.zip`` /
-    ``…-macos-arm64.zip`` / ``…-linux-x64.tar.gz``). Returns ``None`` if nothing
-    matches, so the caller can fall back to the release page.
+    ``…-macos-arm64.zip`` / ``…-linux-x64.tar.gz``). The arch must match: the
+    in-app installer swaps the running app for whatever this returns, so handing
+    an Intel Mac the arm64 build would leave it with an app that can't launch.
+    Returns ``None`` if nothing fits, so the caller falls back to the release page.
     """
     system = (system or platform.system()).lower()
-    machine = (machine or platform.machine()).lower()
+    arch = _norm_arch((machine or platform.machine()).lower())
 
     def find(substr: str) -> str | None:
         for a in assets:
@@ -95,13 +106,12 @@ def asset_for_platform(
         return None
 
     if system == "windows":
-        return find("windows")
+        # Windows on Arm runs x64 builds under emulation, so x64 is a safe fallback.
+        return find(f"windows-{arch}") or (find("windows-x64") if arch == "arm64" else None)
     if system == "darwin":
-        if "arm" in machine or "aarch64" in machine:
-            return find("macos-arm64") or find("macos")
-        return find("macos-x64") or find("macos")
+        return find(f"macos-{arch}") or find("macos-universal")
     if system == "linux":
-        return find("linux")
+        return find(f"linux-{arch}")
     return None
 
 
