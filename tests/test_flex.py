@@ -50,7 +50,7 @@ async def test_set_frequency_and_mode():
 
     await radio.set_frequency(7_030_000)
     assert fake.slices[0]["RF_frequency"] == "7.030000"
-    # The status push updates our state before the command reply returns.
+    # The radio doesn't echo our own change back; we record it when it's acked.
     assert (await radio.read_state()).freq_hz == 7_030_000
 
     await radio.set_mode(Mode.LSB)
@@ -108,3 +108,80 @@ async def test_discover_loopback():
 
     radios = await task
     assert any(r.model == "FLEX-6500" and r.ip == "192.168.1.77" for r in radios)
+
+
+async def test_rit_steps_and_clears_on_active_slice():
+    from partyhams.radio.base import Capability
+
+    fake = FakeFlex()
+    host, port = await fake.start()
+    radio = FlexRadio(host, port)
+    await radio.connect()
+    assert radio.supports(Capability.RIT_XIT)
+
+    assert await radio.adjust_rit(10) == 10
+    assert await radio.adjust_rit(-30) == -20
+    assert fake.slices[0]["rit_on"] == "1"
+    assert fake.slices[0]["rit_freq"] == "-20"
+
+    await radio.clear_rit()
+    assert fake.slices[0]["rit_freq"] == "0"
+    assert radio.rit_hz == 0
+
+    await radio.disconnect()
+    await fake.stop()
+
+
+async def test_rit_follows_slice_status():
+    fake = FakeFlex()
+    fake.slices[0]["rit_freq"] = "150"  # set on the radio before we connect
+    host, port = await fake.start()
+    radio = FlexRadio(host, port)
+    await radio.connect()
+    await radio.read_state()
+    assert radio.rit_hz == 150
+    assert await radio.adjust_rit(10) == 160
+
+    await radio.disconnect()
+    await fake.stop()
+
+
+async def test_rit_keeps_stepping_across_polls_without_a_status_echo():
+    # Regression: the real radio never sends our own RIT change back to us, so a poll
+    # between key presses used to resync the stale connect-time value (0) and the
+    # next press restarted from +10 Hz.
+    fake = FakeFlex()
+    host, port = await fake.start()
+    radio = FlexRadio(host, port)
+    await radio.connect()
+
+    for expected in (10, 20, 30, 40):
+        assert await radio.adjust_rit(10) == expected
+        await radio.read_state()  # the poller runs between presses
+    assert radio.rit_hz == 40
+    assert fake.slices[0]["rit_freq"] == "40"
+
+    await radio.disconnect()
+    await fake.stop()
+
+
+async def test_other_clients_change_still_reaches_us():
+    # A change made by another client (SmartSDR, the radio's knob) does arrive.
+    fake = FakeFlex()
+    host, port = await fake.start()
+    radio = FlexRadio(host, port)
+    await radio.connect()
+    other = FlexRadio(host, port)
+    await other.connect()
+
+    await other.adjust_rit(120)
+    for _ in range(20):
+        await radio.read_state()
+        if radio.rit_hz == 120:
+            break
+        await asyncio.sleep(0.01)
+    assert radio.rit_hz == 120
+
+    await other.disconnect()
+    await radio.disconnect()
+    await fake.stop()

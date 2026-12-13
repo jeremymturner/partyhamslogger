@@ -88,6 +88,7 @@ class SimRadio(Radio):
             | Capability.PTT
             | Capability.SEND_CW
             | Capability.KEYER_SPEED
+            | Capability.RIT_XIT
         )
 
     @property
@@ -122,6 +123,10 @@ class SimRadio(Radio):
 
     async def set_wpm(self, wpm: int) -> None:
         self.set_wpm_now(wpm)
+
+    async def set_rit(self, offset_hz: int) -> None:
+        # The offset itself lives in Radio._rit_hz (see rit_hz); just tell listeners.
+        self._changed()
 
     async def send_cw(self, text: str, wpm: int | None = None) -> None:
         """Queue ``text`` and return at once (as real keyers do); it "plays" in

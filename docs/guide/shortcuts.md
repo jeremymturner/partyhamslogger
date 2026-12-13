@@ -15,7 +15,7 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | `Ctrl+O` | Set operator (who's at the key) |
 | `Ctrl+E` | Export ADIF… |
 | `Ctrl+Shift+E` | Export Cabrillo… |
-| `Ctrl+R` | Select radio… |
+| `Ctrl+Shift+R` | Select radio… |
 | `Ctrl+M` | Edit macros… |
 | `Ctrl+Shift+M` | Toggle ESM (Enter sends messages) |
 | `Ctrl+Shift+S` | Sections Worked window |
@@ -32,6 +32,9 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | `Ctrl+Alt+Enter` (`⌘⌥↩`) | Log even if the exchange is missing or invalid |
 | `Ins` or `;` | Send his call + exchange (F5 + F2) and move to the exchange |
 | `'` | Send TU (F3) and log |
+| `↑` / `↓` in the call field | RIT up / down 10 Hz (Flex, Icom — hold to keep stepping) |
+| `Ctrl+R` | Reset RIT to zero (on macOS both `⌘R` and `⌃R` work) |
+| `↑` / `↓` in other entry fields | Raise / lower the CW keyer speed (WPM) |
 | `Esc` | Emergency stop transmitting |
 | `Alt+U` (`⌥U`) | Toggle Run / Search & Pounce |
 | `Space` / `Tab` | Move between the call and exchange fields |

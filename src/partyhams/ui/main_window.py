@@ -11,6 +11,7 @@ field, Enter on the last field logs the QSO, clears, and refocuses the call.
 from __future__ import annotations
 
 import asyncio
+import sys
 from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
@@ -977,6 +978,51 @@ class MainWindow(QMainWindow):
         # Escape = emergency stop transmitting.
         stop = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         stop.activated.connect(self._stop_tx)
+        # Ctrl+R = reset RIT to zero. Qt maps "Ctrl" to ⌘ on macOS; also take the
+        # physical Control key there (Meta in Qt) so Control-R works as typed.
+        rit_keys = [sc.CLEAR_RIT]
+        if sys.platform == "darwin":
+            rit_keys.append(sc.CLEAR_RIT.replace("Ctrl", "Meta"))
+        for spec in rit_keys:
+            clear_rit = QShortcut(QKeySequence(spec), self)
+            clear_rit.activated.connect(self._clear_rit)
+
+    # ------------------------------------------------------------------ #
+    # RIT: Up/Down in the call field step it, Ctrl+R zeroes it
+    # ------------------------------------------------------------------ #
+    def _rit_radio(self):  # noqa: ANN202 - a Radio or None
+        """The connected radio iff it can do RIT, else None."""
+        radio = self._poller.radio if self._poller is not None else None
+        if radio is None or not radio.supports(Capability.RIT_XIT):
+            return None
+        return radio
+
+    def _bump_rit(self, steps: int) -> None:
+        radio = self._rit_radio()
+        if radio is None or self._loop is None or not self._loop.is_running():
+            return
+        self._loop.create_task(self._do_rit(radio, steps * sc.RIT_STEP_HZ))
+
+    def _clear_rit(self) -> None:
+        radio = self._rit_radio()
+        if radio is None:
+            self.statusBar().showMessage("RIT: no RIT-capable radio connected", 2000)
+            return
+        if self._loop is None or not self._loop.is_running():
+            return
+        self._loop.create_task(self._do_rit(radio, None))
+
+    async def _do_rit(self, radio, delta_hz: int | None) -> None:
+        """Step the RIT by ``delta_hz``, or reset it to zero when None."""
+        try:
+            if delta_hz is None:
+                await radio.clear_rit()
+                offset = 0
+            else:
+                offset = await radio.adjust_rit(delta_hz)
+            self.statusBar().showMessage(f"RIT {offset:+d} Hz", 1500)
+        except Exception as exc:  # noqa: BLE001 - a RIT nudge must never crash
+            self.statusBar().showMessage(f"RIT failed: {exc}", 3000)
 
     def _stop_tx(self) -> None:
         self._stop_autocq()  # ESC always halts the Auto-CQ repeat
@@ -1039,7 +1085,8 @@ class MainWindow(QMainWindow):
     def _build_cw_bar(self) -> QWidget:
         """Below the F-key bar: a CW-speed box and a live keyboard sender. The speed
         is a spin box showing the current WPM with up/down stepper arrows; the
-        keyboard Up/Down arrows nudge it too (from the entry or keyboard fields, or
+        keyboard Up/Down arrows nudge it too (from the entry or keyboard fields —
+        except the call field with a RIT-capable radio, where they step RIT — or
         the box itself). The keyboard field sends each character as it's typed and
         Enter clears it. Only shown in CW mode (see _update_bottom_bars)."""
         bar = QWidget()
@@ -1591,13 +1638,17 @@ class MainWindow(QMainWindow):
                 if key == Qt.Key.Key_Apostrophe:
                     self._send_tu_and_log()
                     return True
-        # Up/Down nudge a CW speed (single-line edits don't use vertical arrows, so
-        # nothing is shadowed). In the entry fields it's the macro speed; in the live
-        # CW keyboard it's that field's own keyboard speed.
+        # Up/Down (single-line edits don't use vertical arrows, so nothing is
+        # shadowed): in the call field they step the receiver's RIT when the radio
+        # can; elsewhere in the entry fields they nudge the macro CW speed, and in
+        # the live CW keyboard that field's own keyboard speed.
         if event.type() == QEvent.Type.KeyPress:
             delta = (
                 +1 if event.key() == Qt.Key.Key_Up else -1 if event.key() == Qt.Key.Key_Down else 0
             )
+            if delta and obj is self._call and self._rit_radio() is not None:
+                self._bump_rit(delta)
+                return True
             if delta and obj in self._entry_fields:
                 self._bump_wpm(delta)
                 return True

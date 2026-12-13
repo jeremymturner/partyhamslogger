@@ -31,6 +31,10 @@ class Capability(enum.Flag):
     SPECTRUM = enum.auto()
 
 
+#: Largest RIT offset we command (Icom CI-V carries ±9.999 kHz; Flex allows more).
+RIT_MAX_HZ = 9999
+
+
 class RadioUnsupported(Exception):
     """Raised when a backend is asked to do something it doesn't support."""
 
@@ -58,6 +62,12 @@ class Radio(ABC):
     #: The (min, max) WPM the rig's keyer accepts, if narrower than the logger's
     #: range; a speed outside it is clamped by the rig. None = no known limit.
     keyer_wpm_range: tuple[int, int] | None = None
+
+    # The receiver's RIT offset as we last knew it. Adjustments step from this
+    # cache (updated before any await) so rapid key auto-repeat never loses a step;
+    # backends resync it from the rig via _sync_rit() when no RIT command is in flight.
+    _rit_hz: int = 0
+    _rit_inflight: int = 0
 
     @property
     @abstractmethod
@@ -120,3 +130,43 @@ class Radio(ABC):
         it as best-effort and never let it raise.
         """
         return None
+
+    # ------------------------------------------------------------------ #
+    # RIT (receiver incremental tuning)
+    # ------------------------------------------------------------------ #
+    async def set_rit(self, offset_hz: int) -> None:
+        """Turn RIT on and set the receive offset to ``offset_hz`` (may be negative).
+
+        Override if ``Capability.RIT_XIT``. Callers normally use :meth:`adjust_rit`
+        / :meth:`clear_rit`, which keep the cached offset in step.
+        """
+        raise RadioUnsupported(f"{self.backend_name} does not support RIT")
+
+    @property
+    def rit_hz(self) -> int:
+        """The RIT offset as last commanded or reported by the rig."""
+        return self._rit_hz
+
+    async def adjust_rit(self, delta_hz: int) -> int:
+        """Move the RIT offset by ``delta_hz`` (clamped to ±``RIT_MAX_HZ``); return it."""
+        target = max(-RIT_MAX_HZ, min(RIT_MAX_HZ, self._rit_hz + delta_hz))
+        await self._apply_rit(target)
+        return target
+
+    async def clear_rit(self) -> None:
+        """Reset the RIT offset to zero."""
+        await self._apply_rit(0)
+
+    async def _apply_rit(self, offset_hz: int) -> None:
+        self._rit_hz = offset_hz  # before awaiting, so the next key press steps from here
+        self._rit_inflight += 1
+        try:
+            await self.set_rit(offset_hz)
+        finally:
+            self._rit_inflight -= 1
+
+    def _sync_rit(self, offset_hz: int | None) -> None:
+        """Adopt the rig's reported RIT offset unless one of our own sets is pending
+        (a status echo of an older step must not undo a newer one)."""
+        if offset_hz is not None and not self._rit_inflight:
+            self._rit_hz = offset_hz

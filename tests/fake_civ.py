@@ -26,6 +26,8 @@ class FakeCivSerial:
         self.cw_sent: list[str] = []
         self.cw_stopped = False
         self.key_level = b"\x01\x34"  # keyer speed level (0134 = 28 WPM)
+        self.rit = b"\x00\x00\x00"  # RIT offset data bytes (21 00): +0 Hz
+        self.rit_on = 0
         self.closed = False
         self._rx = bytearray()  # bytes the controller will read back
         self.baudrate = 19200
@@ -81,6 +83,18 @@ class FakeCivSerial:
                 self._reply(b"\x14\x0c" + self.key_level)
             else:
                 self.key_level = payload[2:4]
+                self._ack(True)
+        elif cmd == 0x21 and payload[1:2] == b"\x00":  # RIT offset
+            if len(payload) == 2:
+                self._reply(b"\x21\x00" + self.rit)
+            else:
+                self.rit = payload[2:5]
+                self._ack(True)
+        elif cmd == 0x21 and payload[1:2] == b"\x01":  # RIT on/off
+            if len(payload) == 2:
+                self._reply(bytes([0x21, 0x01, self.rit_on]))
+            else:
+                self.rit_on = payload[2]
                 self._ack(True)
         elif cmd == 0x17:  # send CW
             data = payload[1:]
