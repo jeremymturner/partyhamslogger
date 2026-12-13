@@ -329,6 +329,14 @@ class MainWindow(QMainWindow):
         self._udp_log_dialog = None  # the settings dialog while open
         #: Set by the app: on_change_udp_log(enabled, host, port) persists it.
         self.on_change_udp_log: Callable[[bool, str, int], None] | None = None
+        # Skimmer worked-before API (Logs → Skimmer API…). The server itself is
+        # owned by the app so it outlives log switches; the window only edits it.
+        self._skimmer_api = (False, 52001, False)  # (enabled, port, lan)
+        self._skimmer_api_dialog = None
+        #: Set by the app: on_change_skimmer_api(enabled, port, lan) applies + persists.
+        self.on_change_skimmer_api: Callable[[bool, int, bool], None] | None = None
+        #: Set by the app: a one-line description of the server's current state.
+        self.skimmer_api_status: Callable[[], str] | None = None
         try:
             self._loop = asyncio.get_event_loop()
         except RuntimeError:
@@ -1843,6 +1851,9 @@ class MainWindow(QMainWindow):
         logs_menu.addAction("Auto-export…", self._edit_autoexport)
         logs_menu.addAction("UDP Broadcast…", self._edit_udp_log).setStatusTip(
             "Send each logged QSO to another program as a WSJT-X ADIF datagram"
+        )
+        logs_menu.addAction("Skimmer API…", self._edit_skimmer_api).setStatusTip(
+            "Let IQ Skimmer ask whether a decoded call is new on this band and mode"
         )
         logs_menu.addAction("Open Log Folder", self._open_log_folder)
         logs_menu.addSeparator()
@@ -3371,6 +3382,30 @@ class MainWindow(QMainWindow):
         where = f" to {host}:{port}" if enabled else ""
         state = "on" if enabled else "off"
         self.statusBar().showMessage(f"UDP log broadcast {state}{where}", 3000)
+
+    def set_skimmer_api(self, enabled: bool, port: int, lan: bool) -> None:
+        """Record the skimmer API settings shown by its dialog (the app runs it)."""
+        self._skimmer_api = (enabled, port, lan)
+
+    def _edit_skimmer_api(self) -> None:
+        from partyhams.ui.skimmer_api_dialog import SkimmerApiDialog
+
+        status = self.skimmer_api_status() if self.skimmer_api_status is not None else ""
+        dialog = SkimmerApiDialog(*self._skimmer_api, status=status, parent=self)
+        self._skimmer_api_dialog = dialog  # keep alive while open
+        dialog.finished.connect(lambda result: self._skimmer_api_done(dialog, result))
+        dialog.open()
+
+    def _skimmer_api_done(self, dialog, result: int) -> None:
+        self._skimmer_api_dialog = None
+        if result != QDialog.DialogCode.Accepted.value:
+            return
+        enabled, port, lan = dialog.settings()
+        self.set_skimmer_api(enabled, port, lan)
+        if self.on_change_skimmer_api is not None:
+            self.on_change_skimmer_api(enabled, port, lan)
+        where = f" on port {port}" if enabled else ""
+        self.statusBar().showMessage(f"Skimmer API {'on' if enabled else 'off'}{where}", 3000)
 
     def _udp_broadcast(self, qso) -> None:
         """Announce one just-logged QSO over UDP (best-effort, never blocking).

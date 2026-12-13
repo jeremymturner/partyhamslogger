@@ -81,6 +81,12 @@ class AppState:
     #: Address to send to: a host, a unicast IP, or a broadcast address.
     udp_log_host: str = "127.0.0.1"
     udp_log_port: int = 2237
+    #: Worked-before lookup API for skimmers (Logs → Skimmer API…): a TCP service
+    #: IQ Skimmer queries to colour calls not yet worked on this band and mode.
+    skimmer_api_enabled: bool = False
+    skimmer_api_port: int = 52001
+    #: Accept connections from other computers (bind 0.0.0.0), not just this one.
+    skimmer_api_lan: bool = False
 
 
 #: Valid TCP/UDP port range for the log-broadcast target.
@@ -149,6 +155,9 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         udp_log_enabled=data.get("udp_log_enabled", False),
         udp_log_host=data.get("udp_log_host", "127.0.0.1"),
         udp_log_port=clamp_port(data.get("udp_log_port", 2237)),
+        skimmer_api_enabled=bool(data.get("skimmer_api_enabled", False)),
+        skimmer_api_port=clamp_port(data.get("skimmer_api_port", 52001), 52001),
+        skimmer_api_lan=bool(data.get("skimmer_api_lan", False)),
     )
 
 
@@ -180,6 +189,9 @@ def save_state(state: AppState, path: Path = STATE_FILE) -> None:
         "udp_log_enabled": state.udp_log_enabled,
         "udp_log_host": state.udp_log_host,
         "udp_log_port": state.udp_log_port,
+        "skimmer_api_enabled": state.skimmer_api_enabled,
+        "skimmer_api_port": state.skimmer_api_port,
+        "skimmer_api_lan": state.skimmer_api_lan,
     }
     path.write_text(json.dumps(payload, indent=2))
 

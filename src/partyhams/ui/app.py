@@ -33,6 +33,7 @@ from partyhams.app.session import (
     open_session,
     summarize_log,
 )
+from partyhams.app.skimmer_api import SkimmerApiServer
 from partyhams.app.state import AppState, load_state, new_log_path, push_recent, save_state
 from partyhams.radio.flex import FlexRadio
 from partyhams.radio.hamlib import HamlibRadio
@@ -276,7 +277,30 @@ def run() -> int:
     lock_timer.timeout.connect(lambda: refresh_log_lock(_active_log_path(), now=time.time()))
     lock_timer.start()
 
+    # Worked-before API for skimmers: owned here (not by a window) so it keeps
+    # serving across log switches; it always answers from the log open now.
+    skimmer_api = SkimmerApiServer(lambda: ctx["session"])
+
+    async def _apply_skimmer_api() -> None:
+        if state.skimmer_api_enabled:
+            host = "0.0.0.0" if state.skimmer_api_lan else "127.0.0.1"
+            await skimmer_api.start(host, state.skimmer_api_port)
+        else:
+            await skimmer_api.stop()
+
+    def _skimmer_api_status() -> str:
+        if skimmer_api.last_error:
+            return skimmer_api.last_error
+        if not skimmer_api.running:
+            return "Not running."
+        n = skimmer_api.client_count
+        return (
+            f"Listening on {skimmer_api.host}:{skimmer_api.port} — "
+            f"{n} skimmer{'s' if n != 1 else ''} connected."
+        )
+
     async def amain() -> None:
+        await _apply_skimmer_api()
         while ctx["session"] is not None:
             active = ctx["session"]
             await active.start()
@@ -303,6 +327,15 @@ def run() -> int:
             window.set_udp_log(
                 state.udp_log_enabled, state.udp_log_host, state.udp_log_port
             )
+            window.set_skimmer_api(
+                state.skimmer_api_enabled, state.skimmer_api_port, state.skimmer_api_lan
+            )
+            window.on_change_skimmer_api = lambda e, p, lan, w=window: _change_skimmer_api(
+                w, e, p, lan
+            )
+            window.skimmer_api_status = _skimmer_api_status
+            if skimmer_api.last_error:
+                window.statusBar().showMessage(skimmer_api.last_error, 8000)
             window.on_change_qrz = _change_qrz
             window.set_qrz_credentials(state.qrz_username, state.qrz_password)
             window.on_change_auto_update = _change_auto_update
@@ -335,6 +368,7 @@ def run() -> int:
             window.deleteLater()
 
             ctx["session"], ctx["next"] = ctx["next"], None
+        await skimmer_api.stop()
         app.quit()
 
     # --- log switching (New / Open) ---
@@ -439,6 +473,20 @@ def run() -> int:
         state.udp_log_host = host
         state.udp_log_port = port
         save_state(state)
+
+    # --- skimmer worked-before API (live + persisted) ---
+    def _change_skimmer_api(window: MainWindow, enabled: bool, port: int, lan: bool) -> None:
+        state.skimmer_api_enabled = enabled
+        state.skimmer_api_port = port
+        state.skimmer_api_lan = lan
+        save_state(state)
+
+        async def _restart() -> None:
+            await _apply_skimmer_api()
+            if skimmer_api.last_error:
+                window.statusBar().showMessage(skimmer_api.last_error, 8000)
+
+        loop.create_task(_restart())
 
     # --- QRZ credentials (persisted) ---
     def _change_qrz(username: str, password: str) -> None:
