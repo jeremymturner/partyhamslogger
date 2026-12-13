@@ -4,12 +4,15 @@ Gathers the editable details of a contact — call, band, mode, the contest's
 exchange fields, optional RST, and the UTC time — pre-filled from the QSO. It is
 contest-aware (exchange fields and whether RST applies come from the session's
 contest) and Qt-only: it collects values; the caller applies them via
-``LogSession.update_qso``. The frequency is preserved exactly unless the band is
-changed, in which case the band's midpoint is used (matching manual entry).
+``LogSession.update_qso``. A **Send UDP** button re-announces the QSO as logged
+over the one-way UDP log broadcast (via a caller-supplied callback). The frequency
+is preserved exactly unless the band is changed, in which case the band's
+midpoint is used (matching manual entry).
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from PySide6.QtCore import QDateTime, QTimeZone
@@ -21,6 +24,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QLabel,
     QLineEdit,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -45,8 +49,20 @@ _EDIT_MODES = [
 
 
 class QsoEditDialog(QDialog):
-    def __init__(self, session: LogSession, qso: QSO, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        session: LogSession,
+        qso: QSO,
+        parent: QWidget | None = None,
+        *,
+        on_send_udp: Callable[[], str | None] | None = None,
+        udp_enabled: bool = False,
+    ) -> None:
+        """``on_send_udp`` re-sends the QSO as logged over the UDP log broadcast and
+        returns an error message (None on success). ``udp_enabled`` says whether
+        the broadcast is on; the Send UDP button is disabled otherwise."""
         super().__init__(parent)
+        self._on_send_udp = on_send_udp
         self._session = session
         self._qso = qso
         self.setWindowTitle(f"Edit QSO — {qso.call}")
@@ -114,12 +130,42 @@ class QsoEditDialog(QDialog):
         outer = QVBoxLayout(self)
         outer.addLayout(form)
         outer.addWidget(self._error)
+
+        # Result of the last Send UDP click.
+        self._udp_status = QLabel()
+        self._udp_status.setWordWrap(True)
+        self._udp_status.hide()
+        outer.addWidget(self._udp_status)
+
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
         )
+        self._send_udp = QPushButton("Send UDP")
+        buttons.addButton(self._send_udp, QDialogButtonBox.ButtonRole.ActionRole)
+        self._send_udp.setAutoDefault(False)  # Enter still means Save
+        can_send = udp_enabled and on_send_udp is not None
+        self._send_udp.setEnabled(can_send)
+        self._send_udp.setToolTip(
+            "Broadcast this QSO, as logged, over UDP (unsaved edits are not sent)"
+            if can_send
+            else "Turn on UDP broadcast in Logs → UDP Broadcast… to use this"
+        )
+        self._send_udp.clicked.connect(self._send_udp_clicked)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         outer.addWidget(buttons)
+
+    def _send_udp_clicked(self) -> None:
+        if self._on_send_udp is None:
+            return
+        error = self._on_send_udp()
+        if error:
+            self._udp_status.setText(error)
+            self._udp_status.setStyleSheet(f"color: {style.DUPE}; font-weight: bold;")
+        else:
+            self._udp_status.setText(f"Sent {self._qso.call} over UDP")
+            self._udp_status.setStyleSheet(f"color: {style.TEXT_DIM};")
+        self._udp_status.show()
 
     def _errors(self) -> list[str]:
         """Validation problems with the current fields ([] when valid): a required

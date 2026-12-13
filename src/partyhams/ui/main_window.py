@@ -3163,7 +3163,13 @@ class MainWindow(QMainWindow):
         qso = self._qso_at(row)
         if qso is None:
             return
-        dialog = QsoEditDialog(self.session, qso, self)
+        dialog = QsoEditDialog(
+            self.session,
+            qso,
+            self,
+            on_send_udp=lambda: self._udp_send_qso(qso),
+            udp_enabled=self._udp_log.enabled,
+        )
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         values = dialog.values()
@@ -3354,7 +3360,11 @@ class MainWindow(QMainWindow):
         from partyhams.ui.udp_log_dialog import UdpLogDialog
 
         dialog = UdpLogDialog(
-            self._udp_log.enabled, self._udp_log.host, self._udp_log.port, parent=self
+            self._udp_log.enabled,
+            self._udp_log.host,
+            self._udp_log.port,
+            parent=self,
+            on_send_all=self._udp_send_all,
         )
         self._udp_log_dialog = dialog  # keep alive while open
         dialog.finished.connect(lambda result: self._udp_log_done(dialog, result))
@@ -3381,13 +3391,57 @@ class MainWindow(QMainWindow):
         """
         if not self._udp_log.enabled:
             return
+        error = self._udp_send_qso(qso)
+        if error:
+            self.statusBar().showMessage(error, 4000)
+
+    def _udp_send_qso(self, qso) -> str | None:
+        """Send one QSO over the UDP log broadcast now (also the edit dialog's
+        Send UDP button). Returns an error message, or None if it went out."""
+        if not self._udp_log.enabled:
+            return "UDP broadcast is off — turn it on in Logs → UDP Broadcast…"
         try:
             record = qso_to_adif(qso, self.session.config, self.session.contest)
         except Exception as exc:  # noqa: BLE001 - never let a broadcast break logging
-            self.statusBar().showMessage(f"UDP broadcast skipped ({exc})", 3000)
-            return
-        if not self._udp_log.send(record) and self._udp_log.last_error:
-            self.statusBar().showMessage(self._udp_log.last_error, 4000)
+            return f"UDP broadcast skipped ({exc})"
+        if self._udp_log.send(record):
+            return None
+        return self._udp_log.last_error or "UDP broadcast failed"
+
+    def _udp_send_all(self, host: str, port: int) -> str:
+        """Send every QSO in the log (all stations, oldest first) to ``host:port``.
+
+        Used by the UDP Broadcast dialog's Send all QSOs button, with the address
+        and port shown there — not yet saved — so a separate broadcaster is used
+        and the live settings are left alone. Returns a one-line summary.
+        """
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication
+
+        qsos = self.session.qsos()
+        if not qsos:
+            return "The log has no QSOs to send"
+        sender = LogBroadcaster(True, host, port)
+        records: list[str] = []
+        skipped = 0
+        for qso in qsos:
+            try:
+                records.append(qso_to_adif(qso, self.session.config, self.session.contest))
+            except Exception:  # noqa: BLE001 - one bad QSO mustn't stop the rest
+                skipped += 1
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            sent, failed = sender.send_many(records)
+        finally:
+            QApplication.restoreOverrideCursor()
+        failed += skipped
+        summary = f"Sent {sent} of {len(qsos)} QSOs to {host}:{port}"
+        if failed:
+            summary += f" — {failed} failed"
+            if sender.last_error:
+                summary += f" ({sender.last_error})"
+        self.statusBar().showMessage(summary, 4000)
+        return summary
 
     def _edit_autoexport(self) -> None:
         from partyhams.ui.autoexport_dialog import AutoExportDialog
