@@ -74,6 +74,9 @@ class AppState:
     #: Run-ESM partial-call policy. False (default): a "?" in the call field sends
     #: the partial verbatim and holds the QSO. True: ESM runs the exchange anyway.
     esm_send_on_query: bool = False
+    #: S&P: wipe the entry fields when the radio's dial (TX) frequency moves more
+    #: than 20 Hz — RIT/XIT offsets don't count. Off by default.
+    sp_qsy_wipe: bool = False
     #: One-way UDP log broadcast (Logs → UDP Broadcast…). Announces each logged
     #: QSO as a WSJT-X-format ADIF datagram so other software on the LAN can pick
     #: it up. Unrelated to the peer-to-peer sync network, which is per-log.
@@ -146,6 +149,7 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         cw_presets_enabled=data.get("cw_presets_enabled", True),
         esm_enabled=bool(data.get("esm_enabled", False)),
         esm_send_on_query=data.get("esm_send_on_query", False),
+        sp_qsy_wipe=bool(data.get("sp_qsy_wipe", False)),
         udp_log_enabled=data.get("udp_log_enabled", False),
         udp_log_host=data.get("udp_log_host", "127.0.0.1"),
         udp_log_port=clamp_port(data.get("udp_log_port", 2237)),
@@ -177,6 +181,7 @@ def save_state(state: AppState, path: Path = STATE_FILE) -> None:
         "cw_presets_enabled": state.cw_presets_enabled,
         "esm_enabled": state.esm_enabled,
         "esm_send_on_query": state.esm_send_on_query,
+        "sp_qsy_wipe": state.sp_qsy_wipe,
         "udp_log_enabled": state.udp_log_enabled,
         "udp_log_host": state.udp_log_host,
         "udp_log_port": state.udp_log_port,

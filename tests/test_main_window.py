@@ -571,6 +571,58 @@ async def test_sp_dupe_warn_silent_in_run_mode_and_off_frequency():
     assert w._call.text() == ""
 
 
+async def test_sp_qsy_wipe_clears_entry_on_dial_move():
+    w = _window()
+    w.set_sp_qsy_wipe(True)
+    w._set_run(False)  # Search & Pounce
+    exch = next(iter(w._exchange_edits.values()))
+
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))  # anchor
+    w._call.setText("K1ABC")
+    exch.setText("1D")
+    # Within 20 Hz (zero-beating, poll jitter) -> kept.
+    w._apply_radio_state(RadioState(freq_hz=14_040_020, mode=Mode.CW))
+    assert w._call.text() == "K1ABC" and exch.text() == "1D"
+    # Past 20 Hz from where the entry began -> wiped.
+    w._apply_radio_state(RadioState(freq_hz=14_040_021, mode=Mode.CW))
+    assert w._call.text() == "" and exch.text() == ""
+
+    # While the entry is empty the anchor follows the dial, so tuning around
+    # and then typing only measures moves from where the call was entered.
+    w._apply_radio_state(RadioState(freq_hz=14_041_000, mode=Mode.CW))
+    w._call.setText("W2XYZ")
+    w._apply_radio_state(RadioState(freq_hz=14_041_015, mode=Mode.CW))
+    assert w._call.text() == "W2XYZ"
+
+
+async def test_sp_qsy_wipe_off_or_run_mode_keeps_entry():
+    w = _window()
+    # Off (the default): a QSY in S&P keeps the fields.
+    w._set_run(False)
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))
+    w._call.setText("K1ABC")
+    w._apply_radio_state(RadioState(freq_hz=14_045_000, mode=Mode.CW))
+    assert w._call.text() == "K1ABC"
+
+    # On, but in Run mode: never wipes.
+    w.set_sp_qsy_wipe(True)
+    w._set_run(True)
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))
+    w._apply_radio_state(RadioState(freq_hz=14_050_000, mode=Mode.CW))
+    assert w._call.text() == "K1ABC"
+
+
+def test_sp_qsy_wipe_menu_toggle_persists():
+    w = _window()
+    saved: list[bool] = []
+    w.on_change_sp_qsy_wipe = saved.append
+    assert w._sp_qsy_wipe_action.isChecked() is False
+    w._sp_qsy_wipe_action.setChecked(True)
+    assert w._sp_qsy_wipe is True and saved == [True]
+    w.set_sp_qsy_wipe(False)  # from saved state: syncs the checkmark, no re-save
+    assert w._sp_qsy_wipe_action.isChecked() is False and saved == [True]
+
+
 # --- CW speed bar + live keyboard sender (issue #4) ---------------------------
 
 

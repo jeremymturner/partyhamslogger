@@ -64,6 +64,15 @@ use the **+** button to add another. Manage the full list — or turn the whole
 feature off — from **Radio → CW WPM Presets…**; with presets disabled the
 buttons and the **+** are hidden entirely.
 
+## S&P: wipe entry on QSY
+
+Toggle **Macros → S&P — Wipe entry on QSY (>20 Hz)** (just under **Toggle Run /
+S&P**). When it's on and you're in Search & Pounce with a radio connected, moving
+the radio's dial (transmit) frequency more than 20 Hz from where you started an
+entry clears the call, exchange, and comment fields — the station you were
+working is behind you. RIT/clarifier tuning doesn't count, and Run mode is never
+affected. The setting is remembered across launches; it's off by default.
+
 ## ESM (Enter Sends Messages)
 
 Toggle **Macros → ESM**. With ESM on, Enter sends the next message in the

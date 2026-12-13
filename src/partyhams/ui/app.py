@@ -315,6 +315,8 @@ def run() -> int:
             window.on_change_esm = _change_esm
             window.on_change_esm_send_on_query = _change_esm_send_on_query
             window.set_esm_send_on_query(state.esm_send_on_query)
+            window.on_change_sp_qsy_wipe = _change_sp_qsy_wipe
+            window.set_sp_qsy_wipe(state.sp_qsy_wipe)
             window.show()
             ctx["poller"] = await _start_poller(_poller_from_radio(state.radio), window)
             window.set_poller(ctx["poller"])
@@ -467,6 +469,10 @@ def run() -> int:
 
     def _change_esm_send_on_query(on: bool) -> None:
         state.esm_send_on_query = on
+        save_state(state)
+
+    def _change_sp_qsy_wipe(on: bool) -> None:
+        state.sp_qsy_wipe = on
         save_state(state)
 
     # --- theme change (live) ---

@@ -130,6 +130,9 @@ def _format_tx_status(word: str, key: int, label: str, text: str) -> str:
 
 
 #: Allowed Auto-CQ repeat intervals (seconds) and the clamp bounds.
+#: S&P QSY wipe threshold: a dial (TX) move beyond this clears the entry fields.
+SP_QSY_WIPE_HZ = 20
+
 AUTOCQ_INTERVALS = (5, 8, 10, 15, 20, 30)
 AUTOCQ_MIN = 5
 AUTOCQ_MAX = 30
@@ -236,6 +239,14 @@ class MainWindow(QMainWindow):
         self.on_change_esm: Callable[[bool], None] | None = None  # persist ESM on/off
         self._esm_action = None
         self._esm_send_on_query_action = None
+        # S&P QSY wipe: in S&P, clear the entry fields when the dial (TX) frequency
+        # moves more than SP_QSY_WIPE_HZ from where this entry started. RIT/XIT
+        # offsets aren't part of RadioState.freq_hz, so clarifier tuning never
+        # wipes. Set from app state; persisted via on_change_sp_qsy_wipe.
+        self._sp_qsy_wipe = False
+        self._sp_qsy_wipe_action = None
+        self.on_change_sp_qsy_wipe: Callable[[bool], None] | None = None
+        self._sp_wipe_anchor: int | None = None  # dial freq this entry started on
         #: When set, the log table is filtered to this callsign (every QSO the
         #: network has logged with it) — driven by a dupe on the call field.
         self._call_filter = ""
@@ -936,6 +947,7 @@ class MainWindow(QMainWindow):
             self._style_mode_buttons()  # re-light it if its button was clicked again
             return
         self._run = run
+        self._sp_wipe_anchor = None  # re-anchor on the next radio poll
         if not run:
             self._stop_autocq()  # Auto-CQ only makes sense in Run mode
         self._update_fkey_bar()
@@ -963,6 +975,24 @@ class MainWindow(QMainWindow):
         self._esm_send_on_query = bool(on)
         if self._esm_send_on_query_action is not None:
             self._esm_send_on_query_action.setChecked(self._esm_send_on_query)
+
+    def set_sp_qsy_wipe(self, on: bool) -> None:
+        """Apply the persisted S&P QSY-wipe setting (no save callback fired)."""
+        self._sp_qsy_wipe = bool(on)
+        self._sp_wipe_anchor = None
+        if self._sp_qsy_wipe_action is not None:
+            self._sp_qsy_wipe_action.blockSignals(True)
+            self._sp_qsy_wipe_action.setChecked(self._sp_qsy_wipe)
+            self._sp_qsy_wipe_action.blockSignals(False)
+
+    def _set_sp_qsy_wipe(self, on: bool) -> None:
+        self._sp_qsy_wipe = bool(on)
+        self._sp_wipe_anchor = None
+        if self.on_change_sp_qsy_wipe is not None:
+            self.on_change_sp_qsy_wipe(self._sp_qsy_wipe)
+        self.statusBar().showMessage(
+            f"S&P wipe on QSY {'on' if self._sp_qsy_wipe else 'off'}", 2000
+        )
 
     def _set_esm_send_on_query(self, on: bool) -> None:
         self._esm_send_on_query = bool(on)
@@ -1879,6 +1909,15 @@ class MainWindow(QMainWindow):
         )
         run_action.setShortcut(QKeySequence(sc.TOGGLE_RUN))
         run_action.setStatusTip("Switch between Run (calling CQ) and Search & Pounce")
+        sp_wipe = macros_menu.addAction(f"S&P — Wipe entry on QSY (>{SP_QSY_WIPE_HZ} Hz)")
+        sp_wipe.setCheckable(True)
+        sp_wipe.setChecked(self._sp_qsy_wipe)
+        sp_wipe.setStatusTip(
+            f"In S&P, clear the call/exchange fields when the radio's transmit frequency "
+            f"moves more than {SP_QSY_WIPE_HZ} Hz (RIT doesn't count)"
+        )
+        sp_wipe.toggled.connect(self._set_sp_qsy_wipe)
+        self._sp_qsy_wipe_action = sp_wipe
         esm_action = macros_menu.addAction("ESM — Enter sends messages")
         esm_action.setCheckable(True)
         esm_action.setShortcut(QKeySequence(sc.TOGGLE_ESM))
@@ -2803,9 +2842,34 @@ class MainWindow(QMainWindow):
         if mode_idx >= 0:
             self._mode.setCurrentIndex(mode_idx)
         self._maybe_follow_radio_wpm(state)
+        self._maybe_wipe_on_qsy(state)  # before the dupe hint, which may pre-fill
         self._maybe_warn_worked_here(state)
         self._refresh_indicators()  # updates dupe/mult badges + the freq readout
         self._update_radio_label()  # model/nickname may have just arrived
+
+    def _entry_has_text(self) -> bool:
+        if self._call.text().strip():
+            return True
+        if any(edit.text().strip() for edit in self._exchange_edits.values()):
+            return True
+        return self._comment is not None and bool(self._comment.text().strip())
+
+    def _maybe_wipe_on_qsy(self, state: RadioState) -> None:
+        """S&P option: wipe the entry fields once the dial (TX) frequency has moved
+        more than SP_QSY_WIPE_HZ from where this entry began — the station you
+        were working is behind you. The anchor follows the dial while the entry is
+        empty, so slow tuning between stations never builds up a false QSY."""
+        freq = state.freq_hz
+        if not self._sp_qsy_wipe or self._run or freq <= 0:
+            self._sp_wipe_anchor = None
+            return
+        if self._sp_wipe_anchor is None or not self._entry_has_text():
+            self._sp_wipe_anchor = freq
+            return
+        if abs(freq - self._sp_wipe_anchor) > SP_QSY_WIPE_HZ:
+            self._sp_wipe_anchor = freq
+            self._wipe_entry()
+            self.statusBar().showMessage("QSY — entry wiped", 1500)
 
     def _maybe_follow_radio_wpm(self, state: RadioState) -> None:
         """Sync mode: adopt a keyer-speed change made on the radio into the logger
