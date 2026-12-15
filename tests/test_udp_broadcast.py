@@ -355,3 +355,123 @@ def test_broadcast_and_file_export_declare_the_same_format_and_program():
     payload = build_payload("<CALL:4>W1AW<EOR>")
     assert f"<adif_ver:5>{FILE_ADIF_VERSION}" in payload
     assert "<programid:9>PartyHams" in payload
+
+
+# --------------------------------------------------------------------------- #
+# manual re-sends: the edit dialog's Send UDP and the settings' Send all QSOs
+# --------------------------------------------------------------------------- #
+def _receiver(timeout: float = 3.0):
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.bind(("127.0.0.1", 0))
+    sock.settimeout(timeout)
+    return sock, sock.getsockname()[1]
+
+
+def _drain(sock) -> list[str]:
+    """Every datagram waiting on ``sock``, decoded past the 26-byte header."""
+    out = []
+    try:
+        while True:
+            data, _ = sock.recvfrom(65535)
+            out.append(data[26:].decode("utf-8"))
+    except TimeoutError:
+        return out
+
+
+def test_send_many_sends_each_record_and_counts():
+    sock, port = _receiver(0.5)
+    sender = LogBroadcaster(True, "127.0.0.1", port)
+    assert sender.send_many(["<CALL:4>W1AW<EOR>", "<CALL:4>K1AB<EOR>"]) == (2, 0)
+    payloads = _drain(sock)
+    sock.close()
+    assert len(payloads) == 2
+    assert "<CALL:4>W1AW" in payloads[0] and "<CALL:4>K1AB" in payloads[1]
+
+
+def test_send_many_is_a_no_op_while_disabled():
+    assert LogBroadcaster(False).send_many(["<CALL:4>W1AW<EOR>"]) == (0, 0)
+
+
+def test_send_many_reports_failures_without_stopping():
+    sender = LogBroadcaster(True, "127.0.0.1", 2237)
+    huge = "<COMMENT:70000>" + "x" * 70_000 + "<EOR>"
+    sock, port = _receiver(0.5)
+    sender.port = port
+    assert sender.send_many([huge, "<CALL:4>W1AW<EOR>"]) == (1, 1)
+    assert sender.last_error and "too large" in sender.last_error
+    assert len(_drain(sock)) == 1
+    sock.close()
+
+
+def _logged(w, *calls):
+    for call in calls:
+        w._call.setText(call)
+        w._try_log()
+
+
+def test_edit_dialog_send_udp_resends_the_logged_qso(tmp_path):
+    from partyhams.ui.qso_dialog import QsoEditDialog
+
+    w = window(general_session(tmp_path))
+    _logged(w, "W1AW")  # logged while broadcast is off: nothing sent yet
+    sock, port = _receiver()
+    w.set_udp_log(True, "127.0.0.1", port)
+    qso = w.session.recent(1)[0]
+    dialog = QsoEditDialog(
+        w.session, qso, w, on_send_udp=lambda: w._udp_send_qso(qso), udp_enabled=True
+    )
+    assert dialog._send_udp.isEnabled()
+    dialog._send_udp.click()
+    data, _ = sock.recvfrom(65535)
+    sock.close()
+    assert "<CALL:4>W1AW" in data[26:].decode("utf-8")
+    assert "Sent W1AW" in dialog._udp_status.text()
+
+
+def test_edit_dialog_send_udp_disabled_while_broadcast_off(tmp_path):
+    from partyhams.ui.qso_dialog import QsoEditDialog
+
+    w = window(general_session(tmp_path))
+    _logged(w, "W1AW")
+    qso = w.session.recent(1)[0]
+    dialog = QsoEditDialog(
+        w.session, qso, w, on_send_udp=lambda: w._udp_send_qso(qso), udp_enabled=False
+    )
+    assert not dialog._send_udp.isEnabled()
+    assert "turn it on" in w._udp_send_qso(qso)  # and the action itself refuses
+
+
+def test_send_all_qsos_sends_the_whole_log(tmp_path):
+    from partyhams.ui.udp_log_dialog import UdpLogDialog
+
+    w = window(general_session(tmp_path))
+    _logged(w, "W1AW", "K1AB", "N0CALL")
+    sock, port = _receiver(0.5)
+    dialog = UdpLogDialog(True, "127.0.0.1", port, on_send_all=w._udp_send_all)
+    dialog._send_all.click()
+    payloads = _drain(sock)
+    sock.close()
+    assert len(payloads) == 3
+    assert [p for p in payloads if "<CALL:4>K1AB" in p]
+    assert "Sent 3 of 3" in dialog._send_status.text()
+    assert w._udp_log.enabled is False  # live settings untouched until OK
+
+
+def test_send_all_qsos_only_while_broadcast_is_on(tmp_path):
+    from partyhams.ui.udp_log_dialog import UdpLogDialog
+
+    calls = []
+    dialog = UdpLogDialog(
+        False, "127.0.0.1", 2237, on_send_all=lambda h, p: calls.append((h, p)) or "ok"
+    )
+    assert not dialog._send_all.isEnabled()
+    dialog._send_all_clicked()
+    assert calls == []
+    dialog._enabled.setChecked(True)
+    assert dialog._send_all.isEnabled()
+    dialog._host.setText("")  # invalid address: refused, error shown
+    dialog._send_all_clicked()
+    assert calls == [] and not dialog._error.isHidden()
+    dialog._host.setText("127.0.0.1")
+    dialog._send_all_clicked()
+    assert calls == [("127.0.0.1", 2237)]

@@ -18,6 +18,7 @@ and stored in the app-wide settings, not in any one log.
 from __future__ import annotations
 
 import socket
+from collections.abc import Iterable
 
 from partyhams.export.adif import ADIF_VERSION
 from partyhams.wsjtx.protocol import encode_logged_adif
@@ -117,6 +118,26 @@ class LogBroadcaster:
             self.last_error = f"UDP broadcast: record too large ({len(data)} bytes)"
             return False
         return self._sendto(data)
+
+    def send_many(self, adif_records: Iterable[str]) -> tuple[int, int]:
+        """Broadcast several records in order (e.g. a whole log). Returns
+        ``(sent, failed)``; :attr:`last_error` keeps the most recent failure.
+
+        A no-op ``(0, 0)`` when disabled. A failure on one record doesn't stop
+        the rest — one oversized record shouldn't cost the others.
+        """
+        if not self.enabled:
+            return 0, 0
+        sent = failed = 0
+        error: str | None = None
+        for record in adif_records:
+            if self.send(record):
+                sent += 1
+            else:
+                failed += 1
+                error = self.last_error
+        self.last_error = error
+        return sent, failed
 
     def _sendto(self, data: bytes) -> bool:
         sock = None
