@@ -22,18 +22,23 @@ from partyhams.radio.civ_protocol import (
     CMD_PTT,
     CMD_READ_FREQ,
     CMD_READ_MODE,
+    CMD_RIT,
     CMD_SEND_CW,
     CMD_SET_FREQ,
     CMD_SET_MODE,
     KEY_SPEED_MAX_WPM,
     KEY_SPEED_MIN_WPM,
     SUB_KEYER_SPEED,
+    SUB_RIT_FREQ,
+    SUB_RIT_ON,
     bcd_to_freq,
     civ_to_mode,
+    civ_to_rit,
     cw_chunks,
     freq_to_bcd,
     level_to_wpm,
     mode_to_civ,
+    rit_to_civ,
     wpm_to_level,
 )
 
@@ -51,6 +56,8 @@ class CivRadio(Radio):
     # that won't answer 14 0C doesn't add a timeout to every poll.
     _wpm_misses = 0
     _WPM_MISS_LIMIT = 3
+    # Same idea for the RIT offset read (21 00).
+    _rit_misses = 0
 
     @property
     def capabilities(self) -> Capability:
@@ -82,7 +89,9 @@ class CivRadio(Radio):
             raise OSError("no response from radio")
         freq = bcd_to_freq(freq_payload[1:6]) if freq_payload and len(freq_payload) >= 6 else 0
         mode = civ_to_mode(mode_payload[1]) if mode_payload and len(mode_payload) >= 2 else Mode.USB
-        return RadioState(freq_hz=freq, mode=mode, wpm=await self._poll_wpm())
+        wpm = await self._poll_wpm()
+        await self._poll_rit()
+        return RadioState(freq_hz=freq, mode=mode, wpm=wpm)
 
     async def _poll_wpm(self) -> int | None:
         if self._wpm_misses >= self._WPM_MISS_LIMIT:
@@ -137,6 +146,27 @@ class CivRadio(Radio):
         self._wpm_misses = 0
         return level_to_wpm(reply[2:4])
 
+    async def read_rit(self) -> int | None:
+        """The rig's RIT offset in Hz (``21 00``), or None if it doesn't answer."""
+        reply = await self._transact(bytes([CMD_RIT, SUB_RIT_FREQ]), response_cmd=CMD_RIT)
+        if reply is None or len(reply) < 5 or reply[1] != SUB_RIT_FREQ:
+            return None
+        return civ_to_rit(reply[2:5])
+
+    async def _poll_rit(self) -> None:
+        # Keep the cached offset in step with the rig's own RIT knob, so the next
+        # arrow-key step starts from what the operator actually hears.
+        if self._rit_misses >= self._WPM_MISS_LIMIT:
+            return
+        hz = await self.read_rit()
+        self._rit_misses = 0 if hz is not None else self._rit_misses + 1
+        self._sync_rit(hz)
+
+    async def set_rit(self, offset_hz: int) -> None:
+        # Fire-and-forget like set_wpm: arrow-key auto-repeat sends a burst, and
+        # waiting on each ACK would stall the poll loop behind the lock.
+        await self._transact(bytes([CMD_RIT, SUB_RIT_FREQ]) + rit_to_civ(offset_hz), expect=False)
+        await self._transact(bytes([CMD_RIT, SUB_RIT_ON, 0x01]), expect=False)
 
     async def stop_tx(self) -> None:
         # 0x17 0xFF cancels CW; then drop PTT — best effort. Bump the generation first

@@ -30,6 +30,8 @@ class FakeFlex:
                 "RF_frequency": "14.074000",
                 "mode": "USB",
                 "rxant": "ANT1",
+                "rit_on": "0",
+                "rit_freq": "0",
             }
         }
         self.radio_status: dict[str, str] = {"model": "FLEX-6500", "callsign": "W7ABC"}
@@ -37,6 +39,9 @@ class FakeFlex:
         self.cwx_sent: list[str] = []  # decoded CW text we were asked to send
         self.cw_wpm: str | None = None
         self.cwx_cleared = False
+        # A real Flex (verified on a FLEX-6000 series radio) sends a slice change's
+        # status to every OTHER client, never back to the one whose command made it.
+        self.echo_to_sender = False
         self._server: asyncio.AbstractServer | None = None
         self._writers: set[asyncio.StreamWriter] = set()
 
@@ -89,14 +94,14 @@ class FakeFlex:
         elif tokens[:2] == ["slice", "tune"]:
             idx = int(tokens[2])
             self.slices[idx]["RF_frequency"] = tokens[3]
-            self._push_slice(idx, writer)
+            self._broadcast_slice(idx, writer)
         elif tokens[:2] == ["slice", "set"]:
             idx = int(tokens[2])
             for tok in tokens[3:]:
                 if "=" in tok:
                     key, _, value = tok.partition("=")
                     self.slices[idx][key] = value
-            self._push_slice(idx, writer)
+            self._broadcast_slice(idx, writer)
         elif tokens[:2] == ["cwx", "send"]:
             payload = cmd.split(" ", 2)[2] if len(tokens) >= 3 else ""
             self.cwx_sent.append(payload.replace("\x7f", " "))  # decode 0x7F -> space
@@ -106,6 +111,11 @@ class FakeFlex:
             self.cwx_cleared = True
         # Acknowledge the command (0 == success).
         writer.write(f"R{seq}|0|\n".encode())
+
+    def _broadcast_slice(self, idx: int, sender: asyncio.StreamWriter) -> None:
+        for writer in list(self._writers):
+            if writer is not sender or self.echo_to_sender:
+                self._push_slice(idx, writer)
 
     def _push_slice(self, idx: int, writer: asyncio.StreamWriter) -> None:
         self._push(f"slice {idx} {self._kv(self.slices[idx])}", writer)

@@ -353,3 +353,62 @@ def test_port_opens_locked(monkeypatch):
     monkeypatch.setattr(serial, "Serial", RecordingSerial)
     icom_civ.IcomCIV("/dev/fake")._open()
     assert seen == {"exclusive": True}
+
+
+# --- RIT ------------------------------------------------------------------ #
+@pytest.mark.parametrize(
+    ("hz", "data"),
+    [
+        (0, b"\x00\x00\x00"),
+        (150, b"\x50\x01\x00"),
+        (-150, b"\x50\x01\x01"),
+        (9999, b"\x99\x99\x00"),
+    ],
+)
+def test_rit_encoding_round_trips(hz, data):
+    from partyhams.radio.civ_protocol import civ_to_rit, rit_to_civ
+
+    assert rit_to_civ(hz) == data
+    assert civ_to_rit(data) == hz
+
+
+def test_rit_encoding_clamps_and_rejects_garbage():
+    from partyhams.radio.civ_protocol import civ_to_rit, rit_to_civ
+
+    assert rit_to_civ(12_345) == b"\x99\x99\x00"
+    assert rit_to_civ(-12_345) == b"\x99\x99\x01"
+    assert civ_to_rit(b"\xaa\x00\x00") is None  # not BCD
+    assert civ_to_rit(b"\x00") is None
+
+
+async def test_icom_rit_steps_turns_on_and_clears():
+    from partyhams.radio.base import Capability
+
+    fake = FakeCivSerial()
+    radio = IcomCIV("/dev/fake", serial_factory=lambda: fake)
+    await radio.connect()
+    assert radio.supports(Capability.RIT_XIT)
+
+    assert await radio.adjust_rit(10) == 10
+    assert await radio.adjust_rit(10) == 20
+    assert await radio.adjust_rit(-50) == -30
+    await radio.read_state()  # drain fire-and-forget ACKs; rig now reports -30
+    assert fake.rit == b"\x30\x00\x01" and fake.rit_on == 1
+    assert await radio.read_rit() == -30
+
+    await radio.clear_rit()
+    await radio.read_state()
+    assert fake.rit == b"\x00\x00\x00"
+    assert radio.rit_hz == 0
+    await radio.disconnect()
+
+
+async def test_icom_rit_follows_the_rig_knob():
+    fake = FakeCivSerial()
+    radio = IcomCIV("/dev/fake", serial_factory=lambda: fake)
+    await radio.connect()
+    fake.rit = b"\x00\x02\x00"  # operator turns the RIT knob to +200 Hz
+    await radio.read_state()
+    assert radio.rit_hz == 200
+    assert await radio.adjust_rit(10) == 210  # the next step starts from the rig's value
+    await radio.disconnect()

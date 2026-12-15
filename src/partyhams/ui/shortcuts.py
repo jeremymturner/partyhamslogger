@@ -27,7 +27,8 @@ OPEN_LOG = "Ctrl+Shift+O"
 SET_OPERATOR = "Ctrl+O"
 EXPORT_ADIF = "Ctrl+E"
 EXPORT_CABRILLO = "Ctrl+Shift+E"
-SELECT_RADIO = "Ctrl+R"
+SELECT_RADIO = "Ctrl+Shift+R"
+CLEAR_RIT = "Ctrl+R"  # reset the receiver's RIT offset to zero
 EDIT_MACROS = "Ctrl+M"
 TOGGLE_ESM = "Ctrl+Shift+M"
 TOGGLE_RUN = "Alt+U"  # N1MM's Run / S&P toggle
@@ -59,7 +60,8 @@ OPERATING: list[tuple[str, str]] = [
     ("Ctrl+Alt+Enter", "Log even if the exchange is missing or invalid"),
     ("Ins or ;", "Send his call + exchange (F5 + F2)"),
     ("'", "Send TU (F3) and log"),
-    ("↑ / ↓", "Raise / lower the CW keyer speed (WPM)"),
+    ("↑ / ↓", "RIT, tune, or CW speed — set per Run / S&P in Macros → Up/Down Arrow Keys"),
+    ("Ctrl+R", "Reset RIT to zero"),
     ("Esc", "Emergency stop transmitting"),
 ]
 
