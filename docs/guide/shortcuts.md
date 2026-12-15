@@ -61,3 +61,10 @@ on a manual or Hamlib radio), the arrows change the CW speed instead. The live C
 keyboard always uses `↑` / `↓` for its own speed. With **S&P — Wipe entry on QSY**
 on, tuning with the arrow keys never wipes the entry: it's treated as zero-beating
 the station you're working.
+
+**(S&P) Reset RIT to zero when freq changes more than: [ 75 ] Hz** — when S&P's
+arrows are set to **Step RIT**, tick this to zero the radio's RIT once the dial
+moves on to another station: more than the number of hertz you enter (default 75)
+from where the RIT was set. Small dial nudges within that keep the offset; the RIT
+itself never counts as a frequency change. The checkbox and the threshold are saved
+with your other preferences.

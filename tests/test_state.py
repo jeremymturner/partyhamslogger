@@ -178,3 +178,25 @@ def test_arrow_key_settings_round_trip_and_bad_values(tmp_path):
     assert (loaded.arrow_run, loaded.arrow_sp) == (arrow_keys.DEFAULT_RUN, arrow_keys.DEFAULT_SP)
     assert loaded.arrow_rit_step_hz == arrow_keys.DEFAULT_RIT_STEP_HZ
     assert loaded.arrow_tune_step_hz == arrow_keys.DEFAULT_TUNE_STEP_HZ
+
+
+def test_arrow_sp_rit_reset_round_trip_and_bad_values(tmp_path):
+    import json
+
+    from partyhams.app import arrow_keys
+
+    path = tmp_path / "state.json"
+    defaults = AppState()
+    assert defaults.arrow_sp_rit_reset is False
+    assert defaults.arrow_sp_rit_reset_hz == arrow_keys.DEFAULT_SP_RIT_RESET_HZ == 75
+    save_state(AppState(arrow_sp_rit_reset=True, arrow_sp_rit_reset_hz=150), path)
+    loaded = load_state(path)
+    assert (loaded.arrow_sp_rit_reset, loaded.arrow_sp_rit_reset_hz) == (True, 150)
+
+    for bad in ("75", 0, 99_999, True, None):
+        data = json.loads(path.read_text())
+        data.update(arrow_sp_rit_reset="yes", arrow_sp_rit_reset_hz=bad)
+        path.write_text(json.dumps(data))
+        loaded = load_state(path)
+        assert loaded.arrow_sp_rit_reset is False
+        assert loaded.arrow_sp_rit_reset_hz == 75

@@ -264,6 +264,9 @@ class MainWindow(QMainWindow):
         self._tune_target: int | None = None
         self._tune_inflight = 0
         self._arrow_tuned_at = float("-inf")  # monotonic time of the last arrow-key tune
+        # S&P RIT reset: the dial frequency the current RIT offset was set on. Follows
+        # the dial while RIT is zero; a move beyond sp_rit_reset_hz zeroes the RIT.
+        self._rit_reset_anchor: int | None = None
         #: When set, the log table is filtered to this callsign (every QSO the
         #: network has logged with it) — driven by a dupe on the call field.
         self._call_filter = ""
@@ -973,6 +976,7 @@ class MainWindow(QMainWindow):
             return
         self._run = run
         self._sp_wipe_anchor = None  # re-anchor on the next radio poll
+        self._rit_reset_anchor = None
         if not run:
             self._stop_autocq()  # Auto-CQ only makes sense in Run mode
         self._update_fkey_bar()
@@ -1063,6 +1067,7 @@ class MainWindow(QMainWindow):
     def set_arrow_keys(self, settings: ArrowKeySettings) -> None:
         """Apply the persisted arrow-key settings (no save callback fired)."""
         self._arrow_keys = settings
+        self._rit_reset_anchor = None
 
     def _edit_arrow_keys(self) -> None:
         from partyhams.ui.arrow_keys_dialog import ArrowKeysDialog
@@ -1071,6 +1076,7 @@ class MainWindow(QMainWindow):
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         self._arrow_keys = dialog.settings()
+        self._rit_reset_anchor = None
         if self.on_change_arrow_keys is not None:
             self.on_change_arrow_keys(self._arrow_keys)
         self.statusBar().showMessage(
@@ -3001,6 +3007,7 @@ class MainWindow(QMainWindow):
             self._mode.setCurrentIndex(mode_idx)
         self._maybe_follow_radio_wpm(state)
         self._maybe_wipe_on_qsy(state)  # before the dupe hint, which may pre-fill
+        self._maybe_reset_rit_on_qsy(state)
         self._maybe_warn_worked_here(state)
         self._refresh_indicators()  # updates dupe/mult badges + the freq readout
         self._update_radio_label()  # model/nickname may have just arrived
@@ -3033,6 +3040,29 @@ class MainWindow(QMainWindow):
             self._sp_wipe_anchor = freq
             self._wipe_entry()
             self.statusBar().showMessage("QSY — entry wiped", 1500)
+
+    def _maybe_reset_rit_on_qsy(self, state: RadioState) -> None:
+        """S&P with ↑/↓ on RIT (Macros → Up/Down Arrow Keys…, "Reset RIT to zero on
+        frequency change"): zero the radio's RIT once the dial (TX) frequency has
+        moved more than ``sp_rit_reset_hz`` from where the offset was set — that
+        RIT was for the station behind you. The anchor follows the dial while RIT
+        is already zero, so tuning around with RIT off never builds up a false move.
+        RIT offsets aren't part of ``freq_hz``, so stepping RIT never triggers it."""
+        settings = self._arrow_keys
+        freq = state.freq_hz
+        active = not self._run and settings.sp_rit_reset and settings.sp == arrow_keys.RIT
+        radio = self._rit_radio() if active else None
+        if radio is None or freq <= 0:
+            self._rit_reset_anchor = None
+            return
+        if self._rit_reset_anchor is None or radio.rit_hz == 0:
+            self._rit_reset_anchor = freq
+            return
+        if abs(freq - self._rit_reset_anchor) <= settings.sp_rit_reset_hz:
+            return
+        self._rit_reset_anchor = freq
+        if self._loop is not None and self._loop.is_running():
+            self._loop.create_task(self._do_rit(radio, None))
 
     def _maybe_follow_radio_wpm(self, state: RadioState) -> None:
         """Sync mode: adopt a keyer-speed change made on the radio into the logger

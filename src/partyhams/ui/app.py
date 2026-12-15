@@ -358,6 +358,8 @@ def run() -> int:
                     sp=state.arrow_sp,
                     rit_step_hz=state.arrow_rit_step_hz,
                     tune_step_hz=state.arrow_tune_step_hz,
+                    sp_rit_reset=state.arrow_sp_rit_reset,
+                    sp_rit_reset_hz=state.arrow_sp_rit_reset_hz,
                 )
             )
             window.show()
@@ -534,6 +536,8 @@ def run() -> int:
         state.arrow_sp = settings.sp
         state.arrow_rit_step_hz = settings.rit_step_hz
         state.arrow_tune_step_hz = settings.tune_step_hz
+        state.arrow_sp_rit_reset = settings.sp_rit_reset
+        state.arrow_sp_rit_reset_hz = settings.sp_rit_reset_hz
         save_state(state)
 
     def _change_sp_qsy_wipe(on: bool) -> None:
