@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import time
 from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
@@ -39,6 +40,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from partyhams.app import arrow_keys
+from partyhams.app.arrow_keys import ArrowKeySettings
 from partyhams.app.banter import BANTER_COOLDOWN_MIN, StationSnapshot, choose_message
 from partyhams.app.macros import (
     CW_SPEED_LABELS,
@@ -133,6 +136,9 @@ def _format_tx_status(word: str, key: int, label: str, text: str) -> str:
 #: Allowed Auto-CQ repeat intervals (seconds) and the clamp bounds.
 #: S&P QSY wipe threshold: a dial (TX) move beyond this clears the entry fields.
 SP_QSY_WIPE_HZ = 20
+#: After an arrow-key tune, radio polls this long are treated as that tune
+#: landing (not a QSY) by the S&P wipe.
+ARROW_TUNE_GRACE_S = 1.5
 
 AUTOCQ_INTERVALS = (5, 8, 10, 15, 20, 30)
 AUTOCQ_MIN = 5
@@ -248,6 +254,16 @@ class MainWindow(QMainWindow):
         self._sp_qsy_wipe_action = None
         self.on_change_sp_qsy_wipe: Callable[[bool], None] | None = None
         self._sp_wipe_anchor: int | None = None  # dial freq this entry started on
+        # Up/Down arrow keys in the entry fields (Macros → Up/Down Arrow Keys…):
+        # RIT, tuning, CW speed or nothing, chosen separately for Run and S&P.
+        self._arrow_keys = ArrowKeySettings()
+        #: Set by the app: on_change_arrow_keys(settings) persists them.
+        self.on_change_arrow_keys: Callable[[ArrowKeySettings], None] | None = None
+        # Arrow-key tuning steps from this target (set before any await) until the
+        # next radio poll, so key auto-repeat never loses a step.
+        self._tune_target: int | None = None
+        self._tune_inflight = 0
+        self._arrow_tuned_at = float("-inf")  # monotonic time of the last arrow-key tune
         #: When set, the log table is filtered to this callsign (every QSO the
         #: network has logged with it) — driven by a dupe on the call field.
         self._call_filter = ""
@@ -1039,7 +1055,85 @@ class MainWindow(QMainWindow):
         radio = self._rit_radio()
         if radio is None or self._loop is None or not self._loop.is_running():
             return
-        self._loop.create_task(self._do_rit(radio, steps * sc.RIT_STEP_HZ))
+        self._loop.create_task(self._do_rit(radio, steps * self._arrow_keys.rit_step_hz))
+
+    # ------------------------------------------------------------------ #
+    # Up/Down arrow keys in the entry fields (configurable per Run / S&P)
+    # ------------------------------------------------------------------ #
+    def set_arrow_keys(self, settings: ArrowKeySettings) -> None:
+        """Apply the persisted arrow-key settings (no save callback fired)."""
+        self._arrow_keys = settings
+
+    def _edit_arrow_keys(self) -> None:
+        from partyhams.ui.arrow_keys_dialog import ArrowKeysDialog
+
+        dialog = ArrowKeysDialog(self._arrow_keys, self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        self._arrow_keys = dialog.settings()
+        if self.on_change_arrow_keys is not None:
+            self.on_change_arrow_keys(self._arrow_keys)
+        self.statusBar().showMessage(
+            f"↑/↓: Run — {arrow_keys.ACTIONS[self._arrow_keys.run]}; "
+            f"S&P — {arrow_keys.ACTIONS[self._arrow_keys.sp]}",
+            3000,
+        )
+
+    def _arrow_action(self) -> str:
+        """The arrow-key action for the current mode, falling back to the CW speed
+        when the radio can't do RIT or tuning."""
+        action = self._arrow_keys.action(self._run)
+        if action == arrow_keys.RIT and self._rit_radio() is None:
+            return arrow_keys.WPM
+        if action == arrow_keys.TUNE and self._tune_radio() is None:
+            return arrow_keys.WPM
+        return action
+
+    def _arrow_key(self, delta: int) -> bool:
+        """Handle ↑ (+1) / ↓ (-1) in an entry field. True if the key was used."""
+        action = self._arrow_action()
+        if action == arrow_keys.RIT:
+            self._bump_rit(delta)
+        elif action == arrow_keys.TUNE:
+            self._bump_tune(delta)
+        elif action == arrow_keys.WPM:
+            self._bump_wpm(delta)
+        else:
+            return False
+        return True
+
+    def _tune_radio(self):  # noqa: ANN202 - a Radio or None
+        """The connected radio iff it can set its frequency and we know where it is."""
+        radio = self._poller.radio if self._poller is not None else None
+        if radio is None or not radio.supports(Capability.FREQUENCY):
+            return None
+        if not self._radio_freq:
+            return None
+        return radio
+
+    def _bump_tune(self, steps: int) -> None:
+        radio = self._tune_radio()
+        if radio is None or self._loop is None or not self._loop.is_running():
+            return
+        # Step from our last target until a radio poll has caught up with it.
+        base = self._tune_target if self._tune_target is not None else self._radio_freq
+        target = base + steps * self._arrow_keys.tune_step_hz
+        if target <= 0:
+            return
+        self._tune_target = target
+        self._arrow_tuned_at = time.monotonic()
+        self._tune_inflight += 1
+        self._loop.create_task(self._do_tune(radio, target))
+
+    async def _do_tune(self, radio, freq_hz: int) -> None:
+        try:
+            await radio.set_frequency(freq_hz)
+            self.statusBar().showMessage(f"Tuned to {freq_hz / 1000:,.2f} kHz", 1500)
+        except Exception as exc:  # noqa: BLE001 - a tuning nudge must never crash
+            self.statusBar().showMessage(f"Tune failed: {exc}", 3000)
+        finally:
+            self._tune_inflight -= 1
+            self._arrow_tuned_at = time.monotonic()
 
     def _clear_rit(self) -> None:
         radio = self._rit_radio()
@@ -1677,19 +1771,15 @@ class MainWindow(QMainWindow):
                     self._send_tu_and_log()
                     return True
         # Up/Down (single-line edits don't use vertical arrows, so nothing is
-        # shadowed): in the call field they step the receiver's RIT when the radio
-        # can; elsewhere in the entry fields they nudge the macro CW speed, and in
-        # the live CW keyboard that field's own keyboard speed.
+        # shadowed): in the entry fields they do what Macros → Up/Down Arrow Keys
+        # says for the current Run / S&P mode; in the live CW keyboard they nudge
+        # that field's own keyboard speed.
         if event.type() == QEvent.Type.KeyPress:
             delta = (
                 +1 if event.key() == Qt.Key.Key_Up else -1 if event.key() == Qt.Key.Key_Down else 0
             )
-            if delta and obj is self._call and self._rit_radio() is not None:
-                self._bump_rit(delta)
-                return True
             if delta and obj in self._entry_fields:
-                self._bump_wpm(delta)
-                return True
+                return self._arrow_key(delta)
             if delta and obj is self._cw_keyboard:
                 self._bump_kbd_wpm(delta)
                 return True
@@ -1980,6 +2070,10 @@ class MainWindow(QMainWindow):
         )
         sp_wipe.toggled.connect(self._set_sp_qsy_wipe)
         self._sp_qsy_wipe_action = sp_wipe
+        macros_menu.addAction("Up/Down Arrow Keys…", self._edit_arrow_keys).setStatusTip(
+            "Choose what ↑/↓ do in the entry fields in Run and in S&P: RIT, tuning, "
+            "CW speed, or nothing"
+        )
         esm_action = macros_menu.addAction("ESM — Enter sends messages")
         esm_action.setCheckable(True)
         esm_action.setShortcut(QKeySequence(sc.TOGGLE_ESM))
@@ -2893,6 +2987,8 @@ class MainWindow(QMainWindow):
 
     def _apply_radio_state(self, state: RadioState) -> None:
         self._radio_freq = state.freq_hz
+        if not self._tune_inflight:
+            self._tune_target = None  # the poll now shows where our arrow tune landed
         self._radio_mode = state.mode
         # Mirror onto the (disabled) combos for a familiar display.
         band = band_for_freq(state.freq_hz)
@@ -2926,6 +3022,11 @@ class MainWindow(QMainWindow):
             self._sp_wipe_anchor = None
             return
         if self._sp_wipe_anchor is None or not self._entry_has_text():
+            self._sp_wipe_anchor = freq
+            return
+        if self._tune_inflight or time.monotonic() - self._arrow_tuned_at < ARROW_TUNE_GRACE_S:
+            # Arrow-key tuning is zero-beating the station being worked, not a QSY:
+            # carry the anchor along instead of wiping.
             self._sp_wipe_anchor = freq
             return
         if abs(freq - self._sp_wipe_anchor) > SP_QSY_WIPE_HZ:

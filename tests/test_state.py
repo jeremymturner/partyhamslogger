@@ -153,3 +153,28 @@ def test_esm_enabled_round_trip(tmp_path):
     assert load_state(path).esm_enabled is False  # default off, as before
     save_state(AppState(esm_enabled=True), path)
     assert load_state(path).esm_enabled is True
+
+
+def test_arrow_key_settings_round_trip_and_bad_values(tmp_path):
+    import json
+
+    from partyhams.app import arrow_keys
+
+    path = tmp_path / "state.json"
+    defaults = load_state(path)
+    assert (defaults.arrow_run, defaults.arrow_sp) == (arrow_keys.RIT, arrow_keys.TUNE)
+
+    state = AppState(arrow_run="wpm", arrow_sp="none", arrow_rit_step_hz=5, arrow_tune_step_hz=500)
+    save_state(state, path)
+    loaded = load_state(path)
+    assert (loaded.arrow_run, loaded.arrow_sp) == ("wpm", "none")
+    assert (loaded.arrow_rit_step_hz, loaded.arrow_tune_step_hz) == (5, 500)
+
+    # Hand-edited nonsense falls back to the defaults.
+    data = json.loads(path.read_text())
+    data.update(arrow_run="jump", arrow_sp=3, arrow_rit_step_hz=7, arrow_tune_step_hz="50")
+    path.write_text(json.dumps(data))
+    loaded = load_state(path)
+    assert (loaded.arrow_run, loaded.arrow_sp) == (arrow_keys.DEFAULT_RUN, arrow_keys.DEFAULT_SP)
+    assert loaded.arrow_rit_step_hz == arrow_keys.DEFAULT_RIT_STEP_HZ
+    assert loaded.arrow_tune_step_hz == arrow_keys.DEFAULT_TUNE_STEP_HZ

@@ -19,6 +19,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtWidgets import QApplication, QDialog
 
+from partyhams.app.arrow_keys import ArrowKeySettings
 from partyhams.app.locks import (
     acquire_log_lock,
     is_log_in_use,
@@ -350,6 +351,15 @@ def run() -> int:
             window.set_esm_send_on_query(state.esm_send_on_query)
             window.on_change_sp_qsy_wipe = _change_sp_qsy_wipe
             window.set_sp_qsy_wipe(state.sp_qsy_wipe)
+            window.on_change_arrow_keys = _change_arrow_keys
+            window.set_arrow_keys(
+                ArrowKeySettings(
+                    run=state.arrow_run,
+                    sp=state.arrow_sp,
+                    rit_step_hz=state.arrow_rit_step_hz,
+                    tune_step_hz=state.arrow_tune_step_hz,
+                )
+            )
             window.show()
             ctx["poller"] = await _start_poller(_poller_from_radio(state.radio), window)
             window.set_poller(ctx["poller"])
@@ -517,6 +527,13 @@ def run() -> int:
 
     def _change_esm_send_on_query(on: bool) -> None:
         state.esm_send_on_query = on
+        save_state(state)
+
+    def _change_arrow_keys(settings: ArrowKeySettings) -> None:
+        state.arrow_run = settings.run
+        state.arrow_sp = settings.sp
+        state.arrow_rit_step_hz = settings.rit_step_hz
+        state.arrow_tune_step_hz = settings.tune_step_hz
         save_state(state)
 
     def _change_sp_qsy_wipe(on: bool) -> None:

@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
+from partyhams.app import arrow_keys
+
 APP_DIR = Path.home() / ".partyhams"
 LOGS_DIR = APP_DIR / "logs"
 STATE_FILE = APP_DIR / "state.json"
@@ -77,6 +79,12 @@ class AppState:
     #: S&P: wipe the entry fields when the radio's dial (TX) frequency moves more
     #: than 20 Hz — RIT/XIT offsets don't count. Off by default.
     sp_qsy_wipe: bool = False
+    #: What Up/Down do in the entry fields, in Run and in S&P ("rit", "tune",
+    #: "wpm" or "none"), plus the RIT and tuning step sizes. See app/arrow_keys.py.
+    arrow_run: str = arrow_keys.DEFAULT_RUN
+    arrow_sp: str = arrow_keys.DEFAULT_SP
+    arrow_rit_step_hz: int = arrow_keys.DEFAULT_RIT_STEP_HZ
+    arrow_tune_step_hz: int = arrow_keys.DEFAULT_TUNE_STEP_HZ
     #: One-way UDP log broadcast (Logs → UDP Broadcast…). Announces each logged
     #: QSO as a WSJT-X-format ADIF datagram so other software on the LAN can pick
     #: it up. Unrelated to the peer-to-peer sync network, which is per-log.
@@ -132,6 +140,12 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         data = json.loads(path.read_text())
     except (OSError, ValueError):
         return AppState()
+    arrows = arrow_keys.ArrowKeySettings.from_values(
+        data.get("arrow_run"),
+        data.get("arrow_sp"),
+        data.get("arrow_rit_step_hz"),
+        data.get("arrow_tune_step_hz"),
+    )
     return AppState(
         current_log=data.get("current_log"),
         radio=data.get("radio"),
@@ -156,6 +170,10 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         esm_enabled=bool(data.get("esm_enabled", False)),
         esm_send_on_query=data.get("esm_send_on_query", False),
         sp_qsy_wipe=bool(data.get("sp_qsy_wipe", False)),
+        arrow_run=arrows.run,
+        arrow_sp=arrows.sp,
+        arrow_rit_step_hz=arrows.rit_step_hz,
+        arrow_tune_step_hz=arrows.tune_step_hz,
         udp_log_enabled=data.get("udp_log_enabled", False),
         udp_log_host=data.get("udp_log_host", "127.0.0.1"),
         udp_log_port=clamp_port(data.get("udp_log_port", 2237)),
@@ -191,6 +209,10 @@ def save_state(state: AppState, path: Path = STATE_FILE) -> None:
         "esm_enabled": state.esm_enabled,
         "esm_send_on_query": state.esm_send_on_query,
         "sp_qsy_wipe": state.sp_qsy_wipe,
+        "arrow_run": state.arrow_run,
+        "arrow_sp": state.arrow_sp,
+        "arrow_rit_step_hz": state.arrow_rit_step_hz,
+        "arrow_tune_step_hz": state.arrow_tune_step_hz,
         "udp_log_enabled": state.udp_log_enabled,
         "udp_log_host": state.udp_log_host,
         "udp_log_port": state.udp_log_port,

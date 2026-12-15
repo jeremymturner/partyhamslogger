@@ -32,9 +32,8 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | `Ctrl+Alt+Enter` (`⌘⌥↩`) | Log even if the exchange is missing or invalid |
 | `Ins` or `;` | Send his call + exchange (F5 + F2) and move to the exchange |
 | `'` | Send TU (F3) and log |
-| `↑` / `↓` in the call field | RIT up / down 10 Hz (Flex, Icom — hold to keep stepping) |
+| `↑` / `↓` in the entry fields | Step RIT, tune the radio, or change the CW speed — your choice for Run and for S&P (see below) |
 | `Ctrl+R` | Reset RIT to zero (on macOS both `⌘R` and `⌃R` work) |
-| `↑` / `↓` in other entry fields | Raise / lower the CW keyer speed (WPM) |
 | `Esc` | Emergency stop transmitting |
 | `Alt+U` (`⌥U`) | Toggle Run / Search & Pounce |
 | `Space` / `Tab` | Move between the call and exchange fields |
@@ -43,3 +42,22 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 
 - Shortcuts are fixed (not user-remappable in-app).
 - F-key behavior depends on the active macro bank — see [Macros & ESM](macros.md).
+
+## Up/Down arrow keys
+
+**Macros → Up/Down Arrow Keys…** chooses what `↑` / `↓` do in the call and
+exchange fields, separately for Run and for Search & Pounce:
+
+| Choice | What a press does |
+| --- | --- |
+| Step RIT | Moves the receiver's RIT by the RIT step (default 10 Hz). Flex and Icom. |
+| Tune the radio frequency | Moves the dial by the tuning step (default 50 Hz). Any radio the logger can tune. |
+| Change CW speed (WPM) | Raises / lowers the macro keyer speed by 1 WPM. |
+| Nothing | The arrow keys do nothing in the entry fields. |
+
+The defaults are **Step RIT** in Run and **Tune the radio frequency** in S&P. Hold
+the key to keep stepping. If the radio can't do the chosen action (for example RIT
+on a manual or Hamlib radio), the arrows change the CW speed instead. The live CW
+keyboard always uses `↑` / `↓` for its own speed. With **S&P — Wipe entry on QSY**
+on, tuning with the arrow keys never wipes the entry: it's treated as zero-beating
+the station you're working.

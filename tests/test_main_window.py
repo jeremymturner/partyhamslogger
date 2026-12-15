@@ -701,49 +701,153 @@ def test_up_down_arrows_change_wpm_from_entry_and_keyboard(monkeypatch):
     assert w._macros.cw_kbd_wpm == 15
 
 
-async def test_up_down_in_call_field_step_rit_and_ctrl_r_clears(monkeypatch):
+def _arrow_window(monkeypatch, freq_hz: int = 14_030_000):
+    """A window with a simulated (RIT- and tune-capable) radio on ``freq_hz``."""
     import asyncio
-
-    monkeypatch.setattr("partyhams.ui.main_window.save_macros", lambda *a, **k: None)
-    from PySide6.QtCore import QEvent, Qt
-    from PySide6.QtGui import QKeyEvent
 
     from partyhams.radio.sim import SimRadio
 
+    monkeypatch.setattr("partyhams.ui.main_window.save_macros", lambda *a, **k: None)
     w = _window()
     w._loop = asyncio.get_running_loop()
     radio = SimRadio()
-    poller = _fake_poller(14_030_000, Mode.CW)
+    radio.tune(freq_hz)
+    poller = _fake_poller(freq_hz, Mode.CW)
     poller.radio = radio
     w.set_poller(poller)
+    w._apply_radio_state(RadioState(freq_hz=freq_hz, mode=Mode.CW))
     w._macros.cw_wpm = 20
+    return w, radio
 
-    def press(widget, key):
-        ev = QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier)
-        return w.eventFilter(widget, ev)
 
-    async def settle():
-        for _ in range(5):
-            await asyncio.sleep(0)
+def _press(w, widget, key):
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
 
-    # With a RIT-capable radio, Up/Down in the call field step RIT, not WPM.
-    assert press(w._call, Qt.Key.Key_Up) is True
-    assert press(w._call, Qt.Key.Key_Up) is True
-    await settle()
+    ev = QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier)
+    return w.eventFilter(widget, ev)
+
+
+async def _settle():
+    import asyncio
+
+    for _ in range(5):
+        await asyncio.sleep(0)
+
+
+async def test_arrow_keys_step_rit_in_run_and_ctrl_r_clears(monkeypatch):
+    from PySide6.QtCore import Qt
+
+    w, radio = _arrow_window(monkeypatch)
+    w._set_run(True)  # default: Run -> RIT, in every entry field
+    assert _press(w, w._call, Qt.Key.Key_Up) is True
+    assert _press(w, w._call, Qt.Key.Key_Up) is True
+    await _settle()
     assert radio.rit_hz == 20
-    assert press(w._call, Qt.Key.Key_Down) is True
-    await settle()
+    assert _press(w, w._entry_fields[1], Qt.Key.Key_Down) is True
+    await _settle()
     assert radio.rit_hz == 10
     assert w._macros.cw_wpm == 20  # keyer speed untouched
-
-    # Other entry fields keep Up/Down for the CW speed.
-    assert press(w._entry_fields[1], Qt.Key.Key_Up) is True
-    assert w._macros.cw_wpm == 21
-    assert radio.rit_hz == 10
+    assert radio.freq_hz == 14_030_000  # dial untouched
 
     w._clear_rit()  # what Ctrl+R triggers
-    await settle()
+    await _settle()
     assert radio.rit_hz == 0
+
+
+async def test_arrow_keys_tune_in_sp_without_losing_auto_repeat_steps(monkeypatch):
+    from PySide6.QtCore import Qt
+
+    from partyhams.app.arrow_keys import ArrowKeySettings
+
+    w, radio = _arrow_window(monkeypatch)
+    w._set_run(False)  # default: S&P -> tune
+    w.set_arrow_keys(ArrowKeySettings(tune_step_hz=100))
+    # Three presses before any tune lands (key auto-repeat) all count.
+    for _ in range(3):
+        assert _press(w, w._call, Qt.Key.Key_Up) is True
+    await _settle()
+    assert radio.freq_hz == 14_030_300
+    assert _press(w, w._call, Qt.Key.Key_Down) is True
+    await _settle()
+    assert radio.freq_hz == 14_030_200
+    assert radio.rit_hz == 0 and w._macros.cw_wpm == 20
+
+
+async def test_arrow_keys_wpm_none_and_fallback(monkeypatch):
+    from types import SimpleNamespace
+
+    from PySide6.QtCore import Qt
+
+    from partyhams.app.arrow_keys import NONE, RIT, TUNE, WPM, ArrowKeySettings
+    from partyhams.radio.base import Capability
+
+    w, radio = _arrow_window(monkeypatch)
+    w._set_run(True)
+    w.set_arrow_keys(ArrowKeySettings(run=WPM))
+    assert _press(w, w._call, Qt.Key.Key_Up) is True
+    assert w._macros.cw_wpm == 21 and radio.rit_hz == 0
+
+    # "Nothing": the key isn't consumed.
+    w.set_arrow_keys(ArrowKeySettings(run=NONE))
+    assert _press(w, w._call, Qt.Key.Key_Up) is False
+    assert w._macros.cw_wpm == 21
+
+    # A radio that can't do RIT or tune: arrows fall back to the CW speed.
+    w._poller.radio = SimpleNamespace(supports=lambda cap: cap == Capability.PTT)
+    for action in (RIT, TUNE):
+        w.set_arrow_keys(ArrowKeySettings(run=action))
+        assert _press(w, w._call, Qt.Key.Key_Up) is True
+    assert w._macros.cw_wpm == 23
+
+    # The live CW keyboard keeps its own speed whatever the setting.
+    w._macros.cw_kbd_wpm = 15
+    w.set_arrow_keys(ArrowKeySettings(run=NONE))
+    assert _press(w, w._cw_keyboard, Qt.Key.Key_Up) is True
+    assert w._macros.cw_kbd_wpm == 16
+
+
+async def test_arrow_key_tuning_does_not_trigger_sp_wipe(monkeypatch):
+    from PySide6.QtCore import Qt
+
+    from partyhams.app.arrow_keys import ArrowKeySettings
+
+    w, radio = _arrow_window(monkeypatch, 14_040_000)
+    w.set_sp_qsy_wipe(True)
+    w._set_run(False)
+    w.set_arrow_keys(ArrowKeySettings(tune_step_hz=50))
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))  # anchor
+    w._call.setText("K1ABC")
+    _press(w, w._call, Qt.Key.Key_Up)
+    # A poll that still shows the old dial, then the tune landing: no wipe.
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))
+    await _settle()
+    w._apply_radio_state(RadioState(freq_hz=radio.freq_hz, mode=Mode.CW))
+    assert radio.freq_hz == 14_040_050
+    assert w._call.text() == "K1ABC"
+    # A real QSY afterwards still wipes.
+    w._arrow_tuned_at = float("-inf")
+    w._apply_radio_state(RadioState(freq_hz=14_045_000, mode=Mode.CW))
+    assert w._call.text() == ""
+
+
+def test_arrow_keys_dialog_round_trip_and_persist(monkeypatch):
+    from PySide6.QtWidgets import QDialog
+
+    from partyhams.app.arrow_keys import TUNE, WPM, ArrowKeySettings
+    from partyhams.ui.arrow_keys_dialog import ArrowKeysDialog
+
+    w = _window()
+    chosen = ArrowKeySettings(run=WPM, sp=TUNE, rit_step_hz=20, tune_step_hz=250)
+    dialog = ArrowKeysDialog(chosen, w)
+    assert dialog.settings() == chosen
+
+    saved = []
+    w.on_change_arrow_keys = saved.append
+    monkeypatch.setattr(ArrowKeysDialog, "exec", lambda self: QDialog.DialogCode.Accepted)
+    monkeypatch.setattr(ArrowKeysDialog, "settings", lambda self: chosen)
+    w._edit_arrow_keys()
+    assert w._arrow_keys == chosen and saved == [chosen]
 
 
 def test_cw_keyboard_streams_appended_chars_and_enter_clears():
