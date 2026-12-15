@@ -65,6 +65,13 @@ _MODE_TO_FLEX: dict[Mode, str] = {
 }
 
 
+def _int_or_none(value: str | None) -> int | None:
+    try:
+        return int(value) if value is not None else None
+    except ValueError:
+        return None
+
+
 @dataclass
 class FlexRadioInfo:
     """Identity/info for a discovered radio (from the discovery broadcast)."""
@@ -259,6 +266,7 @@ class FlexRadio(Radio):
         slc = self._active_slice()
         freq = mhz_to_hz(slc.get("RF_frequency", "0"))
         mode = _FLEX_TO_MODE.get(slc.get("mode", "USB"), Mode.USB)
+        self._sync_rit(_int_or_none(slc.get("rit_freq")))
         return RadioState(freq_hz=freq, mode=mode)
 
     async def set_frequency(self, freq_hz: int) -> None:
@@ -266,6 +274,7 @@ class FlexRadio(Radio):
         if idx is None:
             raise RadioUnsupported("no active slice to tune")
         await self._command(f"slice tune {idx} {hz_to_mhz(freq_hz)}")
+        self._note_slice(idx, RF_frequency=hz_to_mhz(freq_hz))
 
     async def set_mode(self, mode: Mode) -> None:
         idx = self._active_index()
@@ -275,6 +284,15 @@ class FlexRadio(Radio):
         if flex_mode is None:
             raise RadioUnsupported(f"FlexRadio has no mapping for {mode}")
         await self._command(f"slice set {idx} mode={flex_mode}")
+        self._note_slice(idx, mode=flex_mode)
+
+    async def set_rit(self, offset_hz: int) -> None:
+        # RIT is per slice in SmartSDR: enable it and set the offset in one command.
+        idx = self._active_index()
+        if idx is None:
+            raise RadioUnsupported("no active slice")
+        await self._command(f"slice set {idx} rit_on=1 rit_freq={int(offset_hz)}")
+        self._note_slice(idx, rit_on="1", rit_freq=str(int(offset_hz)))
 
     async def send_cw(self, text: str, wpm: int | None = None) -> None:
         # SmartSDR CWX: spaces must be sent as 0x7F, not a literal space.
@@ -370,6 +388,13 @@ class FlexRadio(Radio):
         if in_use:
             return min(in_use)
         return min(self._slices) if self._slices else None
+
+    def _note_slice(self, idx: int, **fields: str) -> None:
+        """Record a change our own command just made. The radio sends a slice's status
+        to every *other* client but not back to the one whose command changed it, so
+        without this our copy keeps the old value (and read_state would report it —
+        e.g. snapping RIT back to where it was at connect)."""
+        self._slices.setdefault(idx, {}).update(fields)
 
     def _active_slice(self) -> dict[str, str]:
         idx = self._active_index()

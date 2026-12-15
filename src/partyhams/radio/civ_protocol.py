@@ -29,6 +29,9 @@ CMD_SEND_CW = 0x17
 CMD_PTT = 0x1C  # subcommand 0x00 = TX/RX
 CMD_LEVEL = 0x14  # read/set a level; subcommand selects which
 SUB_KEYER_SPEED = 0x0C  # keyer speed: level 0000 = 6 WPM … 0255 = 48 WPM
+CMD_RIT = 0x21  # RIT / ΔTX; subcommand selects which
+SUB_RIT_FREQ = 0x00  # RIT offset: 2 BCD bytes (0–9999 Hz) + sign byte
+SUB_RIT_ON = 0x01  # RIT on/off: 00 = off, 01 = on
 ACK_OK = 0xFB
 ACK_NG = 0xFA
 
@@ -168,3 +171,31 @@ def cw_chunks(text: str) -> list[bytes]:
             piece, clean = piece + " ", clean[1:]  # keep the word gap in this piece
         chunks.append(piece.encode("ascii"))
     return chunks
+
+
+# --- RIT ------------------------------------------------------------------ #
+RIT_MAX_HZ = 9999
+
+
+def rit_to_civ(offset_hz: int) -> bytes:
+    """A RIT offset (Hz, ±9999) as the 3 data bytes of ``21 00``.
+
+    Two little-endian BCD bytes (``10s|1s``, ``1000s|100s``) then a sign byte
+    (``00`` = +, ``01`` = −): e.g. −150 Hz -> ``50 01 01``.
+    """
+    hz = max(-RIT_MAX_HZ, min(RIT_MAX_HZ, int(offset_hz)))
+    digits = f"{abs(hz):04d}"
+    lo = int(digits[2]) << 4 | int(digits[3])
+    hi = int(digits[0]) << 4 | int(digits[1])
+    return bytes([lo, hi, 0x01 if hz < 0 else 0x00])
+
+
+def civ_to_rit(data: bytes) -> int | None:
+    """The 3 data bytes of a ``21 00`` reply -> RIT offset in Hz (None if malformed)."""
+    if len(data) < 3:
+        return None
+    lo, hi, sign = data[0], data[1], data[2]
+    if any((b >> 4) > 9 or (b & 0x0F) > 9 for b in (lo, hi)):
+        return None
+    hz = (hi >> 4) * 1000 + (hi & 0x0F) * 100 + (lo >> 4) * 10 + (lo & 0x0F)
+    return -hz if sign else hz

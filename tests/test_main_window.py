@@ -701,6 +701,51 @@ def test_up_down_arrows_change_wpm_from_entry_and_keyboard(monkeypatch):
     assert w._macros.cw_kbd_wpm == 15
 
 
+async def test_up_down_in_call_field_step_rit_and_ctrl_r_clears(monkeypatch):
+    import asyncio
+
+    monkeypatch.setattr("partyhams.ui.main_window.save_macros", lambda *a, **k: None)
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    from partyhams.radio.sim import SimRadio
+
+    w = _window()
+    w._loop = asyncio.get_running_loop()
+    radio = SimRadio()
+    poller = _fake_poller(14_030_000, Mode.CW)
+    poller.radio = radio
+    w.set_poller(poller)
+    w._macros.cw_wpm = 20
+
+    def press(widget, key):
+        ev = QKeyEvent(QEvent.Type.KeyPress, key, Qt.KeyboardModifier.NoModifier)
+        return w.eventFilter(widget, ev)
+
+    async def settle():
+        for _ in range(5):
+            await asyncio.sleep(0)
+
+    # With a RIT-capable radio, Up/Down in the call field step RIT, not WPM.
+    assert press(w._call, Qt.Key.Key_Up) is True
+    assert press(w._call, Qt.Key.Key_Up) is True
+    await settle()
+    assert radio.rit_hz == 20
+    assert press(w._call, Qt.Key.Key_Down) is True
+    await settle()
+    assert radio.rit_hz == 10
+    assert w._macros.cw_wpm == 20  # keyer speed untouched
+
+    # Other entry fields keep Up/Down for the CW speed.
+    assert press(w._entry_fields[1], Qt.Key.Key_Up) is True
+    assert w._macros.cw_wpm == 21
+    assert radio.rit_hz == 10
+
+    w._clear_rit()  # what Ctrl+R triggers
+    await settle()
+    assert radio.rit_hz == 0
+
+
 def test_cw_keyboard_streams_appended_chars_and_enter_clears():
     w = _window()
     sent = []
