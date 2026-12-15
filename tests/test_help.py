@@ -37,6 +37,7 @@ EXPECTED_PAGES = [
     "reference-data.md",
     "qrz.md",
     "auto-export.md",
+    "skimmer-api.md",
     "pota.md",
     "about.md",
     "shortcuts.md",

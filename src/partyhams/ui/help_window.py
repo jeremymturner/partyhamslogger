@@ -39,6 +39,7 @@ _PAGES: list[tuple[str, str]] = [
     ("reference-data.md", "Reference data"),
     ("qrz.md", "QRZ.com lookups"),
     ("auto-export.md", "Auto-export"),
+    ("skimmer-api.md", "Skimmer API"),
     ("pota.md", "Field Day / POTA"),
     ("about.md", "About"),
     ("shortcuts.md", "Keyboard shortcuts"),

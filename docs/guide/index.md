@@ -25,6 +25,7 @@ content inside the app via **Help → User Guide…**.
 | [Reference data](reference-data.md) | Super Check Partial, city.dat, LoTW/eQSL/QRZ user lists |
 | [QRZ.com lookups](qrz.md) | Live callsign lookups as you type |
 | [Auto-export](auto-export.md) | Periodic ADIF backups |
+| [Skimmer API](skimmer-api.md) | Green "not worked" calls in IQ Skimmer |
 | [Field Day / POTA notes](pota.md) | Activity-specific tips |
 | [About](about.md) | Version and credits |
 | [Keyboard shortcuts](shortcuts.md) | The full key reference |
