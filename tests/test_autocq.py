@@ -18,10 +18,10 @@ def test_clamp_within_range_is_unchanged():
 
 
 def test_clamp_pins_to_bounds():
-    assert clamp_autocq_interval(0) == AUTOCQ_MIN == 5
-    assert clamp_autocq_interval(3) == 5
+    assert clamp_autocq_interval(0) == AUTOCQ_MIN == 2
+    assert clamp_autocq_interval(3) == 3
     assert clamp_autocq_interval(45) == AUTOCQ_MAX == 30
-    assert clamp_autocq_interval(-100) == 5
+    assert clamp_autocq_interval(-100) == 2
 
 
 def test_should_autocq_only_in_run_mode():

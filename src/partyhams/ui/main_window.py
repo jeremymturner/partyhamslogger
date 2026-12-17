@@ -87,7 +87,7 @@ from partyhams.core.models import (
 from partyhams.export import park_adif_name, qso_to_adif, timestamped_adif_name
 from partyhams.qrz import QrzClient, format_record, greeting_name
 from partyhams.radio.base import Capability, RadioState
-from partyhams.radio.sim import SimRadio
+from partyhams.radio.sim import SimRadio, cw_seconds
 from partyhams.refdata import RefData
 from partyhams.ui import shortcuts as sc
 from partyhams.ui import style
@@ -133,20 +133,21 @@ def _format_tx_status(word: str, key: int, label: str, text: str) -> str:
     return f"{word}{key_part}{label_part} — {text}"
 
 
-#: Allowed Auto-CQ repeat intervals (seconds) and the clamp bounds.
 #: S&P QSY wipe threshold: a dial (TX) move beyond this clears the entry fields.
 SP_QSY_WIPE_HZ = 20
 #: After an arrow-key tune, radio polls this long are treated as that tune
 #: landing (not a QSY) by the S&P wipe.
 ARROW_TUNE_GRACE_S = 1.5
 
-AUTOCQ_INTERVALS = (5, 8, 10, 15, 20, 30)
-AUTOCQ_MIN = 5
+#: Allowed Auto-CQ intervals and the clamp bounds: the seconds spent listening
+#: between the end of one CQ and the start of the next.
+AUTOCQ_INTERVALS = (2, 3, 4, 5, 8, 10, 15, 20, 30)
+AUTOCQ_MIN = 2
 AUTOCQ_MAX = 30
 
 
 def clamp_autocq_interval(seconds: int) -> int:
-    """Clamp an Auto-CQ interval into the supported 5..30 second range."""
+    """Clamp an Auto-CQ interval into the supported 2..30 second range."""
     return max(AUTOCQ_MIN, min(AUTOCQ_MAX, int(seconds)))
 
 
@@ -267,8 +268,10 @@ class MainWindow(QMainWindow):
         #: When set, the log table is filtered to this callsign (every QSO the
         #: network has logged with it) — driven by a dupe on the call field.
         self._call_filter = ""
-        self._autocq = False  # Auto-CQ: repeat F1 on a timer while in Run mode
+        self._autocq = False  # Auto-CQ mode: repeat our CQ (F1) on a timer
+        self._autocq_calling = False  # repeating right now (not paused for a QSO)
         self._autocq_interval = 10  # seconds; set from app state via set_autocq_interval
+        self._cw_busy_until = 0.0  # time.monotonic() when the CW sent so far is done
         # CW keyer-speed ownership (Radio menu). Set from app state via
         # set_cw_speed_mode; the app persists changes via on_change_cw_speed_mode.
         self._cw_speed_mode = CW_SPEED_SYNC
@@ -493,13 +496,24 @@ class MainWindow(QMainWindow):
     def _setup_autocq(self) -> None:
         """Create (stopped) the timer that repeats F1 while Auto-CQ is on."""
         self._autocq_timer = QTimer(self)
+        self._autocq_timer.setSingleShot(True)  # re-armed as each message goes out
         self._autocq_timer.timeout.connect(self._autocq_tick)
 
     def set_autocq_interval(self, seconds: int) -> None:
-        """Apply a saved/preset interval (clamped). Restarts the timer if live."""
+        """Apply a saved/preset interval (clamped). Re-arms the timer if live."""
         self._autocq_interval = clamp_autocq_interval(seconds)
-        if self._autocq:
-            self._start_autocq()  # re-arm at the new interval
+        for action in self._autocq_group.actions():  # keep the menu's tick in step
+            action.setChecked(action.data() == self._autocq_interval)
+        self._arm_autocq()
+        self._style_autocq_btn()
+
+    def _arm_autocq(self) -> None:
+        """Time the next CQ: the interval, counted from when the CW already on its
+        way out finishes — so the interval is all listening time. (Phone messages
+        re-arm when playback ends; see _on_wav_playing_changed.)"""
+        if self._autocq_calling:
+            sending = max(0.0, self._cw_busy_until - time.monotonic())
+            self._autocq_timer.start(round((sending + self._autocq_interval) * 1000))
 
     def _set_autocq(self, on: bool) -> None:
         if on:
@@ -508,33 +522,44 @@ class MainWindow(QMainWindow):
             self._stop_autocq()
 
     def _start_autocq(self) -> None:
+        """Turn the mode on, calling CQ at once unless a call is being worked."""
         self._autocq = True
-        if hasattr(self, "_autocq_action"):
-            self._autocq_action.setChecked(True)
-        self._autocq_timer.start(self._autocq_interval * 1000)
+        self._style_autocq_btn()
         self.statusBar().showMessage(f"Auto-CQ on ({self._autocq_interval}s)", 2000)
-        self._fire_macro(1)  # send the first CQ immediately
+        if not self._call.text().strip():
+            self._set_run(True)  # from S&P too, start with the CQ and not "QRL?"
+            self._fire_macro(1)  # send the first CQ immediately
 
     def _stop_autocq(self) -> None:
+        """Turn the mode off (only the operator does: the ↻ button or the menu)."""
         was_on = self._autocq
-        self._autocq = False
+        self._autocq = self._autocq_calling = False
         self._autocq_timer.stop()
+        self._style_autocq_btn()
         if hasattr(self, "_autocq_action"):
             self._autocq_action.setChecked(False)
         if was_on:
-            self.statusBar().showMessage("Auto-CQ stopped", 2000)
+            self.statusBar().showMessage("Auto-CQ off", 2000)
+
+    def _pause_autocq(self) -> None:
+        """Stop repeating but leave the mode on, as N1MM does: the next CQ the
+        operator sends starts it repeating again."""
+        self._autocq_timer.stop()
+        if self._autocq_calling:
+            self._autocq_calling = False
+            self.statusBar().showMessage("Auto-CQ paused — your next CQ resumes it", 3000)
 
     def _on_call_typed(self) -> None:
         """Pause Auto-CQ the moment a callsign is being entered."""
-        if self._autocq and self._call.text().strip():
-            self._stop_autocq()
+        if self._call.text().strip():
+            self._pause_autocq()
 
     def _autocq_tick(self) -> None:
-        """Fire F1 if conditions still hold; otherwise stop the repeat."""
+        """Fire F1 if conditions still hold; otherwise pause the repeat."""
         if should_autocq(self._run, self._autocq, self._call.text()):
             self._fire_macro(1)
         else:
-            self._stop_autocq()
+            self._pause_autocq()
 
     # ------------------------------------------------------------------ #
     # QRZ.com callsign lookup (debounced, background)
@@ -956,6 +981,15 @@ class MainWindow(QMainWindow):
         )
         hbox.addWidget(mode_box)
 
+        # Auto-CQ on/off, beside the F1 it repeats. Lit while the mode is on.
+        self._autocq_btn = QPushButton("\u21bb")  # clockwise open circle arrow
+        self._autocq_btn.setCheckable(True)
+        self._autocq_btn.setFixedSize(34, 46)
+        self._autocq_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._autocq_btn.setAccessibleName("Auto-CQ")
+        self._autocq_btn.clicked.connect(lambda _c=False: self._autocq_action.toggle())
+        hbox.addWidget(self._autocq_btn)
+
         self._fkey_buttons: list[QPushButton] = []
         for key in range(1, 13):
             btn = QPushButton()
@@ -974,7 +1008,7 @@ class MainWindow(QMainWindow):
         self._run = run
         self._sp_wipe_anchor = None  # re-anchor on the next radio poll
         if not run:
-            self._stop_autocq()  # Auto-CQ only makes sense in Run mode
+            self._pause_autocq()  # Auto-CQ only makes sense in Run mode
         self._update_fkey_bar()
 
     def _set_esm(self, on: bool) -> None:
@@ -1157,7 +1191,8 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(f"RIT failed: {exc}", 3000)
 
     def _stop_tx(self) -> None:
-        self._stop_autocq()  # ESC always halts the Auto-CQ repeat
+        self._pause_autocq()  # ESC always halts the Auto-CQ repeat
+        self._cw_busy_until = 0.0
         radio = self._poller.radio if self._poller is not None else None
         if radio is None or self._loop is None or not self._loop.is_running():
             return
@@ -1196,9 +1231,27 @@ class MainWindow(QMainWindow):
                     f"QPushButton:hover {{ color: {style.TEXT}; border-color: {color}; }}"
                 )
 
+    def _style_autocq_btn(self) -> None:
+        """Light the Auto-CQ button (in Run's amber) while the mode is on."""
+        on = self._autocq
+        self._autocq_btn.setChecked(on)
+        self._autocq_btn.setToolTip(
+            f"Auto-CQ is {'on' if on else 'off'}: repeat F1, listening "
+            f"{self._autocq_interval}s after each CQ ends. Click to turn it "
+            f"{'off' if on else 'on'}; set the time under Macros → Auto-CQ Interval."
+        )
+        back, text = (style.AMBER, style.BG_DARK) if on else (style.BG_INPUT, style.TEXT_DIM)
+        hover = "" if on else f"QPushButton:hover {{ color: {style.TEXT}; }}"
+        self._autocq_btn.setStyleSheet(
+            f"QPushButton {{ background: {back}; color: {text}; font-size: 22px;"
+            f" border: 1px solid {style.AMBER if on else style.BORDER};"
+            f" border-radius: 4px; padding: 0; }}{hover}"
+        )
+
     def _update_fkey_bar(self) -> None:
         bank = self._current_bank()
         self._style_mode_buttons()
+        self._style_autocq_btn()
         next_keys = self._esm_next_keys()
         for key, btn in enumerate(self._fkey_buttons, start=1):
             macro = self._macros.get(bank, key)
@@ -1560,12 +1613,18 @@ class MainWindow(QMainWindow):
         """Send F-``key`` from the active bank; returns the macro's actions (e.g.
         ``["log"]``) so ESM knows whether it already logged. ``prefix`` is sent
         ahead of the CW text (ESM's corrected call)."""
+        bank = self._current_bank()
         if key == 1:
-            self._set_run(True)  # CQ implies Run mode
+            # N1MM's CQ key: send this mode's F1 (in S&P, "QRL?"), and be in Run
+            # afterwards, so the next F1 is the CQ. A blank S&P F1 sends the CQ.
+            own = self._macros.get(bank, 1)
+            self._set_run(True)
+            if own is None or not own.content.strip():
+                bank = self._current_bank()
         if key == 2:
             self._mark_exchange_sent()  # however F2 was sent, ESM moves past it
         group = self._current_group()
-        macro = self._macros.get(self._current_bank(), key)
+        macro = self._macros.get(bank, key)
         if macro is None or not macro.content.strip():
             return []
         if group == "DIGITAL":
@@ -1573,6 +1632,13 @@ class MainWindow(QMainWindow):
             return []
         if key == 4:
             self._esm_mycall_to = self._call.text().strip().upper()  # S&P: we've called
+        if should_autocq(self._run, self._autocq, self._call.text()) and (
+            key == 1 and bank == bank_key(group, run=True)
+        ):
+            # A CQ (not S&P's "QRL?"), however it was sent: repeat from here. Sending
+            # it, below, pushes the next one out past its end.
+            self._autocq_calling = True
+            self._arm_autocq()
         if group == "PHONE":
             self._play_wav(macro.content, tx_desc=(key, macro.label, Path(macro.content).name))
             return []
@@ -1603,7 +1669,22 @@ class MainWindow(QMainWindow):
             # but in S&P your call (F4) must go out first — then Enter sends F2 + logs.
             if not self._run and self._esm_mycall_to != self._call.text().strip().upper():
                 return False
+        if (
+            not self._run
+            and not self._esm_sent
+            and not self._cursor_in_exchange()
+            and self._exchange_only_prefilled()
+        ):
+            # S&P: what call history filled in isn't copied yet, so Enter keeps
+            # sending my call (F4) until the operator moves into the exchange. N1MM
+            # gets the same flow by looking the call up only at that move.
+            return False
         return not self.session.validate_exchange(parsed)
+
+    def _exchange_only_prefilled(self) -> bool:
+        """Whether everything in the exchange came from call history, untouched."""
+        values = {n: e.text() for n, e in self._exchange_edits.items() if e.text().strip()}
+        return bool(values) and all(self._autofilled.get(n) == v for n, v in values.items())
 
     def _esm_step(self) -> ESMStep:
         call_text = self._call.text()
@@ -1821,6 +1902,9 @@ class MainWindow(QMainWindow):
         wpm = self._macros.cw_wpm if wpm is None else wpm
         if tx_desc is not None:
             self._show_tx_status("TRANSMITTING", tx_desc, timeout=0)
+        # Keyers queue what they're sent, so this plays after anything still going.
+        self._cw_busy_until = max(time.monotonic(), self._cw_busy_until) + cw_seconds(text, wpm)
+        self._arm_autocq()
         if self._loop is not None and self._loop.is_running():
             self._loop.create_task(self._do_send_cw(radio, text, tx_desc, wpm))
 
@@ -1911,7 +1995,12 @@ class MainWindow(QMainWindow):
         self._sound.play()
 
     def _on_wav_playing_changed(self, tx_desc: tuple[int, str, str]) -> None:
-        if self._sound is not None and not self._sound.isPlaying():
+        if self._sound is None:
+            return
+        if self._sound.isPlaying():
+            self._autocq_timer.stop()  # don't CQ over it, however long it is
+        else:
+            self._arm_autocq()  # Auto-CQ's interval starts when the message ends
             self._show_tx_status("SENT", tx_desc, timeout=5000)
 
     def _wipe_entry(self) -> None:
@@ -2137,12 +2226,13 @@ class MainWindow(QMainWindow):
         self._autocq_action = macros_menu.addAction("Auto-CQ (repeat F1)")
         self._autocq_action.setCheckable(True)
         self._autocq_action.toggled.connect(self._set_autocq)
-        interval_menu = macros_menu.addMenu("Auto-CQ Interval")
+        interval_menu = macros_menu.addMenu("Auto-CQ Interval (after CQ ends)")
         self._autocq_group = QActionGroup(self)
         self._autocq_group.setExclusive(True)
         for secs in AUTOCQ_INTERVALS:
             action = interval_menu.addAction(f"{secs}s")
             action.setCheckable(True)
+            action.setData(secs)
             action.setChecked(secs == self._autocq_interval)
             self._autocq_group.addAction(action)
             action.triggered.connect(lambda _checked=False, s=secs: self._choose_autocq_interval(s))
@@ -2609,9 +2699,13 @@ class MainWindow(QMainWindow):
         filled = {k for rec in self._refdata.history.values() for k in rec}
         ordered = [f.name for f in self.session.contest.exchange_fields() if f.name in filled]
         if count and ordered:
-            self.statusBar().showMessage(
-                f"Loaded {count} call-history entries · filled {', '.join(ordered)}", 6000
-            )
+            message = f"Loaded {count} call-history entries · filled {', '.join(ordered)}"
+            # Name what the file lacks too (serials are never in one), so a partly
+            # recognized file doesn't pass for a complete import.
+            missing = [f for f in fields if f not in filled and f != "serial"]
+            if missing:
+                message += f" · nothing for {', '.join(missing)}"
+            self.statusBar().showMessage(message, 6000)
         else:
             from PySide6.QtWidgets import QMessageBox
 
@@ -2622,9 +2716,9 @@ class MainWindow(QMainWindow):
                 f"Imported the file but recognized no usable exchange data "
                 f"({count} entries).\n\n"
                 f"Columns are matched to this contest's exchange fields ({expected}). "
-                f"N1MM files use 'Sect' for the section and 'Exch1' for the class; "
-                f"make sure your file's header names those columns and that you've "
-                f"selected the right contest before importing.",
+                f"Standard N1MM column names (Name, Sect, State, Exch1, …) are "
+                f"recognized too; make sure your file's header names its columns and "
+                f"that you've selected the right contest before importing.",
             )
         self._autofill_from_history()  # apply to the call already in the box
 
@@ -2834,6 +2928,8 @@ class MainWindow(QMainWindow):
 
         # Exchange fields, generated from the contest definition.
         self._exchange_edits: dict[str, QLineEdit] = {}
+        # What call history put in each field, so a changed call can take it back.
+        self._autofilled: dict[str, str] = {}
         for field in self.session.contest.exchange_fields():
             edit = QLineEdit()
             edit.setMinimumWidth(72)
@@ -3218,7 +3314,13 @@ class MainWindow(QMainWindow):
 
         Non-destructive: only fills fields the operator has left blank, so anything
         typed (or a correction) always wins. Runs on call changes, so clearing a
-        field by hand won't be re-stomped until the callsign changes."""
+        field by hand won't be re-stomped until the callsign changes. Values we
+        filled for the previous call are withdrawn first: typing K1ABC passes
+        through K1AB, whose exchange must not stick."""
+        for name, value in self._autofilled.items():
+            if self._exchange_edits[name].text() == value:
+                self._exchange_edits[name].clear()
+        self._autofilled.clear()
         call = self._call.text().strip().upper()
         if not call:
             return
@@ -3230,6 +3332,7 @@ class MainWindow(QMainWindow):
             value = known.get(field.name)
             if value and not edit.text().strip():
                 edit.setText(value)
+                self._autofilled[field.name] = edit.text()
 
     def _advance_or_log(self) -> None:
         if not self._call.text().strip():

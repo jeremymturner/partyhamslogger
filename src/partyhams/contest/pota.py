@@ -115,8 +115,7 @@ class Pota(ContestDefinition):
     def default_macros(self) -> dict[str, list[Macro]]:
         # Activators call "CQ POTA" (what hunters and spotting tools listen for).
         banks = super().default_macros()
-        for bank in ("CW.RUN", "CW.SP"):
-            banks[bank][0] = Macro(1, "CQ", "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K")
+        banks["CW.RUN"][0] = Macro(1, "CQ", "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K")
         return banks
 
     def qso_points(self, qso: QSO) -> int:

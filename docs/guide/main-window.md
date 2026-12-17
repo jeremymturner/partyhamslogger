@@ -22,7 +22,7 @@ Enter logs the QSO.
 - **F-key macro bar** — twelve function-key messages for the current Run/S&P
   bank. The **Run / S&P** pair at its left shows which mode you're in (the lit
   one: Run in amber, S&P in the accent color); click the other, or press
-  **Alt+U**, to switch. F1 (CQ) always switches to Run. It is shown only in **CW, USB, and LSB** (where keyed/voice macros
+  **Alt+U**, to switch. F1 always switches to Run; from S&P it sends `QRL?` first (see [Macros & ESM](macros.md)). The **↻** button turns Auto-CQ on and off. The bar is shown only in **CW, USB, and LSB** (where keyed/voice macros
   apply); in data modes (RTTY, FT8/FT4) and FM/AM the bar is hidden, and when
   WSJT-X is driving a data mode it is replaced by the [WSJT-X panel](wsjtx.md).
 - **Status bar** — transmit indicator on the left; on the right the live

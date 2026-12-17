@@ -253,8 +253,8 @@ def test_verify_park_empty_ref_returns_none():
 
 def test_pota_cq_macro(pota):
     banks = pota.default_macros()
-    for bank in ("CW.RUN", "CW.SP"):
-        assert banks[bank][0].content == "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K"
+    assert banks["CW.RUN"][0].content == "CQ CQ CQ POTA DE {MYCALL} {MYCALL} K"
+    assert banks["CW.SP"][0].content == "QRL? DE {MYCALL}"
 
 
 def test_states_worked_in_status_bar(pota):
