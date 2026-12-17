@@ -238,6 +238,10 @@ class MacroSet:
         )
 
 
+#: Saved-macros format. 2: S&P F1 is "QRL?" (files before it have no version).
+_MACROS_VERSION = 2
+
+
 def _macros_path(contest_id: str, macros_dir: Path = MACROS_DIR) -> Path:
     return macros_dir / f"{contest_id}.json"
 
@@ -255,15 +259,30 @@ def load_macros(contest: ContestDefinition, macros_dir: Path = MACROS_DIR) -> Ma
     }
     if not groups:
         groups = contest.default_macros()
+    elif data.get("version", 1) < 2:
+        _upgrade_sp_f1(groups, contest)
     cw_wpm = int(data.get("cw_wpm", DEFAULT_WPM))
     # Older logs have no keyboard speed — default it to the macro speed.
     cw_kbd_wpm = int(data.get("cw_kbd_wpm", cw_wpm))
     return MacroSet(cw_wpm=cw_wpm, cw_kbd_wpm=cw_kbd_wpm, groups=groups)
 
 
+def _upgrade_sp_f1(groups: dict[str, list[Macro]], contest: ContestDefinition) -> None:
+    """Replace a saved S&P F1 that is still the old stock message (a copy of the
+    Run CQ) with today's "QRL?". Anything the operator edited is left alone."""
+    stock = MacroSet.from_defaults(contest)
+    old, new = stock.get("CW.RUN", 1), stock.get("CW.SP", 1)
+    if old is None or new is None:
+        return
+    for macro in groups.get("CW.SP", []):
+        if macro.key == 1 and macro.content == old.content:
+            macro.label, macro.content = new.label, new.content
+
+
 def save_macros(contest_id: str, macro_set: MacroSet, macros_dir: Path = MACROS_DIR) -> None:
     macros_dir.mkdir(parents=True, exist_ok=True)
     payload = {
+        "version": _MACROS_VERSION,
         "cw_wpm": macro_set.cw_wpm,
         "cw_kbd_wpm": macro_set.cw_kbd_wpm,
         "groups": {

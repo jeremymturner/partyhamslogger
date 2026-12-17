@@ -17,6 +17,12 @@ The active bank follows your current mode and whether you're in **Run** or
 **S&P** — the two buttons at the left of the F-key bar (the lit one is the mode
 you're in), or **Alt+U** to flip — so F2 sends the right thing in each context.
 
+### F1 in S&P: QRL?
+
+As in N1MM, F1 in **CW · S&P** sends `QRL? DE {MYCALL}` to ask whether the
+frequency is in use, then switches to **Run**. If nobody answers, press F1 again
+to call CQ. If the S&P F1 message is blank, F1 sends your Run CQ straight away.
+
 ## Macro content
 
 - **CW / digital** — plain text with substitutions: `{MYCALL}`, `{CALL}`,
@@ -106,6 +112,7 @@ call, and the entry window flags them with a red **DUPE** badge instead.
 | --- | --- | --- |
 | Exchange not complete, cursor in the call field | F4 (my call) | cursor stays put; press again to repeat |
 | Exchange not complete, cursor in the exchange (after Space) | F8 (Agn?) | |
+| Exchange only pre-filled from [call history](reference-data.md), cursor in the call field | F4 (my call) | cursor stays put; Space to confirm the exchange |
 | Exchange complete | F2 (exchange) | QSO is logged |
 | Exchange complete and F2 already sent | nothing more | QSO is logged |
 
@@ -126,13 +133,23 @@ These work with ESM on or off, as in N1MM's "Semi-CT" and "Early N1MM" styles:
 ## Auto-CQ
 
 **Macros → Auto-CQ** repeats F1 (your CQ) on a timer while you're in Run mode
-and haven't started typing a callsign. Set the cadence under **Auto-CQ
-Interval** (5–30 s).
+and haven't started typing a callsign. The **↻** button beside the F-keys turns it
+on and off too, and is lit while it's on. Turning it on calls CQ right away (and
+switches to Run).
+
+It stays on until you turn it off. Typing a call, pressing **Esc**, or switching to
+S&P only pauses it: work the station, then call CQ again (F1, or Enter with ESM) and
+it goes back to repeating.
+
+Set the time under **Macros → Auto-CQ Interval** (2–30 s). It's the time spent
+*listening*: it starts when the CQ ends, however long the CQ is. For CW the end is
+worked out from the message and the CW speed; for phone it's the end of the
+recording. Sending any other message restarts the wait.
 
 ## Limitations
 
 - Phone macros need a readable `.wav` file and Qt Multimedia (bundled in
   packaged builds).
-- Auto-CQ only fires in Run mode and pauses the moment you start entering a
+- Auto-CQ only repeats in Run mode and pauses the moment you start entering a
   call, so it never CQs over a contact in progress.
 - Substitution tokens are fixed to the set above.

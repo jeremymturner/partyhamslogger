@@ -20,6 +20,7 @@ import re
 from collections.abc import Iterable
 
 from partyhams.contest.base import (
+    SP_QRL,
     ConfigField,
     ContestConfig,
     ContestDefinition,
@@ -108,6 +109,7 @@ class FieldDay(ContestDefinition):
             ("Wipe", "{WIPE}"),
         ]
         cw_sp = list(cw_run)
+        cw_sp[0] = SP_QRL
         cw_sp[2] = ("TU", "TU {LOG}")  # S&P: brief TU (the exchange key logs)
         phone = [("CQ FD", ""), ("Exch", ""), ("TU", ""), ("QRZ", ""), *[("", "")] * 8]
         return {

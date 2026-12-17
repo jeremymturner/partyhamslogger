@@ -228,6 +228,48 @@ def test_clamp_wpm_bounds():
     assert clamp_wpm(WPM_MAX) == WPM_MAX
 
 
+def _save_v1(path, contest, sp_f1):
+    """A macros file from before S&P F1 was "QRL?" (no version)."""
+    import json
+
+    ms = MacroSet.from_defaults(contest)
+    ms.get("CW.SP", 1).label, ms.get("CW.SP", 1).content = "CQ", sp_f1
+    save_macros(contest.id, ms, macros_dir=path)
+    file = path / f"{contest.id}.json"
+    data = json.loads(file.read_text())
+    del data["version"]
+    file.write_text(json.dumps(data))
+
+
+def test_every_contest_sp_f1_asks_qrl():
+    from partyhams.contest import available
+
+    for contest_id, *_ in available():
+        contest = get(contest_id)
+        ms = MacroSet.from_defaults(contest)
+        assert ms.get("CW.SP", 1).content == "QRL? DE {MYCALL}", contest.id
+        assert ms.get("CW.RUN", 1).content.startswith("CQ"), contest.id
+
+
+def test_saved_stock_sp_f1_becomes_qrl_once(tmp_path):
+    contest = get("cwt")
+    stock_cq = MacroSet.from_defaults(contest).get("CW.RUN", 1).content
+    _save_v1(tmp_path, contest, stock_cq)
+    ms = load_macros(contest, macros_dir=tmp_path)
+    assert (ms.get("CW.SP", 1).label, ms.get("CW.SP", 1).content) == ("QRL?", "QRL? DE {MYCALL}")
+    assert ms.get("CW.RUN", 1).content == stock_cq
+    # Deliberately putting the CQ back on S&P F1 sticks from now on.
+    ms.get("CW.SP", 1).content = stock_cq
+    save_macros(contest.id, ms, macros_dir=tmp_path)
+    assert load_macros(contest, macros_dir=tmp_path).get("CW.SP", 1).content == stock_cq
+
+
+def test_saved_custom_sp_f1_is_kept(tmp_path):
+    contest = get("cwt")
+    _save_v1(tmp_path, contest, "CQ MINE {MYCALL}")
+    assert load_macros(contest, tmp_path).get("CW.SP", 1).content == "CQ MINE {MYCALL}"
+
+
 def test_normalize_cw_speed_mode():
     from partyhams.app.macros import (
         CW_SPEED_DEFAULT,

@@ -127,6 +127,41 @@ def test_parse_call_history_n1mm_exch1_maps_to_class():
     }
 
 
+def test_parse_call_history_cwt_member_number():
+    # CWT: N1MM takes the member number from Exch1 or Sect; either must fill ours.
+    fields = ["name", "member"]
+    want = {"W1AW": {"name": "HIRAM", "member": "1"}, "K1ABC": {"name": "AL", "member": "2"}}
+    for col in ("Exch1", "Sect"):
+        text = f"# CWOPS\n!!Order!!,Call,Name,{col},UserText\nW1AW,HIRAM,1,\nK1ABC,AL,2,hi\n"
+        assert parse_call_history(text, fields) == want
+    # Both present: whichever has a value on that row.
+    both = "!!Order!!,Call,Name,Sect,Exch1\nW1AW,HIRAM,,1\nK1ABC,AL,2,\n"
+    assert parse_call_history(both, fields) == want
+
+
+def test_parse_call_history_state_feeds_spc():
+    text = "!!Order!!,Call,Name,State\nK1ABC,AL,MA\n"
+    assert parse_call_history(text, ["name", "spc"]) == {"K1ABC": {"name": "AL", "spc": "MA"}}
+
+
+def test_parse_call_history_column_fills_only_one_field():
+    text = "Call,Name,Exch1\nK1ABC,AL,123\n"
+    assert parse_call_history(text, ["name", "member", "spc"]) == {
+        "K1ABC": {"name": "AL", "member": "123"}
+    }
+
+
+def test_parse_call_history_default_order_bom_and_semicolons():
+    row = "\ufeffK3CT,JOHN,,,EPA,PA,-1,1900-01-01,,,,,\n"
+    assert parse_call_history(row, ["name", "spc", "check"]) == {
+        "K3CT": {"name": "JOHN", "spc": "PA"}
+    }
+    semi = "!!Order!!;Call;Name;CK;Sect\nN4ZR;Pete;54;WV\n"
+    assert parse_call_history(semi, ["check", "section"]) == {
+        "N4ZR": {"check": "54", "section": "WV"}
+    }
+
+
 def test_parse_call_history_exch1_alias_inert_without_class_field():
     # The exch1->class alias only resolves when the contest has a "class" field.
     assert parse_call_history("Call,Exch1\nK1ABC,2A\n", {"park"}) == {}

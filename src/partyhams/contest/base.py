@@ -87,6 +87,11 @@ class ScoreSummary:
     breakdown: dict[str, object] = field(default_factory=dict)
 
 
+#: S&P F1, as in N1MM's stock messages: ask whether the frequency is in use. The
+#: CQ key then switches to Run, so the next F1 is the CQ.
+SP_QRL = ("QRL?", "QRL? DE {MYCALL}")
+
+
 class ContestDefinition(ABC):
     """Base class for a contest module. Subclasses are stateless rule sets."""
 
@@ -137,6 +142,7 @@ class ContestDefinition(ABC):
             ("Wipe", "{WIPE}"),
         ]
         cw_sp = list(cw_run)
+        cw_sp[0] = SP_QRL
         cw_sp[2] = ("TU", "TU {LOG}")  # S&P: a brief TU
         phone = [("CQ", ""), ("Exch", ""), ("TU", ""), ("QRZ", ""), *[("", "")] * 8]
         return {

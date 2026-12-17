@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from partyhams.contest.base import (
+    SP_QRL,
     ContestConfig,
     ContestDefinition,
     ExchangeField,
@@ -303,6 +304,7 @@ class CatalogContest(ContestDefinition):
             ("Wipe", "{WIPE}"),
         ]
         cw_sp = list(cw_run)
+        cw_sp[0] = SP_QRL
         cw_sp[1] = ("Exch", f"TU {rst}{{EXCH}}")  # they know our call already
         cw_sp[2] = ("TU", "TU {LOG}")
         phone = [("CQ", ""), ("Exch", ""), ("TU", ""), ("QRZ", ""), *[("", "")] * 8]

@@ -967,6 +967,25 @@ def test_call_history_unknown_call_leaves_exchange_alone(tmp_path):
     assert w._exchange_edits["section"].text() == ""
 
 
+def test_call_history_refills_as_the_call_changes(tmp_path):
+    w = _window()
+    w._refdata.dir = tmp_path
+    w._refdata.import_call_history(
+        "Call,Class,Section\nK1AB,2A,EMA\nK1ABC,3A,OR\n",
+        [f.name for f in w.session.contest.exchange_fields()],
+    )
+    # Typing K1ABC passes through K1AB, whose exchange must not stick.
+    w._call.setText("K1AB")
+    w._call.setText("K1ABC")
+    assert w._exchange_edits["class"].text() == "3A"
+    assert w._exchange_edits["section"].text() == "OR"
+    # A correction survives a call change; the untouched fill is withdrawn.
+    w._exchange_edits["class"].setText("4A")
+    w._call.setText("K1ABCD")
+    assert w._exchange_edits["class"].text() == "4A"
+    assert w._exchange_edits["section"].text() == ""
+
+
 # --- update indicator (auto-update check) -------------------------------------
 
 
@@ -1900,6 +1919,198 @@ def test_esm_sp_space_into_exchange_switches_enter_to_agn():
     _fill_exchange(w, **{"class": "2A", "section": "CT"})
     w._on_enter()
     assert sent[-1] == "1E OR" and len(w.session.qsos()) == 1
+
+
+def test_f1_in_sp_asks_qrl_then_switches_to_run():
+    w, sent = _esm_window()
+    w._set_run(False)
+    w._fire_macro(1)
+    assert sent == ["QRL? DE W7ABC"] and w._run
+    w._on_enter()  # frequency is clear: in Run now, so Enter (or F1) calls CQ
+    assert sent[-1].startswith("CQ FD")
+    w._fire_macro(1)
+    assert sent[-1].startswith("CQ FD") and len(sent) == 3
+
+
+def test_f1_in_sp_with_a_blank_message_sends_the_run_cq():
+    w, sent = _esm_window()
+    w._macros.get("CW.SP", 1).content = ""
+    w._set_run(False)
+    w._fire_macro(1)
+    assert len(sent) == 1 and sent[0].startswith("CQ FD") and w._run
+
+
+def test_auto_cq_from_sp_starts_with_the_cq():
+    w, sent = _esm_window()
+    w._set_run(False)
+    w._autocq_action.setChecked(True)  # the menu toggle
+    assert len(sent) == 1 and sent[0].startswith("CQ FD") and w._run and w._autocq
+    w._stop_autocq()
+
+
+def _autocq_window(monkeypatch):
+    """A CW window with a (simulated) keyer and a frozen clock."""
+    from types import SimpleNamespace
+
+    from partyhams.radio.sim import SimRadio
+    from partyhams.ui import main_window
+
+    w, _ = _esm_window()
+    del w._send_cw  # the real one
+    w._poller = SimpleNamespace(radio=SimRadio())
+    monkeypatch.setattr(main_window.time, "monotonic", lambda: 1000.0)
+    w._macros.cw_wpm = 24
+    w.set_autocq_interval(5)
+    return w
+
+
+def test_auto_cq_interval_counts_from_the_end_of_the_cq(monkeypatch):
+    from partyhams.radio.sim import cw_seconds
+
+    w = _autocq_window(monkeypatch)
+    cq = cw_seconds("CQ FD W7ABC W7ABC FD", 24)
+    w._autocq_btn.click()
+    assert w._autocq_timer.isSingleShot()
+    assert w._autocq_timer.interval() == round((cq + 5) * 1000)
+    # A slower CQ takes longer; the listening time stays the same.
+    w._stop_tx()
+    w._macros.cw_wpm = 12
+    w._fire_macro(1)
+    assert w._autocq_timer.interval() == round((cq * 2 + 5) * 1000)
+    # Another message queues behind it, and pushes the next CQ out further.
+    w._fire_macro(8)
+    agn = cw_seconds("AGN?", 12)
+    assert w._autocq_timer.interval() == round((cq * 2 + agn + 5) * 1000)
+    # Changing the interval re-times the wait without sending another CQ.
+    busy = w._cw_busy_until
+    w.set_autocq_interval(3)
+    assert w._cw_busy_until == busy
+    assert w._autocq_timer.interval() == round((cq * 2 + agn + 3) * 1000)
+    w._stop_autocq()
+
+
+def test_auto_cq_phone_waits_for_playback_to_end(monkeypatch):
+    from types import SimpleNamespace
+
+    w = _autocq_window(monkeypatch)
+    w._autocq_action.setChecked(True)
+    w._cw_busy_until = 0.0
+    playing = [True]
+    w._sound = SimpleNamespace(isPlaying=lambda: playing[0])
+    w._on_wav_playing_changed((1, "CQ", "cq.wav"))
+    assert not w._autocq_timer.isActive()  # still talking
+    playing[0] = False
+    w._on_wav_playing_changed((1, "CQ", "cq.wav"))
+    assert w._autocq_timer.isActive() and w._autocq_timer.interval() == 5000
+    w._stop_autocq()
+
+
+def test_auto_cq_stays_on_across_qsos(monkeypatch):
+    w = _autocq_window(monkeypatch)
+    timer = w._autocq_timer
+    w._autocq_btn.click()
+    for call in ("K1ABC", "W9XYZ"):
+        w._call.setText(call)  # someone answers: hold the CQs, stay enabled
+        assert w._autocq and w._autocq_btn.isChecked() and not timer.isActive()
+        w._on_enter()  # his call + exchange
+        _fill_exchange(w, **{"class": "2A", "section": "CT"})
+        w._on_enter()  # TU + log
+        assert not timer.isActive()  # no CQ until the operator calls one
+    assert len(w.session.qsos()) == 2
+    w._on_enter()  # ESM: empty call -> CQ, and it repeats again
+    assert timer.isActive()
+    w._stop_tx()  # Esc
+    assert w._autocq and not timer.isActive()
+    w._fire_macro(1)
+    assert timer.isActive()
+    w._set_run(False)
+    assert w._autocq and not timer.isActive()
+    w._fire_macro(1)  # "QRL?" isn't a CQ: leave time for an answer
+    assert w._run and not timer.isActive()
+    w._fire_macro(1)
+    assert timer.isActive()
+    w._autocq_btn.click()
+    assert not w._autocq and not timer.isActive()
+    w._fire_macro(1)  # off: a single CQ
+    assert not timer.isActive()
+
+
+def test_turning_auto_cq_on_mid_qso_sends_nothing(monkeypatch):
+    w = _autocq_window(monkeypatch)
+    w._call.setText("K1ABC")
+    w._autocq_btn.click()
+    assert w._autocq and w._cw_busy_until == 0.0 and not w._autocq_timer.isActive()
+    w._autocq_btn.click()
+
+
+def test_auto_cq_button_and_menu_stay_in_step(monkeypatch):
+    w = _autocq_window(monkeypatch)
+    w._set_run(False)
+    w._autocq_btn.click()
+    assert w._autocq and w._run and w._autocq_action.isChecked() and w._autocq_btn.isChecked()
+    w._autocq_action.setChecked(False)
+    assert not w._autocq and not w._autocq_btn.isChecked() and not w._autocq_timer.isActive()
+    w._autocq_action.setChecked(True)
+    assert w._autocq_btn.isChecked()
+    w._autocq_btn.click()
+    assert not w._autocq and not w._autocq_action.isChecked() and not w._autocq_btn.isChecked()
+    # The menu ticks the interval in use, including one restored from settings.
+    ticked = [a.data() for a in w._autocq_group.actions() if a.isChecked()]
+    assert ticked == [5]
+
+
+def _esm_sp_prefilled(tmp_path):
+    from PySide6.QtWidgets import QApplication
+
+    w, sent = _esm_window()
+    w._refdata.dir = tmp_path
+    w._refdata.import_call_history(
+        "Call,Class,Section\nK1ABC,2A,CT\n",
+        [f.name for f in w.session.contest.exchange_fields()],
+    )
+    w.show()
+    w._set_run(False)
+    w._call.setFocus()
+    w._call.setText("K1ABC")
+    QApplication.processEvents()
+    assert w._exchange_edits["section"].text() == "CT"  # pre-filled
+    return w, sent
+
+
+def test_esm_sp_prefilled_exchange_still_sends_my_call_first(tmp_path):
+    from PySide6.QtWidgets import QApplication
+
+    w, sent = _esm_sp_prefilled(tmp_path)
+    assert w._esm_next_keys() == (4,)
+    w._on_enter()
+    w._on_enter()  # no answer: Enter again repeats my call
+    assert sent == ["W7ABC", "W7ABC"] and not w.session.qsos()
+    w._advance_entry_field(w._call, +1)  # Space: they came back to me
+    QApplication.processEvents()
+    assert w._esm_next_keys() == (2,)
+    w._on_enter()
+    assert sent[-1] == "1E OR" and len(w.session.qsos()) == 1
+
+
+def test_esm_sp_prefilled_exchange_corrected_or_sent_by_hand_counts(tmp_path):
+    w, sent = _esm_sp_prefilled(tmp_path)
+    w._exchange_edits["class"].setText("3A")  # the operator copied something
+    assert w._esm_next_keys() == (2,)
+
+    w, sent = _esm_sp_prefilled(tmp_path)
+    w._fire_macro(2)  # F2 pressed by hand from the call field: Enter just logs
+    assert w._esm_next_keys() == ()
+    w._on_enter()
+    assert sent == ["1E OR"] and len(w.session.qsos()) == 1
+
+
+def test_esm_run_flow_with_prefilled_exchange(tmp_path):
+    w, sent = _esm_sp_prefilled(tmp_path)
+    w._set_run(True)
+    w._on_enter()
+    assert sent == ["K1ABC", "1E OR"]
+    w._on_enter()
+    assert sent[-1].startswith("TU W7ABC") and len(w.session.qsos()) == 1
 
 
 def test_esm_sp_optional_exchange_stays_on_my_call_while_typing():
