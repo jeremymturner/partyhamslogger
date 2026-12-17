@@ -22,9 +22,11 @@ tuning to a familiar station in Search & Pounce pre-fills its Class/Section for
 you. Two layouts are accepted:
 
 - **N1MM Call History** — the standard format whose first line is
-  `!!Order!!,Call,Sect,…`; existing community/club files work as-is. The `Sect`
-  column maps to the Section field and `Exch1` to the Class field (so a standard
-  N1MM Field Day file fills both).
+  `!!Order!!,Call,Sect,…`. N1MM's column names are matched to the contest's own
+  fields: for example `Sect` and `Exch1` fill Section and Class in Field Day,
+  `Name` and `Exch1` (or `Sect`) fill Name and Nr in CWT, and `State` fills the
+  state/province in NAQP. Files without an `!!Order!!` line are read in N1MM's
+  default column order. N1MM's zone columns are not used.
 - **Simple CSV** — a header row whose first column is `Call`, followed by columns
   named after the contest's exchange fields, e.g.:
 
@@ -35,7 +37,9 @@ you. Two layouts are accepted:
   ```
 
 Column names are matched (case-insensitively) to the active contest's exchange
-fields, so import the file **after** choosing your contest. Auto-fill only
+fields, so import the file **after** choosing your contest, and import again when
+you change contests. The status bar lists which fields the file filled and which it
+had nothing for. Auto-fill only
 populates *blank* exchange fields — anything you type always wins — and it never
 blocks logging.
 
