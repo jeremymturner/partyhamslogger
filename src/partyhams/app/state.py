@@ -85,6 +85,9 @@ class AppState:
     arrow_sp: str = arrow_keys.DEFAULT_SP
     arrow_rit_step_hz: int = arrow_keys.DEFAULT_RIT_STEP_HZ
     arrow_tune_step_hz: int = arrow_keys.DEFAULT_TUNE_STEP_HZ
+    #: S&P with ↑/↓ on RIT: zero the RIT when the dial moves more than this.
+    arrow_sp_rit_reset: bool = False
+    arrow_sp_rit_reset_hz: int = arrow_keys.DEFAULT_SP_RIT_RESET_HZ
     #: One-way UDP log broadcast (Logs → UDP Broadcast…). Announces each logged
     #: QSO as a WSJT-X-format ADIF datagram so other software on the LAN can pick
     #: it up. Unrelated to the peer-to-peer sync network, which is per-log.
@@ -145,6 +148,8 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         data.get("arrow_sp"),
         data.get("arrow_rit_step_hz"),
         data.get("arrow_tune_step_hz"),
+        data.get("arrow_sp_rit_reset", False),
+        data.get("arrow_sp_rit_reset_hz", arrow_keys.DEFAULT_SP_RIT_RESET_HZ),
     )
     return AppState(
         current_log=data.get("current_log"),
@@ -174,6 +179,8 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         arrow_sp=arrows.sp,
         arrow_rit_step_hz=arrows.rit_step_hz,
         arrow_tune_step_hz=arrows.tune_step_hz,
+        arrow_sp_rit_reset=arrows.sp_rit_reset,
+        arrow_sp_rit_reset_hz=arrows.sp_rit_reset_hz,
         udp_log_enabled=data.get("udp_log_enabled", False),
         udp_log_host=data.get("udp_log_host", "127.0.0.1"),
         udp_log_port=clamp_port(data.get("udp_log_port", 2237)),
@@ -213,6 +220,8 @@ def save_state(state: AppState, path: Path = STATE_FILE) -> None:
         "arrow_sp": state.arrow_sp,
         "arrow_rit_step_hz": state.arrow_rit_step_hz,
         "arrow_tune_step_hz": state.arrow_tune_step_hz,
+        "arrow_sp_rit_reset": state.arrow_sp_rit_reset,
+        "arrow_sp_rit_reset_hz": state.arrow_sp_rit_reset_hz,
         "udp_log_enabled": state.udp_log_enabled,
         "udp_log_host": state.udp_log_host,
         "udp_log_port": state.udp_log_port,

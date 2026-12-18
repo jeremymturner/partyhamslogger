@@ -38,6 +38,12 @@ DEFAULT_SP = TUNE
 DEFAULT_RIT_STEP_HZ = 10
 DEFAULT_TUNE_STEP_HZ = 50
 
+#: S&P with ↑/↓ on RIT: zero the RIT once the dial moves more than this many Hz
+#: (the RIT was for the last station; the next one starts clean).
+DEFAULT_SP_RIT_RESET_HZ = 75
+SP_RIT_RESET_MIN_HZ = 10
+SP_RIT_RESET_MAX_HZ = 10_000
+
 
 @dataclass(frozen=True)
 class ArrowKeySettings:
@@ -47,6 +53,10 @@ class ArrowKeySettings:
     sp: str = DEFAULT_SP
     rit_step_hz: int = DEFAULT_RIT_STEP_HZ
     tune_step_hz: int = DEFAULT_TUNE_STEP_HZ
+    #: S&P + RIT arrows: reset the RIT to zero when the dial moves more than
+    #: ``sp_rit_reset_hz``. Off by default.
+    sp_rit_reset: bool = False
+    sp_rit_reset_hz: int = DEFAULT_SP_RIT_RESET_HZ
 
     def action(self, run_mode: bool) -> str:
         """The action for the current operating mode."""
@@ -54,7 +64,13 @@ class ArrowKeySettings:
 
     @classmethod
     def from_values(
-        cls, run: object, sp: object, rit_step_hz: object, tune_step_hz: object
+        cls,
+        run: object,
+        sp: object,
+        rit_step_hz: object,
+        tune_step_hz: object,
+        sp_rit_reset: object = False,
+        sp_rit_reset_hz: object = DEFAULT_SP_RIT_RESET_HZ,
     ) -> ArrowKeySettings:
         """Build settings from persisted (possibly hand-edited) values, replacing
         anything unknown with the default."""
@@ -63,6 +79,8 @@ class ArrowKeySettings:
             sp=_action(sp, DEFAULT_SP),
             rit_step_hz=_step(rit_step_hz, RIT_STEPS, DEFAULT_RIT_STEP_HZ),
             tune_step_hz=_step(tune_step_hz, TUNE_STEPS, DEFAULT_TUNE_STEP_HZ),
+            sp_rit_reset=sp_rit_reset is True,
+            sp_rit_reset_hz=_threshold(sp_rit_reset_hz),
         )
 
 
@@ -74,3 +92,11 @@ def _step(value: object, allowed: tuple[int, ...], default: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         return default
     return value if value in allowed else default
+
+
+def _threshold(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        return DEFAULT_SP_RIT_RESET_HZ
+    if SP_RIT_RESET_MIN_HZ <= value <= SP_RIT_RESET_MAX_HZ:
+        return value
+    return DEFAULT_SP_RIT_RESET_HZ

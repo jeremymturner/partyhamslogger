@@ -831,6 +831,114 @@ async def test_arrow_key_tuning_does_not_trigger_sp_wipe(monkeypatch):
     assert w._call.text() == ""
 
 
+async def test_sp_rit_reset_on_frequency_change(monkeypatch):
+    from PySide6.QtCore import Qt
+
+    from partyhams.app.arrow_keys import RIT, ArrowKeySettings
+
+    w, radio = _arrow_window(monkeypatch, 14_040_000)
+    w._set_run(False)
+    w.set_arrow_keys(ArrowKeySettings(sp=RIT, sp_rit_reset=True))  # default 75 Hz
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))  # anchor
+    _press(w, w._call, Qt.Key.Key_Up)
+    _press(w, w._call, Qt.Key.Key_Up)
+    await _settle()
+    assert radio.rit_hz == 20
+
+    # Small dial moves (within 75 Hz of where RIT was set) keep the RIT.
+    w._apply_radio_state(RadioState(freq_hz=14_040_050, mode=Mode.CW))
+    w._apply_radio_state(RadioState(freq_hz=14_040_075, mode=Mode.CW))
+    await _settle()
+    assert radio.rit_hz == 20
+
+    # Past the threshold: RIT goes back to zero.
+    w._apply_radio_state(RadioState(freq_hz=14_040_076, mode=Mode.CW))
+    await _settle()
+    assert radio.rit_hz == 0
+
+    # With RIT at zero the anchor follows the dial: slow tuning never resets
+    # an offset set later, until the dial moves on from where it was set.
+    w._apply_radio_state(RadioState(freq_hz=14_041_000, mode=Mode.CW))
+    _press(w, w._call, Qt.Key.Key_Down)
+    await _settle()
+    assert radio.rit_hz == -10
+    w._apply_radio_state(RadioState(freq_hz=14_041_060, mode=Mode.CW))
+    await _settle()
+    assert radio.rit_hz == -10
+    w._apply_radio_state(RadioState(freq_hz=14_040_900, mode=Mode.CW))
+    await _settle()
+    assert radio.rit_hz == 0
+
+
+async def test_sp_rit_reset_only_when_enabled_in_sp_with_rit_arrows(monkeypatch):
+    from partyhams.app.arrow_keys import RIT, TUNE, ArrowKeySettings
+
+    cases = [
+        (False, ArrowKeySettings(sp=RIT, sp_rit_reset=False)),  # checkbox off
+        (False, ArrowKeySettings(sp=TUNE, sp_rit_reset=True)),  # S&P arrows tune
+        (True, ArrowKeySettings(run=RIT, sp=RIT, sp_rit_reset=True)),  # Run mode
+    ]
+    for run, settings in cases:
+        w, radio = _arrow_window(monkeypatch, 14_040_000)
+        w._set_run(run)
+        w.set_arrow_keys(settings)
+        w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))
+        await radio.adjust_rit(30)
+        w._apply_radio_state(RadioState(freq_hz=14_045_000, mode=Mode.CW))
+        await _settle()
+        assert radio.rit_hz == 30, settings
+
+    # Custom threshold.
+    w, radio = _arrow_window(monkeypatch, 14_040_000)
+    w._set_run(False)
+    w.set_arrow_keys(ArrowKeySettings(sp=RIT, sp_rit_reset=True, sp_rit_reset_hz=200))
+    w._apply_radio_state(RadioState(freq_hz=14_040_000, mode=Mode.CW))
+    await radio.adjust_rit(30)
+    w._apply_radio_state(RadioState(freq_hz=14_040_150, mode=Mode.CW))
+    await _settle()
+    assert radio.rit_hz == 30
+    w._apply_radio_state(RadioState(freq_hz=14_040_250, mode=Mode.CW))
+    await _settle()
+    assert radio.rit_hz == 0
+
+
+def test_arrow_keys_dialog_rit_reset_controls():
+    from partyhams.app.arrow_keys import RIT, TUNE, ArrowKeySettings
+    from partyhams.ui.arrow_keys_dialog import ArrowKeysDialog
+
+    _window()  # ensures a QApplication
+    chosen = ArrowKeySettings(sp=RIT, sp_rit_reset=True, sp_rit_reset_hz=120)
+    dialog = ArrowKeysDialog(chosen)
+    assert dialog.settings() == chosen
+    assert dialog._sp_rit_reset.isEnabled() and dialog._sp_rit_reset_hz.isEnabled()
+    assert dialog._sp_rit_reset.text().replace("&&", "&") == (
+        "(S&P) Reset RIT to zero when freq changes more than: "
+    )
+    assert dialog._sp_rit_reset_hz.value() == 120
+    # Typing a new threshold into the entry field comes back out of settings().
+    dialog._sp_rit_reset_hz.lineEdit().setText("150")
+    dialog._sp_rit_reset_hz.interpretText()
+    assert dialog.settings().sp_rit_reset_hz == 150
+    dialog._sp_rit_reset_hz.setValue(120)
+    assert dialog._sp_rit_reset_note.isHidden()
+    # Whatever S&P's arrows do, the checkbox stays clickable; a note says it only
+    # takes effect with Step RIT.
+    dialog._sp.setCurrentIndex(dialog._sp.findData(TUNE))
+    assert dialog._sp_rit_reset.isEnabled() and not dialog._sp_rit_reset_note.isHidden()
+    dialog._sp.setCurrentIndex(dialog._sp.findData(RIT))
+    assert dialog._sp_rit_reset_note.isHidden()
+    dialog._sp_rit_reset.setChecked(False)
+    assert not dialog._sp_rit_reset_hz.isEnabled()
+
+    # From the defaults (S&P tunes), the box can still be ticked and saved.
+    fresh = ArrowKeysDialog(ArrowKeySettings())
+    assert fresh._sp_rit_reset.isEnabled() and not fresh._sp_rit_reset_hz.isEnabled()
+    fresh._sp_rit_reset.setChecked(True)
+    assert fresh._sp_rit_reset_hz.isEnabled()
+    assert fresh.settings().sp_rit_reset is True
+    assert fresh.settings().sp_rit_reset_hz == 75
+
+
 def test_arrow_keys_dialog_round_trip_and_persist(monkeypatch):
     from PySide6.QtWidgets import QDialog
 

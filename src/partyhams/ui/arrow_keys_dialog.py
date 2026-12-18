@@ -7,12 +7,16 @@ caller applies and persists them (see ``app/arrow_keys.py``).
 
 from __future__ import annotations
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QHBoxLayout,
     QLabel,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -63,6 +67,41 @@ class ArrowKeysDialog(QDialog):
         form.addRow("Tuning step:", self._tune_step)
         outer.addLayout(form)
 
+        # S&P + RIT: zero the RIT when the dial moves on to the next station.
+        # One row: [x] (S&P) Reset RIT to zero when freq changes more than: [ 75 ] Hz
+        self._sp_rit_reset = QCheckBox("(S&&P) Reset RIT to zero when freq changes more than: ")
+        self._sp_rit_reset.setChecked(settings.sp_rit_reset)
+        self._sp_rit_reset.setToolTip(
+            "Takes effect when \"In S&P\" is set to Step RIT: zero the radio's RIT "
+            "once the dial frequency moves more than this many hertz."
+        )
+        self._sp_rit_reset_hz = QSpinBox()
+        self._sp_rit_reset_hz.setRange(
+            arrow_keys.SP_RIT_RESET_MIN_HZ, arrow_keys.SP_RIT_RESET_MAX_HZ
+        )
+        self._sp_rit_reset_hz.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)
+        self._sp_rit_reset_hz.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self._sp_rit_reset_hz.setFixedWidth(60)
+        self._sp_rit_reset_hz.setValue(settings.sp_rit_reset_hz)
+        self._sp_rit_reset_hz.setToolTip(
+            f"Threshold in hertz ({arrow_keys.SP_RIT_RESET_MIN_HZ}–"
+            f"{arrow_keys.SP_RIT_RESET_MAX_HZ}; default {arrow_keys.DEFAULT_SP_RIT_RESET_HZ})"
+        )
+        reset_row = QHBoxLayout()
+        reset_row.setSpacing(4)
+        reset_row.addWidget(self._sp_rit_reset)
+        reset_row.addWidget(self._sp_rit_reset_hz)
+        reset_row.addWidget(QLabel("Hz"))
+        reset_row.addStretch(1)
+        outer.addLayout(reset_row)
+        self._sp_rit_reset_note = QLabel()
+        self._sp_rit_reset_note.setWordWrap(True)
+        self._sp_rit_reset_note.setStyleSheet(f"color: {style.TEXT_DIM};")
+        outer.addWidget(self._sp_rit_reset_note)
+        self._sp.currentIndexChanged.connect(self._sync_enabled)
+        self._sp_rit_reset.toggled.connect(self._sync_enabled)
+        self._sync_enabled()
+
         help_label = QLabel(_HELP)
         help_label.setWordWrap(True)
         help_label.setStyleSheet(f"color: {style.TEXT_DIM};")
@@ -75,6 +114,17 @@ class ArrowKeysDialog(QDialog):
         buttons.rejected.connect(self.reject)
         outer.addWidget(buttons)
 
+    def _sync_enabled(self) -> None:
+        """The threshold follows the checkbox. The checkbox stays clickable, but the
+        reset only acts when S&P's arrows step RIT, so say so when they don't."""
+        on = self._sp_rit_reset.isChecked()
+        self._sp_rit_reset_hz.setEnabled(on)
+        idle = on and self._sp.currentData() != arrow_keys.RIT
+        self._sp_rit_reset_note.setText(
+            "Set \"In S&P\" to Step RIT for the RIT reset to take effect." if idle else ""
+        )
+        self._sp_rit_reset_note.setVisible(idle)
+
     def settings(self) -> ArrowKeySettings:
         """The chosen settings."""
         return ArrowKeySettings(
@@ -82,4 +132,6 @@ class ArrowKeysDialog(QDialog):
             sp=self._sp.currentData(),
             rit_step_hz=self._rit_step.currentData(),
             tune_step_hz=self._tune_step.currentData(),
+            sp_rit_reset=self._sp_rit_reset.isChecked(),
+            sp_rit_reset_hz=self._sp_rit_reset_hz.value(),
         )
