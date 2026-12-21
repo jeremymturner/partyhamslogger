@@ -15,6 +15,7 @@ content inside the app via **Help → User Guide…**.
 | [Main logging window](main-window.md) | Score bar, entry row, log table, F-key macros, menus |
 | [Network panel](network-panel.md) | Station roster, per-station stats, chat |
 | [Sections Worked](sections.md) | Multiplier grid and the schematic section map |
+| [Statistics](statistics.md) | Live dashboards you build: rates and totals by operator, band, mode, section |
 | [New Log](new-log.md) | Creating a log: contest, station, exchange, network |
 | [Open Log](open-log.md) | Reopening and switching between saved logs |
 | [Radio / CAT](radio.md) | Choosing a rig: Hamlib, FlexRadio, Icom CI-V / LAN |

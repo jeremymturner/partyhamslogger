@@ -18,6 +18,7 @@ It is idempotent: re-running just overwrites the PNGs.
 from __future__ import annotations
 
 import os
+import random
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -38,6 +39,7 @@ from partyhams.app.macros import load_macros  # noqa: E402
 from partyhams.app.session import LogSession, build_session  # noqa: E402
 from partyhams.cluster import parse_spot  # noqa: E402
 from partyhams.cluster.directory import parse_nodes  # noqa: E402
+from partyhams.contest.sections import SECTION_GROUPS  # noqa: E402
 from partyhams.core.clock import new_uuid  # noqa: E402
 from partyhams.core.models import QSO, Mode, utcnow  # noqa: E402
 from partyhams.ui import style  # noqa: E402
@@ -53,6 +55,7 @@ from partyhams.ui.qrz_dialog import QrzDialog  # noqa: E402
 from partyhams.ui.radio_dialog import RadioDialog  # noqa: E402
 from partyhams.ui.sections_window import SectionsWindow  # noqa: E402
 from partyhams.ui.shortcuts import ShortcutsDialog  # noqa: E402
+from partyhams.ui.stats_window import StatisticsWindow  # noqa: E402
 from partyhams.ui.wsjtx_panel import WsjtxPanel  # noqa: E402
 
 # --- sample data ----------------------------------------------------------- #
@@ -271,6 +274,63 @@ def build_sections_window(session: LogSession) -> SectionsWindow:
     return SectionsWindow(session)
 
 
+def make_busy_session() -> LogSession:
+    """A made-up day of multi-op Field Day, for the statistics shots."""
+    session = make_sample_session()
+    session.wipe_log()
+    rng = random.Random(7)
+    ops = ["W7PH", "N0AW", "AB1QRP", "KD2ABC", "W3GHI"]
+    slots = [
+        (14_040_000, Mode.CW), (7_030_000, Mode.CW), (3_540_000, Mode.CW),
+        (14_250_000, Mode.USB), (7_200_000, Mode.LSB), (21_300_000, Mode.USB),
+        (14_074_000, Mode.FT8),
+    ]  # fmt: skip
+    sections = [s for group in SECTION_GROUPS.values() for s in group]
+    now = utcnow()
+    minute = 20 * 60.0
+    n = 0
+    while minute > 1:
+        # Busier at the start and end; each operator does a few hours at a time.
+        minute -= rng.expovariate(1.0 if 300 < minute < 800 else 1.7)
+        shift = int(minute // 240)
+        op = ops[(shift + rng.randrange(3)) % len(ops)]
+        freq, mode = slots[(ops.index(op) + rng.randrange(3)) % len(slots)]
+        n += 1
+        call = f"{rng.choice('KNW')}{rng.randrange(10)}" + "".join(rng.choices("ABCDEFGH", k=3))
+        session.engine.log.apply(
+            QSO(
+                uuid=f"demo{n:05}", station_id=f"peer-{ops.index(op) % 3}", operator=op,
+                station_callsign="W7PH", call=call, freq_hz=freq, mode=mode,
+                timestamp=now - timedelta(minutes=max(minute, 0.2)),
+                exchange_rcvd={"class": "2A", "section": rng.choice(sections[: 12 + n // 20])},
+            )
+        )  # fmt: skip
+    return session
+
+
+def save_statistics_shots() -> list[Path]:
+    window = StatisticsWindow()
+    window.set_session(make_busy_session())
+    shots = [_save(window, "statistics", 1180, 820)]
+    window._tabs.setCurrentIndex(1)
+    shots.append(_save(window, "statistics-operators", 1180, 960))
+    window.settings.dashboards[4].panels[0].map_view = "country"
+    window._tabs.setCurrentIndex(4)
+    window.resize(1100, 860)
+    window.show()
+    window._panels[0].map._picked("unit", "US-CO")
+    for _ in range(8):  # the panel grows to fit, which takes a few passes
+        QApplication.processEvents()
+    shots.append(_save(window, "statistics-map", 1100, 860))
+    window._tabs.setCurrentIndex(2)
+    window.show()
+    window.edit_panel(window._panels[4])
+    shots.append(_save(window._dialog, "statistics-editor", 920, 580))
+    window._dialog.reject()
+    window.close()
+    return shots
+
+
 def build_cluster_window() -> ClusterWindow:
     window = ClusterWindow(login_call="W7PH")
     spots = [
@@ -406,6 +466,7 @@ def generate_all() -> list[Path]:
 
     written.append(_save(build_network_panel(session), "network-panel", 360, 560))
     written.append(_save(build_sections_window(session), "sections", 960, 560))
+    written += save_statistics_shots()
     written += save_cluster_shots()
     written.append(_save(build_wsjtx_panel(), "wsjtx", 640, 180))
     written.append(_save(build_macros_dialog(session), "macros", 600, 460))

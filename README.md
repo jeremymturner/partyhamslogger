@@ -61,7 +61,8 @@ to match your OS appearance.
 There's lots more: networked multi-station log + chat sync, a DX-cluster
 bandmap with click-to-tune and call hints, WSJT-X digital-mode integration, QRZ lookups, POTA, a
 contest calendar, an Auto-CQ, super-check-partial, and a per-station stats
-drill-down. The fastest tour is the built-in **Help → User Guide** (a screenshot
+drill-down, and a separate live **Statistics** window with dashboards and maps you
+build yourself. The fastest tour is the built-in **Help → User Guide** (a screenshot
 per screen) — also browsable on disk under [docs/guide/](docs/guide/index.md).
 
 ## Getting started (dev)

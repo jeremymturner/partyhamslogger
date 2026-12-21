@@ -16,7 +16,7 @@ Pure Python, no Qt.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 
@@ -41,6 +41,9 @@ class CountryInfo:
     continent: str  # NA SA EU AF AS OC AN
     cq_zone: int
     itu_zone: int
+    #: Roughly the middle of the entity, in degrees (north and east positive).
+    lat: float = 0.0
+    lon: float = 0.0
 
 
 class CountryTable:
@@ -50,6 +53,7 @@ class CountryTable:
         self._prefixes: dict[str, CountryInfo] = {}
         self._exact: dict[str, CountryInfo] = {}
         self._max_len = 0
+        self._entities: list[CountryInfo] = []
         self._parse(text)
 
     def _parse(self, text: str) -> None:
@@ -68,7 +72,10 @@ class CountryTable:
                     continent=parts[3],
                     cq_zone=int(parts[1]),
                     itu_zone=int(parts[2]),
+                    lat=float(parts[4]),
+                    lon=-float(parts[5]),  # the file counts west as positive
                 )
+                self._entities.append(base)
                 body = []
                 continue
             if base is None:
@@ -95,7 +102,7 @@ class CountryTable:
                 elif m.group(3):
                     cont = m.group(3)
             key = _OVERRIDE.sub("", token).upper()
-            info = CountryInfo(base.entity, base.primary_prefix, cont, cq, itu)
+            info = replace(base, continent=cont, cq_zone=cq, itu_zone=itu)
             if exact:
                 self._exact[key] = info
             else:
@@ -104,6 +111,10 @@ class CountryTable:
 
     def __len__(self) -> int:
         return len(self._prefixes) + len(self._exact)
+
+    def entities(self) -> list[CountryInfo]:
+        """Every entity in the file, with its own zones and position."""
+        return list(self._entities)
 
     def lookup(self, call: str) -> CountryInfo | None:
         """Resolve ``call`` to its country info, or ``None`` if unknown / maritime."""

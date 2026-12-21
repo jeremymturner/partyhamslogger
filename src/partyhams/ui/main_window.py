@@ -308,6 +308,8 @@ class MainWindow(QMainWindow):
         #: Set by the app: on_change_autoexport(enabled, minutes, only_if_new).
         self.on_change_autoexport: Callable[[bool, int, bool], None] | None = None
         self._sections_window: SectionsWindow | None = None
+        #: Set by the app, which owns the Statistics window: on_open_stats() shows it.
+        self.on_open_stats: Callable[[], None] | None = None
         # DX cluster + bandmap (its own window). The hint is the spotted station the
         # dial is on, shown above the call field (N1MM's "call frame").
         self._cluster_window: ClusterWindow | None = None
@@ -2237,6 +2239,11 @@ class MainWindow(QMainWindow):
         sections = self._view_menu.addAction("Sections Worked…", self._open_sections)
         sections.setShortcut(QKeySequence(sc.SECTIONS))
         sections.setStatusTip("Live multiplier grid and schematic section map")
+        stats = self._view_menu.addAction(
+            "Statistics…", lambda: self.on_open_stats and self.on_open_stats()
+        )
+        stats.setShortcut(QKeySequence(sc.STATISTICS))
+        stats.setStatusTip("Live dashboards: rates and totals by operator, band, mode, section…")
         cluster = self._view_menu.addAction("DX Cluster && Bandmap…", self._open_cluster)
         cluster.setStatusTip("Spots from a DX cluster on a bandmap: click one to tune to it")
         labels = ("Next Spot Up", "Next Spot Down", "Next Multiplier Up", "Next Multiplier Down")

@@ -53,10 +53,12 @@ from partyhams.radio.icom_kinds import SERIAL_KINDS, TCP_LAN_KINDS, UDP_LAN_KIND
 from partyhams.radio.icom_net import IcomNet
 from partyhams.radio.icom_tcp import IcomTCP
 from partyhams.radio.sim import SimRadio
+from partyhams.stats import StatsSettings
 from partyhams.ui.log_dialog import LogDialog
 from partyhams.ui.main_window import MainWindow
 from partyhams.ui.open_log_dialog import OpenLogDialog
 from partyhams.ui.radio_dialog import RadioDialog
+from partyhams.ui.stats_window import StatisticsWindow
 from partyhams.ui.style import app_icon, apply_font, apply_theme
 
 APP_NAME = "PartyHams Logger"
@@ -310,6 +312,15 @@ def run() -> int:
             f"{n} skimmer{'s' if n != 1 else ''} connected."
         )
 
+    # The Statistics window is owned here too: its own window, open across log switches.
+    stats_window = StatisticsWindow(StatsSettings.from_dict(state.stats))
+
+    def _change_stats(settings: StatsSettings) -> None:
+        state.stats = settings.to_dict()
+        save_state(state)
+
+    stats_window.on_change_settings = _change_stats
+
     async def amain() -> None:
         await _apply_skimmer_api()
         node_directory = NodeDirectory(APP_DIR / "cluster_nodes.json")
@@ -320,6 +331,7 @@ def run() -> int:
             await active.start()
             acquire_log_lock(_active_log_path(), now=time.time())
             window = MainWindow(active, on_close=close_event.set)
+            window.on_open_stats = stats_window.open
             window.on_change_radio = lambda w=window: _request_radio_change(w)
             window.on_new_log = lambda w=window: _new_log_flow(w)
             window.on_open_log = lambda w=window: _open_log_flow(w)
@@ -375,6 +387,9 @@ def run() -> int:
                     sp_rit_reset_hz=state.arrow_sp_rit_reset_hz,
                 )
             )
+            stats_window.set_session(active)
+            if stats_window.settings.window_open and not stats_window.isVisible():
+                stats_window.show()  # before the logging window, which keeps the keyboard
             window.show()
             window.on_change_cluster = _change_cluster
             window.node_directory = node_directory
@@ -393,6 +408,7 @@ def run() -> int:
             await window.stop_wsjtx()
             reconnect_cluster = window.shut_down_cluster()
             release_log_lock(_active_log_path())  # let other instances reuse this log
+            stats_window.set_session(None)  # it stays up, for the next log
             await active.stop()
             window._on_close = None  # don't re-fire close_event during teardown
             if window._sections_window is not None:
@@ -401,6 +417,7 @@ def run() -> int:
             window.deleteLater()
 
             ctx["session"], ctx["next"] = ctx["next"], None
+        stats_window.shut_down()
         await skimmer_api.stop()
         app.quit()
 
@@ -572,7 +589,7 @@ def run() -> int:
         state.theme = apply_theme(app, name)
         save_state(state)
         for win in app.topLevelWidgets():
-            if isinstance(win, MainWindow):
+            if isinstance(win, MainWindow | StatisticsWindow):
                 win.restyle()
 
     # --- font change (live + persisted) ---
@@ -580,7 +597,7 @@ def run() -> int:
         state.font_family, state.font_size = apply_font(app, family, size)
         save_state(state)
         for win in app.topLevelWidgets():
-            if isinstance(win, MainWindow):
+            if isinstance(win, MainWindow | StatisticsWindow):
                 win.restyle()
 
     with loop:
