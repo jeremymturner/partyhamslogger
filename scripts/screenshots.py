@@ -36,6 +36,8 @@ from PySide6.QtWidgets import QApplication, QWidget  # noqa: E402
 
 from partyhams.app.macros import load_macros  # noqa: E402
 from partyhams.app.session import LogSession, build_session  # noqa: E402
+from partyhams.cluster import parse_spot  # noqa: E402
+from partyhams.cluster.directory import parse_nodes  # noqa: E402
 from partyhams.core.clock import new_uuid  # noqa: E402
 from partyhams.core.models import QSO, Mode, utcnow  # noqa: E402
 from partyhams.ui import style  # noqa: E402
@@ -270,7 +272,53 @@ def build_sections_window(session: LogSession) -> SectionsWindow:
 
 
 def build_cluster_window() -> ClusterWindow:
-    return ClusterWindow(login_call="W7PH")
+    window = ClusterWindow(login_call="W7PH")
+    spots = [
+        ("K1ABC", 14_011_200), ("DL5XYZ", 14_013_000), ("N5DEF", 14_016_400),
+        ("W2XYZ", 14_018_100), ("JA1QRP", 14_019_900), ("VE3AAA", 14_021_500),
+        ("KH6JKL", 14_025_000), ("G4QQQ", 14_027_300), ("N6PQ", 14_028_800),
+        ("PY2BBB", 14_031_600), ("W4GH", 14_034_000),
+    ]  # fmt: skip
+    status = {"W2XYZ": "worked", "N6PQ": "worked", "JA1QRP": "mult", "PY2BBB": "mult"}
+    window.classify = lambda entry: status.get(entry.call, "new")
+    for call, freq in spots:
+        line = f"DX de W3LPL-#: {freq / 1000:.1f} {call} CW 22 dB 28 WPM 1234Z"
+        window._on_spot(parse_spot(line))
+    window._tick()
+    window.set_dial(14_025_050, Mode.CW, live=True)
+    window._set_status("Logged in to w3lpl.net as W7PH")
+    return window
+
+
+def save_cluster_shots() -> list[Path]:
+    window = build_cluster_window()
+    window.settings.favorites = ["w3lpl.net:7373"]
+    window.settings.node_rates = {"w3lpl.net:7373": 64, "dxc.ve7cc.net:23": 48}
+    window.directory.stats = parse_nodes(
+        """[
+        {"call":"W3LPL-1","ip":"dxc.w3lpl.net:7373","node_type":"dxspider","locals":296,
+         "month_uptime_rate":100,"updays":137},
+        {"call":"VE7CC-1","ip":"ve7cc.net","node_type":"CCC","locals":1022,
+         "month_uptime_rate":100,"updays":44},
+        {"call":"NC7J-1","ip":"dxc.nc7j.com:7373","node_type":"arc","locals":5620,
+         "month_uptime_rate":98,"updays":27},
+        {"call":"AE5E","ip":"dxspots.com","node_type":"CCC","locals":516,
+         "month_uptime_rate":99,"updays":2},
+        {"call":"W1DX","ip":"dxusa.net:7300","node_type":"dxspider","locals":151,
+         "month_uptime_rate":92,"updays":5}]"""
+    )
+    window.directory.fetched_at = 1_797_800_000
+    window._live_endpoint = window.settings.endpoint = "w3lpl.net:7373"
+    window._fill_nodes()
+    shots = [_save(window, "dx-cluster", 480, 640)]
+    window._filters_on.setChecked(False)  # the sample spots all come from one skimmer
+    window._min_skimmers.setValue(2)
+    window._spotter_continents["NA"].setChecked(True)
+    window._tabs.setCurrentIndex(2)
+    shots.append(_save(window, "dx-cluster-filters", 480, 720))
+    window._tabs.setCurrentIndex(3)
+    shots.append(_save(window, "dx-cluster-nodes", 600, 640))
+    return shots
 
 
 def build_wsjtx_panel() -> WsjtxPanel:
@@ -358,7 +406,7 @@ def generate_all() -> list[Path]:
 
     written.append(_save(build_network_panel(session), "network-panel", 360, 560))
     written.append(_save(build_sections_window(session), "sections", 960, 560))
-    written.append(_save(build_cluster_window(), "dx-cluster", 720, 460))
+    written += save_cluster_shots()
     written.append(_save(build_wsjtx_panel(), "wsjtx", 640, 180))
     written.append(_save(build_macros_dialog(session), "macros", 600, 460))
     written.append(_save(build_log_dialog(), "new-log", 560, 460))

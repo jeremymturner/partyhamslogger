@@ -101,6 +101,9 @@ class AppState:
     skimmer_api_port: int = 52001
     #: Accept connections from other computers (bind 0.0.0.0), not just this one.
     skimmer_api_lan: bool = False
+    #: DX cluster + bandmap window (View → DX Cluster & Bandmap): node, login, spot
+    #: filters. See app/cluster_settings.py for the keys and their defaults.
+    cluster: dict = field(default_factory=dict)
 
 
 #: Valid TCP/UDP port range for the log-broadcast target.
@@ -187,6 +190,7 @@ def load_state(path: Path = STATE_FILE) -> AppState:
         skimmer_api_enabled=bool(data.get("skimmer_api_enabled", False)),
         skimmer_api_port=clamp_port(data.get("skimmer_api_port", 52001), 52001),
         skimmer_api_lan=bool(data.get("skimmer_api_lan", False)),
+        cluster=data["cluster"] if isinstance(data.get("cluster"), dict) else {},
     )
 
 
@@ -228,6 +232,7 @@ def save_state(state: AppState, path: Path = STATE_FILE) -> None:
         "skimmer_api_enabled": state.skimmer_api_enabled,
         "skimmer_api_port": state.skimmer_api_port,
         "skimmer_api_lan": state.skimmer_api_lan,
+        "cluster": state.cluster,
     }
     path.write_text(json.dumps(payload, indent=2))
 

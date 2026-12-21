@@ -20,6 +20,7 @@ from PySide6.QtCore import QEvent, QObject, QTimer
 from PySide6.QtWidgets import QApplication, QDialog
 
 from partyhams.app.arrow_keys import ArrowKeySettings
+from partyhams.app.cluster_settings import ClusterSettings
 from partyhams.app.locks import (
     acquire_log_lock,
     is_log_in_use,
@@ -35,7 +36,16 @@ from partyhams.app.session import (
     summarize_log,
 )
 from partyhams.app.skimmer_api import SkimmerApiServer
-from partyhams.app.state import AppState, load_state, new_log_path, push_recent, save_state
+from partyhams.app.state import (
+    APP_DIR,
+    AppState,
+    load_state,
+    new_log_path,
+    push_recent,
+    save_state,
+)
+from partyhams.cluster.bandmap import Bandmap
+from partyhams.cluster.directory import NodeDirectory
 from partyhams.radio.flex import FlexRadio
 from partyhams.radio.hamlib import HamlibRadio
 from partyhams.radio.icom_civ import IcomCIV
@@ -302,6 +312,9 @@ def run() -> int:
 
     async def amain() -> None:
         await _apply_skimmer_api()
+        node_directory = NodeDirectory(APP_DIR / "cluster_nodes.json")
+        bandmap = Bandmap()  # outlives log switches, like the cluster connection
+        reconnect_cluster = False
         while ctx["session"] is not None:
             active = ctx["session"]
             await active.start()
@@ -363,6 +376,11 @@ def run() -> int:
                 )
             )
             window.show()
+            window.on_change_cluster = _change_cluster
+            window.node_directory = node_directory
+            window.set_cluster(
+                ClusterSettings.from_dict(state.cluster), bandmap, reconnect_cluster
+            )
             ctx["poller"] = await _start_poller(_poller_from_radio(state.radio), window)
             window.set_poller(ctx["poller"])
 
@@ -373,6 +391,7 @@ def run() -> int:
                 await ctx["poller"].stop()
                 ctx["poller"] = None
             await window.stop_wsjtx()
+            reconnect_cluster = window.shut_down_cluster()
             release_log_lock(_active_log_path())  # let other instances reuse this log
             await active.stop()
             window._on_close = None  # don't re-fire close_event during teardown
@@ -538,6 +557,10 @@ def run() -> int:
         state.arrow_tune_step_hz = settings.tune_step_hz
         state.arrow_sp_rit_reset = settings.sp_rit_reset
         state.arrow_sp_rit_reset_hz = settings.sp_rit_reset_hz
+        save_state(state)
+
+    def _change_cluster(settings: ClusterSettings) -> None:
+        state.cluster = settings.to_dict()
         save_state(state)
 
     def _change_sp_qsy_wipe(on: bool) -> None:
