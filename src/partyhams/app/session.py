@@ -120,6 +120,11 @@ class LogSession:
         """Register a no-arg callback fired whenever the log changes."""
         self._listeners.append(callback)
 
+    def remove_listener(self, callback: Callable[[], None]) -> None:
+        """Stop calling ``callback`` (one that isn't registered is ignored)."""
+        if callback in self._listeners:
+            self._listeners.remove(callback)
+
     def _emit(self) -> None:
         for callback in self._listeners:
             callback()

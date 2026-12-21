@@ -19,6 +19,7 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | `Ctrl+M` | Edit macros… |
 | `Ctrl+Shift+M` | Toggle ESM (Enter sends messages) |
 | `Ctrl+Shift+S` | Sections Worked window |
+| `Ctrl+Shift+T` | [Statistics](statistics.md) window |
 | `Ctrl+Shift+N` | Toggle network panel |
 | `Ctrl+↓` / `Ctrl+↑` | Next unworked [cluster spot](dx-cluster.md), higher / lower in frequency |
 | `Ctrl+Alt+↓` / `Ctrl+Alt+↑` | Next new multiplier, higher / lower in frequency |

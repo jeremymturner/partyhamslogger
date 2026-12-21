@@ -27,6 +27,7 @@ EXPECTED_PAGES = [
     "main-window.md",
     "network-panel.md",
     "sections.md",
+    "statistics.md",
     "new-log.md",
     "open-log.md",
     "radio.md",

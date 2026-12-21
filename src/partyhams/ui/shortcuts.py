@@ -33,6 +33,7 @@ EDIT_MACROS = "Ctrl+M"
 TOGGLE_ESM = "Ctrl+Shift+M"
 TOGGLE_RUN = "Alt+U"  # N1MM's Run / S&P toggle
 SECTIONS = "Ctrl+Shift+S"
+STATISTICS = "Ctrl+Shift+T"
 TOGGLE_NETWORK = "Ctrl+Shift+N"
 SHORTCUTS = "Ctrl+/"
 # N1MM's bandmap keys. Down is up in frequency: the bandmap has the lowest at the top.
@@ -60,6 +61,7 @@ COMMANDS: list[tuple[str, str]] = [
     (TOGGLE_ESM, "Toggle ESM (Enter sends messages)"),
     (TOGGLE_RUN, "Toggle Run / Search & Pounce"),
     (SECTIONS, "Sections worked window"),
+    (STATISTICS, "Statistics window"),
     (TOGGLE_NETWORK, "Toggle network panel"),
     (NEXT_SPOT_UP, "Next cluster spot, higher in frequency"),
     (NEXT_SPOT_DOWN, "Next cluster spot, lower in frequency"),

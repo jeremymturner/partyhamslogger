@@ -29,6 +29,7 @@ _PAGES: list[tuple[str, str]] = [
     ("main-window.md", "Main window"),
     ("network-panel.md", "Network panel"),
     ("sections.md", "Sections Worked"),
+    ("statistics.md", "Statistics"),
     ("new-log.md", "New Log"),
     ("open-log.md", "Open Log"),
     ("radio.md", "Radio / CAT"),
