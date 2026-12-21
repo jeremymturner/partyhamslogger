@@ -15,6 +15,9 @@ Enter logs the QSO.
   badge. Without a radio, manual **Band** and **Mode** pickers appear here; when
   a CAT radio is connected it supplies band/mode/frequency automatically, so
   those pickers are hidden and the data is shown in the status bar instead.
+- **Call hint** — while the [DX Cluster & Bandmap](dx-cluster.md) window is open,
+  a line above the call field names the spotted station you're tuned to. Press
+  **Space** in the empty call field to take it.
 - **Log table** — every QSO in the active log, newest at the top, with columns
   adapted to the contest (e.g. Field Day has no RST columns). **Double-click** a
   row to edit a QSO's details, or **right-click** for Edit / Delete. Edits and
@@ -57,7 +60,7 @@ matches, and (if configured) QRZ lookup results.
 - **Radio** — Select Radio (choose/change the CAT connection).
 - **WSJT-X** — enable the UDP listener and set its port.
 - **Macros** — edit messages, toggle ESM, Auto-CQ and its interval.
-- **View** — Sections Worked, DX Cluster, Theme, Font, and the Network dock toggle.
+- **View** — Sections Worked, DX Cluster & Bandmap, Theme, Font, and the Network dock toggle.
 - **Tools** — QRZ Login, Reference Data imports.
 - **Help** — User Guide, Keyboard Shortcuts, About.
 

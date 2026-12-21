@@ -20,7 +20,7 @@ content inside the app via **Help → User Guide…**.
 | [Radio / CAT](radio.md) | Choosing a rig: Hamlib, FlexRadio, Icom CI-V / LAN |
 | [Macros & ESM](macros.md) | F-key messages, ESM, and Auto-CQ |
 | [WSJT-X](wsjtx.md) | FT8/FT4 logging over UDP (see also the full WSJT-X notes) |
-| [DX Cluster](dx-cluster.md) | Connecting to a cluster and spotting |
+| [DX Cluster](dx-cluster.md) | Cluster connection, bandmap, call hints and next-spot keys |
 | [Themes & fonts](themes-fonts.md) | Dark/light themes and base font |
 | [Reference data](reference-data.md) | Super Check Partial, city.dat, LoTW/eQSL/QRZ user lists |
 | [QRZ.com lookups](qrz.md) | Live callsign lookups as you type |

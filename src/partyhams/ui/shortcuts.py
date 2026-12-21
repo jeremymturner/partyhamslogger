@@ -35,6 +35,18 @@ TOGGLE_RUN = "Alt+U"  # N1MM's Run / S&P toggle
 SECTIONS = "Ctrl+Shift+S"
 TOGGLE_NETWORK = "Ctrl+Shift+N"
 SHORTCUTS = "Ctrl+/"
+# N1MM's bandmap keys. Down is up in frequency: the bandmap has the lowest at the top.
+NEXT_SPOT_UP = "Ctrl+Down"
+NEXT_SPOT_DOWN = "Ctrl+Up"
+NEXT_MULT_UP = "Ctrl+Alt+Down"
+NEXT_MULT_DOWN = "Ctrl+Alt+Up"
+#: (keyspec, direction in frequency, new multipliers only)
+SPOT_STEPS: list[tuple[str, int, bool]] = [
+    (NEXT_SPOT_UP, +1, False),
+    (NEXT_SPOT_DOWN, -1, False),
+    (NEXT_MULT_UP, +1, True),
+    (NEXT_MULT_DOWN, -1, True),
+]
 
 # (keyspec, description) for the help dialog's "Commands" group — order matters.
 COMMANDS: list[tuple[str, str]] = [
@@ -49,6 +61,10 @@ COMMANDS: list[tuple[str, str]] = [
     (TOGGLE_RUN, "Toggle Run / Search & Pounce"),
     (SECTIONS, "Sections worked window"),
     (TOGGLE_NETWORK, "Toggle network panel"),
+    (NEXT_SPOT_UP, "Next cluster spot, higher in frequency"),
+    (NEXT_SPOT_DOWN, "Next cluster spot, lower in frequency"),
+    (NEXT_MULT_UP, "Next new multiplier, higher in frequency"),
+    (NEXT_MULT_DOWN, "Next new multiplier, lower in frequency"),
     (SHORTCUTS, "Keyboard shortcuts (this window)"),
 ]
 
@@ -62,6 +78,7 @@ OPERATING: list[tuple[str, str]] = [
     ("'", "Send TU (F3) and log"),
     ("↑ / ↓", "RIT, tune, or CW speed — set per Run / S&P in Macros → Up/Down Arrow Keys"),
     ("Ctrl+R", "Reset RIT to zero"),
+    ("Space", "In an empty call field: take the call hint from the DX cluster"),
     ("Esc", "Emergency stop transmitting"),
 ]
 

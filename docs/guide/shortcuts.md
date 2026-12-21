@@ -20,6 +20,8 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | `Ctrl+Shift+M` | Toggle ESM (Enter sends messages) |
 | `Ctrl+Shift+S` | Sections Worked window |
 | `Ctrl+Shift+N` | Toggle network panel |
+| `Ctrl+↓` / `Ctrl+↑` | Next unworked [cluster spot](dx-cluster.md), higher / lower in frequency |
+| `Ctrl+Alt+↓` / `Ctrl+Alt+↑` | Next new multiplier, higher / lower in frequency |
 | `Ctrl+/` | Keyboard shortcuts (this window) |
 
 ## Operating keys
@@ -36,7 +38,7 @@ matches the menus. On macOS, `Ctrl` is shown and used as `⌘`.
 | `Ctrl+R` | Reset RIT to zero (on macOS both `⌘R` and `⌃R` work) |
 | `Esc` | Emergency stop transmitting |
 | `Alt+U` (`⌥U`) | Toggle Run / Search & Pounce |
-| `Space` / `Tab` | Move between the call and exchange fields |
+| `Space` / `Tab` | Move between the call and exchange fields. `Space` in an empty call field takes the call hint from the [DX cluster](dx-cluster.md) |
 
 ## Limitations
 

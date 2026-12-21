@@ -43,6 +43,7 @@ from PySide6.QtWidgets import (
 from partyhams.app import arrow_keys
 from partyhams.app.arrow_keys import ArrowKeySettings
 from partyhams.app.banter import BANTER_COOLDOWN_MIN, StationSnapshot, choose_message
+from partyhams.app.cluster_settings import ClusterSettings
 from partyhams.app.macros import (
     CW_SPEED_LABELS,
     CW_SPEED_MODES,
@@ -73,6 +74,8 @@ from partyhams.app.update import (
     is_asset_url,
     is_frozen,
 )
+from partyhams.cluster.bandmap import Bandmap, BandmapEntry, next_entry
+from partyhams.cluster.directory import NodeDirectory
 from partyhams.contest.base import ScoreSummary
 from partyhams.contest.sections import is_valid_section
 from partyhams.core.models import (
@@ -92,6 +95,7 @@ from partyhams.refdata import RefData
 from partyhams.ui import shortcuts as sc
 from partyhams.ui import style
 from partyhams.ui.about_dialog import AboutDialog
+from partyhams.ui.bandmap_view import MULT, NEW, WORKED, describe
 from partyhams.ui.cluster_window import ClusterWindow
 from partyhams.ui.help_window import HelpWindow
 from partyhams.ui.macros_dialog import MacrosDialog
@@ -138,6 +142,8 @@ SP_QSY_WIPE_HZ = 20
 #: After an arrow-key tune, radio polls this long are treated as that tune
 #: landing (not a QSY) by the S&P wipe.
 ARROW_TUNE_GRACE_S = 1.5
+#: After jumping to a spot, ignore readings from the old frequency for up to this long.
+SPOT_JUMP_GRACE_S = 2.0
 
 #: Allowed Auto-CQ intervals and the clamp bounds: the seconds spent listening
 #: between the end of one CQ and the start of the next.
@@ -302,7 +308,27 @@ class MainWindow(QMainWindow):
         #: Set by the app: on_change_autoexport(enabled, minutes, only_if_new).
         self.on_change_autoexport: Callable[[bool, int, bool], None] | None = None
         self._sections_window: SectionsWindow | None = None
+        # DX cluster + bandmap (its own window). The hint is the spotted station the
+        # dial is on, shown above the call field (N1MM's "call frame").
         self._cluster_window: ClusterWindow | None = None
+        self._cluster_settings = ClusterSettings()
+        self._bandmap = Bandmap()
+        #: Set by the app: the saved list of cluster nodes.
+        self.node_directory: NodeDirectory | None = None
+        #: Set by the app: on_change_cluster(settings) persists them.
+        self.on_change_cluster: Callable[[ClusterSettings], None] | None = None
+        self._hint: BandmapEntry | None = None
+        self._spot_jump: BandmapEntry | None = None  # the spot we last jumped to
+        self._spot_jump_at: float | None = None  # when, until the radio gets there
+        self._spot_jump_made = 0.0  # when we made that jump (stays set)
+        self._spot_jump_from = 0  # the dial just before it
+        self._jump_backup: list[tuple[QLineEdit, str]] = []  # entry it wiped, if it fails
+        self._jump_timer = QTimer(self)
+        self._jump_timer.setSingleShot(True)
+        self._jump_timer.setInterval(round(SPOT_JUMP_GRACE_S * 1000) - 100)
+        self._jump_timer.timeout.connect(self._check_jump_arrived)
+        self._hint_call = ""  # a call the hint put in the call field...
+        self._hint_call_freq = 0  # ...and the frequency it belongs to
         self._sim_window: SimRadioWindow | None = None
         # Reference data (super-check-partial, city.dat, LoTW/eQSL/QRZ user lists).
         # Imported via Tools menu; loaded from disk on launch (missing => empty).
@@ -416,6 +442,11 @@ class MainWindow(QMainWindow):
         root = QWidget()
         layout = QVBoxLayout(root)
         layout.addWidget(self._build_station_bar())
+        # Cluster call hint, lined up over the call field (see _update_hint).
+        self._hint_label = QLabel()
+        self._hint_label.setTextFormat(Qt.TextFormat.PlainText)
+        self._hint_label.setVisible(False)
+        layout.addWidget(self._hint_label)
         layout.addWidget(self._build_entry_row())
         layout.addWidget(self._build_log_table(), stretch=1)
         self._fkey_bar = self._build_fkey_bar()
@@ -1165,11 +1196,16 @@ class MainWindow(QMainWindow):
         self._tune_inflight += 1
         self._loop.create_task(self._do_tune(radio, target))
 
-    async def _do_tune(self, radio, freq_hz: int) -> None:
+    async def _do_tune(self, radio, freq_hz: int, mode: Mode | None = None) -> None:
         try:
+            if mode is not None:  # first: some rigs shift the dial on a mode change
+                await radio.set_mode(mode)
             await radio.set_frequency(freq_hz)
             self.statusBar().showMessage(f"Tuned to {freq_hz / 1000:,.2f} kHz", 1500)
         except Exception as exc:  # noqa: BLE001 - a tuning nudge must never crash
+            self._tune_target = None
+            if self._spot_jump is not None and self._spot_jump.freq_hz == freq_hz:
+                self._undo_jump()
             self.statusBar().showMessage(f"Tune failed: {exc}", 3000)
         finally:
             self._tune_inflight -= 1
@@ -1199,6 +1235,10 @@ class MainWindow(QMainWindow):
     def _stop_tx(self) -> None:
         self._pause_autocq()  # ESC always halts the Auto-CQ repeat
         self._cw_busy_until = 0.0
+        sound, self._sound = self._sound, None  # a voice message keys the rig too
+        if sound is not None and sound.isPlaying():
+            sound.stop()
+            self.statusBar().showMessage("TX stopped", 1500)
         radio = self._poller.radio if self._poller is not None else None
         if radio is None or self._loop is None or not self._loop.is_running():
             return
@@ -1843,6 +1883,8 @@ class MainWindow(QMainWindow):
             if key == Qt.Key.Key_Backtab or (key == Qt.Key.Key_Tab and shift):
                 self._advance_entry_field(obj, -1)
                 return True
+            if key == Qt.Key.Key_Space and obj is self._call and self._take_hint():
+                return True
             if key == Qt.Key.Key_Tab or (
                 key == Qt.Key.Key_Space and self._space_advances(obj)
             ):
@@ -1865,6 +1907,11 @@ class MainWindow(QMainWindow):
             delta = (
                 +1 if event.key() == Qt.Key.Key_Up else -1 if event.key() == Qt.Key.Key_Down else 0
             )
+            if delta and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+                # N1MM's bandmap keys. macOS line edits claim ⌘↑/⌘↓ for themselves,
+                # so the menu shortcuts alone wouldn't fire from the entry fields.
+                self._step_spot(-delta, bool(event.modifiers() & Qt.KeyboardModifier.AltModifier))
+                return True
             if delta and obj in self._entry_fields:
                 return self._arrow_key(delta)
             if delta and obj is self._cw_keyboard:
@@ -2190,8 +2237,15 @@ class MainWindow(QMainWindow):
         sections = self._view_menu.addAction("Sections Worked…", self._open_sections)
         sections.setShortcut(QKeySequence(sc.SECTIONS))
         sections.setStatusTip("Live multiplier grid and schematic section map")
-        cluster = self._view_menu.addAction("DX Cluster…", self._open_cluster)
-        cluster.setStatusTip("Connect to a DX cluster and QSY the rig to spots")
+        cluster = self._view_menu.addAction("DX Cluster && Bandmap…", self._open_cluster)
+        cluster.setStatusTip("Spots from a DX cluster on a bandmap: click one to tune to it")
+        labels = ("Next Spot Up", "Next Spot Down", "Next Multiplier Up", "Next Multiplier Down")
+        for label, (spec, direction, mults) in zip(labels, sc.SPOT_STEPS, strict=True):
+            step = self._view_menu.addAction(
+                label, lambda d=direction, m=mults: self._step_spot(d, m)
+            )
+            step.setShortcut(QKeySequence(spec))
+            step.setStatusTip("Tune to the next unworked spot on the bandmap")
         self._build_theme_menu(self._view_menu)
         font = self._view_menu.addAction("Font…", self._choose_font)
         font.setStatusTip("Set the app-wide base font family and size")
@@ -2613,6 +2667,8 @@ class MainWindow(QMainWindow):
         self._panel.restyle()
         if self._sim_window is not None:
             self._sim_window.restyle()
+        if self._cluster_window is not None:
+            self._cluster_window.restyle()
         self.refresh()  # rebuilds the score bar and CAT-aware indicators
 
     def _rebuild_recent_menu(self) -> None:
@@ -2653,17 +2709,298 @@ class MainWindow(QMainWindow):
         self._sections_window.raise_()
         self._sections_window.activateWindow()
 
+    # ------------------------------------------------------------------ #
+    # DX cluster & bandmap
+    # ------------------------------------------------------------------ #
+    def set_cluster(self, settings: ClusterSettings, bandmap: Bandmap, connect: bool) -> None:
+        """Apply the saved cluster settings, reopening the window if it was open.
+        ``bandmap`` is shared by the app so spots survive a log switch; ``connect``
+        restores a connection that the switch interrupted."""
+        self._cluster_settings = settings
+        self._bandmap = bandmap
+        if settings.window_open:
+            self._show_cluster(connect)
+            self.activateWindow()  # it came back by itself: keep typing going here
+            self._call.setFocus()
+
+    def shut_down_cluster(self) -> bool:
+        """Close the cluster window with this one. True if it was connected."""
+        window, self._cluster_window = self._cluster_window, None
+        if window is None:
+            return False
+        window.on_spots_changed = None
+        connected = window.shut_down()
+        window.deleteLater()
+        return connected
+
     def _open_cluster(self) -> None:
-        if self._cluster_window is None:
-            self._cluster_window = ClusterWindow(
-                poller=self._poller,
-                login_call=self.session.config.my_call,
-                loop=self._loop,
-            )
-        self._cluster_window.set_poller(self._poller)
-        self._cluster_window.show()
+        self._show_cluster()
         self._cluster_window.raise_()
         self._cluster_window.activateWindow()
+
+    def _show_cluster(self, connect: bool = False) -> None:
+        if self._cluster_window is None:
+            modes = getattr(self.session.contest, "modes", None)  # catalog contests
+            window = ClusterWindow(
+                login_call=self.session.config.my_call,
+                loop=self._loop,
+                settings=self._cluster_settings,
+                bandmap=self._bandmap,
+                directory=self.node_directory,
+                pota_log=self.session.contest.id == "pota",
+                contest_modes=modes() if modes is not None else None,
+            )
+            window.on_work = self._work_spot
+            window.on_tune = self._tune_from_bandmap
+            window.on_step = self._step_spot
+            window.on_stop = self._stop_tx
+            window.on_fkey = self._fire_macro
+            window.classify = self._classify_spot
+            window.allowed_bands = set(self.session.allowed_bands())
+            window.on_spots_changed = self._update_hint
+            window.on_change_settings = self._cluster_settings_changed
+            self._cluster_window = window
+        if not self._cluster_window.isVisible():
+            self._cluster_window.open(connect)
+        self._refresh_indicators()  # hands the window the dial, and shows the hint
+
+    def _cluster_settings_changed(self, settings: ClusterSettings) -> None:
+        if self.on_change_cluster is not None:
+            self.on_change_cluster(settings)
+        self._update_hint()  # the tolerance may have changed
+
+    def _classify_spot(self, entry: BandmapEntry) -> str:
+        """Worked already, a new multiplier, or simply workable. Multipliers in the
+        exchange (sections, states) are known only for calls in the call history."""
+        if self.session.is_dupe(entry.call, entry.freq_hz, entry.mode):
+            return WORKED
+        exchange = dict(self._refdata.history_lookup(entry.call) or {})
+        if entry.park is not None:
+            exchange["park"] = entry.park.ref  # a POTA log counts new parks
+        if self.session.new_mults(entry.call, entry.freq_hz, entry.mode, exchange):
+            return MULT
+        return NEW
+
+    def _jump_pending(self, freq_hz: int) -> bool:
+        """Whether the radio is still on its way to the spot we jumped to."""
+        if self._spot_jump is None or self._spot_jump_at is None:
+            return False
+        arrived = abs(freq_hz - self._spot_jump.freq_hz) <= SP_QSY_WIPE_HZ
+        if arrived or time.monotonic() - self._spot_jump_at > SPOT_JUMP_GRACE_S:
+            self._spot_jump_at = None
+            if arrived:
+                self._jump_backup = []
+            return False
+        return True
+
+    def _check_jump_arrived(self) -> None:
+        """The radio took the command but never got there: don't pretend it did."""
+        jump, freq = self._spot_jump, self._current_freq()
+        if jump is None or not self._cat or not self._jump_pending(freq):
+            return
+        if freq != self._spot_jump_from:
+            # It did move: the operator is already fine-tuning.
+            self._spot_jump_at = None
+            self._jump_backup = []
+            return
+        self._undo_jump()
+        self.statusBar().showMessage(f"The radio didn't move to {jump.call}", 4000)
+
+    def _undo_jump(self) -> None:
+        """A jump failed: drop its hint and call, and put back the entry it wiped."""
+        self._spot_jump = self._spot_jump_at = self._tune_target = None
+        if self._hint_call and self._call.text().strip().upper() == self._hint_call:
+            self._wipe_entry()
+        self._hint_call = ""
+        backup, self._jump_backup = self._jump_backup, []
+        if backup and not self._entry_has_text():
+            for edit, text in backup:
+                edit.setText(text)
+        self._refresh_indicators()
+
+    def _find_hint(self) -> BandmapEntry | None:
+        """The spotted station we're on, if the cluster window is open."""
+        if self._cluster_window is None or not self._cluster_window.isVisible():
+            return None
+        jump = self._spot_jump
+        if not self._cat:  # no dial to follow: whatever was last picked
+            on_it = jump and jump.band == self._current_band().label
+            return self._bandmap.current(jump) if on_it else None
+        freq, tolerance = self._current_freq(), self._cluster_settings.tolerance_hz
+        if self._jump_pending(freq):
+            return jump
+        entry = self._bandmap.at(freq, mode_group_for(self._current_mode()), tolerance)
+        if jump is not None and abs(jump.freq_hz - freq) <= SP_QSY_WIPE_HZ:
+            # Prefer the station we picked over a neighbour that's as close, unless it
+            # has left the map or moved, or someone new has turned up here since.
+            live = self._bandmap.current(jump)
+            replaced = live and entry and entry.first > max(live.heard, self._spot_jump_made)
+            if live and not replaced and abs(live.freq_hz - freq) <= tolerance:
+                return live
+        if entry is not None and entry.call == self.session.config.my_call.upper():
+            return None  # us, spotted on our own CQ frequency
+        return entry
+
+    def _update_hint(self) -> None:
+        """Show the station the cluster says is on this frequency, above the call
+        field. The line takes no room unless the cluster window is open."""
+        window = self._cluster_window
+        visible = window is not None and window.isVisible()
+        self._hint_label.setVisible(visible)
+        self._hint = self._find_hint()
+        if not visible:
+            return
+        self._hint_label.setIndent(self._call.x())
+        entry = self._hint
+        if entry is None:
+            self._hint_label.setText("")
+            self._hint_label.setToolTip("")
+            return
+        status = window.status_of(entry)
+        color = {WORKED: style.TEXT_DIM, MULT: style.MULT}.get(status, style.ACCENT)
+        new = "  new park" if self.session.contest.id == "pota" else "  new mult"
+        note = {WORKED: "  worked", MULT: new}.get(status, "")
+        park = f"  {entry.park.ref}" if entry.park is not None else ""
+        self._hint_label.setText(f"{entry.call}{park}{note}")
+        self._hint_label.setStyleSheet(f"color: {color}; font-weight: 700;")
+        self._hint_label.setToolTip(describe(entry) + "<br><i>Space takes this call</i>")
+
+    def _take_hint(self) -> bool:
+        """N1MM: Space in an empty call field takes the call from the hint."""
+        if self._hint is None or self._call.text().strip():
+            return False
+        self._load_spot_call(self._hint)
+        return True
+
+    def _load_spot_call(self, entry: BandmapEntry) -> None:
+        self._hint_call, self._hint_call_freq = entry.call, entry.freq_hz
+        self._call.setText(entry.call)
+        if entry.park is not None and self.session.contest.id == "pota":
+            # Like a call-history fill: only blank fields, and taken back if the call
+            # is changed.
+            for name, value in (("park", entry.park.ref), ("state", entry.park.state)):
+                edit = self._exchange_edits.get(name)
+                if edit is not None and value and not edit.text().strip():
+                    edit.setText(value)
+                    self._autofilled[name] = edit.text()
+        self._call.setFocus()
+
+    def _maybe_erase_hint_call(self, state: RadioState) -> None:
+        """N1MM: a call taken from the hint is erased once you tune away from it."""
+        if not self._hint_call:
+            return
+        if self._call.text().strip().upper() != self._hint_call:
+            self._hint_call = ""  # logged, wiped or edited: the operator's own now
+            return
+        if self._jump_pending(state.freq_hz):
+            return
+        if abs(state.freq_hz - self._hint_call_freq) > self._cluster_settings.tolerance_hz:
+            self._hint_call = ""
+            self._wipe_entry()
+
+    def _work_spot(self, entry: BandmapEntry, load: bool) -> None:
+        """Go to a spotted station: tune there in S&P with a clean entry and show its
+        call as the hint. ``load`` also puts the call in the call field."""
+        if self._cat and not self._can_tune():
+            return
+        band_idx, mode_idx = self._band.findText(entry.band), self._mode.currentIndex()
+        if not self._cat:
+            if mode_group_for(self._current_mode()) != entry.group:
+                mode_idx = self._mode.findData(entry.mode)
+            if band_idx < 0 or mode_idx < 0:
+                self.statusBar().showMessage(
+                    f"{entry.call}: {entry.band} {entry.mode.value} isn't available in this log",
+                    4000,
+                )
+                return
+        self._stop_tx_for_qsy()
+        self._set_run(False)
+        if self._entry_has_text() and self._call.text().strip().upper() != entry.call:
+            self._jump_backup = [(edit, edit.text()) for edit in self._entry_fields]
+            self._wipe_entry()
+        self._spot_jump = entry
+        self._spot_jump_made = time.monotonic()
+        if self._cat:
+            self._spot_jump_at = self._spot_jump_made
+            self._spot_jump_from = self._radio_freq or 0
+            self._jump_timer.start()
+            self._qsy(entry.freq_hz, self._mode_for_spot(entry))
+        else:
+            self._spot_jump_at = None
+            self._band.setCurrentIndex(band_idx)
+            self._mode.setCurrentIndex(mode_idx)
+            self.statusBar().showMessage(
+                f"{entry.call}: tune to {entry.freq_hz / 1000:,.1f} kHz", 8000
+            )
+        if load:
+            self._load_spot_call(entry)
+        self._update_hint()
+        self.activateWindow()  # back to the keyboard, as in N1MM
+        self._call.setFocus()
+
+    def _stop_tx_for_qsy(self) -> None:
+        """Never drag a CQ onto another frequency: stop sending, and pause Auto-CQ."""
+        playing = self._sound is not None and self._sound.isPlaying()
+        if self._run or playing or time.monotonic() < self._cw_busy_until:
+            self._stop_tx()
+
+    def _mode_for_spot(self, entry: BandmapEntry) -> Mode | None:
+        """The mode to switch the radio to for a spot, or None to leave it alone."""
+        mode = self._current_mode()
+        sidebands = (Mode.USB, Mode.LSB)
+        if mode_group_for(mode) == entry.group and not (
+            mode in sidebands and entry.mode in sidebands and mode != entry.mode
+        ):
+            return None
+        return entry.mode if self._poller.radio.supports(Capability.MODE) else None
+
+    def _can_tune(self) -> bool:
+        ready = self._radio_connected and self._tune_radio() is not None
+        if not ready or self._loop is None or not self._loop.is_running():
+            self.statusBar().showMessage("The radio isn't connected or can't be tuned", 3000)
+            return False
+        return True
+
+    def _tune_from_bandmap(self, freq_hz: int) -> None:
+        if not self._cat:
+            self.statusBar().showMessage("No radio to tune", 3000)
+        elif self._can_tune():
+            self._stop_tx_for_qsy()
+            self._spot_jump = self._spot_jump_at = None
+            self._qsy(freq_hz)
+
+    def _qsy(self, freq_hz: int, mode: Mode | None = None) -> None:
+        self._tune_target = freq_hz
+        self._arrow_tuned_at = time.monotonic()
+        self._tune_inflight += 1
+        self._loop.create_task(self._do_tune(self._poller.radio, freq_hz, mode))
+
+    def _step_spot(self, direction: int, mults_only: bool) -> None:
+        """Tune to the next unworked spot (or new multiplier) up or down the band."""
+        window = self._cluster_window
+        if window is None or not window.isVisible():
+            self.statusBar().showMessage("Open View → DX Cluster & Bandmap first", 4000)
+            return
+
+        def wanted(entry: BandmapEntry) -> bool:
+            status = window.status_of(entry)
+            return status == MULT if mults_only else status != WORKED
+
+        jump, freq = self._spot_jump, self._current_freq()
+        if jump is not None and (
+            self._jump_pending(freq) or (not self._cat and jump.band == self._current_band().label)
+        ):
+            freq = jump.freq_hz  # keep stepping from there, however fast the key repeats
+        elif self._cat and self._tune_target is not None:
+            freq = self._tune_target
+        tolerance = self._cluster_settings.tolerance_hz
+        entry = next_entry(window.entries(), freq, direction, jump, wanted, tolerance)
+        if entry is None:
+            what = "new multipliers" if mults_only else "unworked spots"
+            way = "above" if direction > 0 else "below"
+            self.statusBar().showMessage(f"No more {what} {way} here on this band", 3000)
+            return
+        self._work_spot(entry, False)
 
     # ------------------------------------------------------------------ #
     # reference data imports (Tools → Reference Data)
@@ -2764,8 +3101,7 @@ class MainWindow(QMainWindow):
             poller.on_status = self._on_radio_status
             if poller.state is not None:
                 self._apply_radio_state(poller.state)
-        if self._cluster_window is not None:
-            self._cluster_window.set_poller(poller)
+        self._spot_jump = self._spot_jump_at = None
         self._sync_sim_window()
         self._refresh_indicators()
         self._update_radio_label()
@@ -3102,6 +3438,7 @@ class MainWindow(QMainWindow):
         if mode_idx >= 0:
             self._mode.setCurrentIndex(mode_idx)
         self._maybe_follow_radio_wpm(state)
+        self._maybe_erase_hint_call(state)
         self._maybe_wipe_on_qsy(state)  # before the dupe hint, which may pre-fill
         self._maybe_reset_rit_on_qsy(state)
         self._maybe_warn_worked_here(state)
@@ -3201,6 +3538,8 @@ class MainWindow(QMainWindow):
         tol = 200
         if freq <= 0:
             return
+        if self._find_hint() is not None:
+            return  # the cluster says who is here now, which beats who was here before
         if self._sp_probe_freq is not None and abs(freq - self._sp_probe_freq) <= tol:
             return  # still on (essentially) the same spot we already checked
         self._sp_probe_freq = freq
@@ -3277,6 +3616,10 @@ class MainWindow(QMainWindow):
                 edit.setStyleSheet("")
 
         self._update_call_hint(call)
+        if self._cluster_window is not None:
+            live = self._cat and self._radio_freq is not None
+            self._cluster_window.set_dial(freq, mode, live=live)
+        self._update_hint()
         self._update_freq_readout()
         self._update_fkey_bar()  # F-key labels follow the mode (CW vs phone)
         self._update_bottom_bars()  # show the F-key bar only for CW/SSB modes
@@ -3449,6 +3792,9 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------------ #
     def refresh(self) -> None:
         self._update_station_bar()
+        if self._cluster_window is not None:
+            self._cluster_window.set_station_call(self.session.config.my_call)
+            self._cluster_window.log_changed()
         self._refresh_indicators()
         self._reload_table()
 
