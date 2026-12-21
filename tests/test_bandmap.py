@@ -7,6 +7,7 @@ import pytest
 from partyhams.app.cluster_settings import ClusterSettings, parse_endpoint
 from partyhams.cluster import parse_spot
 from partyhams.cluster.bandmap import Bandmap, infer_mode, layout_labels, next_entry
+from partyhams.cluster.pota_spots import Park, PotaSpot
 from partyhams.cluster.spot_filter import SpotFilter, base_call
 from partyhams.core.models import Mode, ModeGroup, band_for_freq
 
@@ -258,3 +259,15 @@ def test_only_pota_is_ignored_without_pota_spots():
     s = ClusterSettings(pota_only=True)
     assert s.spot_filter("WW8L", pota_on=True).pota_only
     assert not s.spot_filter("WW8L", pota_on=False).pota_only
+
+
+def test_a_cluster_spot_from_the_pota_spotter_keeps_the_park():
+    bm = Bandmap()
+    park = Park("US-1234")
+    spot = PotaSpot(1, "K1ABC", 14_031_000, Mode.CW, "CW", "W1XYZ", "", False, 0, 1800, park)
+    bm.set_pota([spot], 100)
+    for now in (101, 102):  # a repeat replaces the cluster report, not POTA's
+        bm.add(parse_spot("DX de W1XYZ: 14031.2 K1ABC CW 1234Z"), now)
+    (entry,) = bm.entries()
+    assert entry.park == park and entry.freq_hz == 14_031_200
+    assert len(entry.reports) == 2

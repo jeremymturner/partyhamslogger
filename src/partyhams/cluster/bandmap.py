@@ -197,7 +197,9 @@ class Bandmap:
         report = Report(spot.spotter, spot.freq_hz, mode, spot.comment, spot.is_skimmer, now)
         key = (spot.dx_call, spot.band, mode_group_for(mode))
         old = self._entries.get(key)
-        others = tuple(r for r in old.reports if r.spotter != spot.spotter) if old else ()
+        # A POTA report stays, even from the same person: it's what knows the park.
+        kept = (r for r in old.reports if r.spotter != spot.spotter or r.park) if old else ()
+        others = tuple(kept)
         entry = BandmapEntry(*key, first=old.first if old else now, reports=(*others, report))
         self._entries[key] = entry
         if self._visible is not None:  # refilter just this station: feeds are busy
